@@ -338,7 +338,9 @@ export function Catalog({ preview, target, clearPreview, onUseSkill, active = tr
       <div className="dsh-row dsh-catalog-heading">
         <h2>{result.browse ? '浏览技能' : '搜索结果'}</h2>
         {result.browse && browseCategory && <span>{browseCategory}</span>}
-        <span>{Array.isArray(result.candidates) ? `找到 ${result.candidateCount} 项，第 ${result.page} 页（当前 ${visible.length} 项）` : `${result.mode === 'keyword' ? `第 ${result.page} 页 / ` : ''}${visible.length} 项`}</span>
+        <span>{Array.isArray(result.candidates)
+          ? `找到 ${result.candidateCount} 项，第 ${result.page} 页（当前 ${visible.length} 项）`
+          : result.mode === 'keyword' ? `第 ${result.page} 页` : `${visible.length} 项`}</span>
         {result.browse && <button type="button" className="dsh-catalog-refresh" disabled={busy || browseBusy} title="重新获取目录列表" onClick={() => void browse(result.page || 1, browseCategory, true)}><RefreshCw size={13} strokeWidth={1.9} className={browseBusy ? 'dsh-progress-icon' : undefined} aria-hidden="true" /><span>刷新</span></button>}
         {!result.browse && <button disabled={busy || browseBusy} onClick={() => { changeFilters({ query: '', category: '', browseCategory: '' }); void browse(1, '') }}>返回浏览</button>}{(result.mode === 'keyword' || Array.isArray(result.candidates)) && <><button disabled={busy || browseBusy || result.page <= 1} onClick={() => result.browse ? void browse(result.page - 1) : searchPage(result.page - 1)}>上一页</button><button disabled={busy || browseBusy || (Array.isArray(result.candidates) ? result.page * result.limit >= result.candidates.length : !(result.hasMore ?? result.skills.length >= result.limit))} onClick={() => result.browse ? void browse(result.page + 1) : searchPage(result.page + 1)}>下一页</button></>}</div>
       {!result.skills.length && <p role="status">{result.hasMore ? '本页暂无可用技能，可继续查看下一页。' : result.browse ? '暂无可浏览的技能，可输入任务搜索。' : '没有找到匹配的技能，试试调整搜索内容或筛选条件。'}</p>}

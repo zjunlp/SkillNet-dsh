@@ -117,8 +117,6 @@
     "导入图谱": "Import graph",
     "的安全性、完整性、可执行性、可维护性和成本意识。": "for safety, completeness, executability, maintainability and cost awareness.",
     "第 {0} 页": "Page {0}",
-    "第 {0} 页 /": "Page {0} /",
-    "第 {0} 页 / {1} 项": "Page {0} / {1} items",
     "点击关系查看场景与证据": "Select a relationship to see scenarios and evidence.",
     "点击关系区的“建图”生成技能关系。": "Choose Build graph to analyze relationships.",
     "点击节点或连线查看详情": "Select a node or edge for details.",

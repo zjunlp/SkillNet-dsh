@@ -2,5 +2,6 @@
   "mode": "keyword",
   "sort_by": "relevance",
   "threshold": 0.7,
-  "limit": 5
+  "limit": 5,
+  "max_limit": 50
 }

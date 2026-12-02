@@ -125,7 +125,7 @@ npm pack
 
 ### 3. 发现、安装与恢复公开技能
 
-**发现** 页默认按仓库星标浏览。输入技能名或术语可用**关键词**检索，结果默认按相关度排序，也可选星标或最近更新。用一句话描述任务时可切换到**语义**检索，结果按相似度排列，默认阈值为 0.70。面板每页最多展示 18 项；浏览和关键词检索有多页时显示总页数。
+**发现** 页默认按仓库星标浏览。输入技能名或术语可用**关键词**检索，结果默认按相关度排序，也可选星标或最近更新。用一句话描述任务时可切换到**语义**检索，按相似度排序，默认阈值为 0.70。浏览和两种检索都按每页 18 项展示。语义检索一次最多返回 50 项，翻页时直接展示本次检索的结果。
 
 - **先看后装**：点击 **查看** 可在一个窗口内阅读说明、`SKILL.md` 源码、附带文件及目录评估；点击 **下载** 后可自由选择安装到哪个技能库。
 - **恢复技能**：卸载后的技能可在 **管理 → 已移除技能** 中恢复。
@@ -330,7 +330,7 @@ On first launch, SkillNet connects to your DSH personal skill folder (**My Libra
 
 #### 3. Discover, Install & Restore Public Skills
 
-- Browse by repository stars or use **Keyword** to search for a skill name or term. Keyword results default to relevance and can also be sorted by stars or recent updates. Choose **Semantic** for a task description to see results in similarity order with a default threshold of 0.70. The panel shows up to 18 results at a time and displays page counts for multi-page browsing and keyword searches.
+- Browse by repository stars or use **Keyword** to search for a skill name or term. Keyword results default to relevance and can also be sorted by stars or recent updates. Choose **Semantic** for a task description to see results in similarity order with a default threshold of 0.70. Browsing and both search modes show 18 results per page. Semantic search retrieves up to 50 matches and pages through them locally.
 - Click **View** to inspect formatted instructions, raw `SKILL.md`, bundled scripts, and catalog evaluations before installing. Recover removed packages from **Manage → Removed skills**.
 
 #### 4. Author New Skills & Evaluate Quality

@@ -172,17 +172,35 @@ test('M7 bounds repository repetition and formats star counts', async () => {
   assert.equal(starLabel(800), '800');
 });
 
-test('catalog pagination uses exact keyword totals when available and hides controls for unpaged results', async () => {
-  const { catalogPagination } = await component('catalogPresentation.ts');
+test('keyword pagination keeps server pages intact and uses exact totals when available', async () => {
+  const { catalogPage } = await component('catalogPresentation.ts');
   const first = { mode: 'keyword', limit: 18, page: 1, skills: Array(18).fill({}) };
-  const pages = changes => catalogPagination({ ...first, ...changes });
+  const pages = changes => catalogPage({ ...first, ...changes }).pagination;
+  assert.equal(catalogPage({ ...first, page: 2, total: 36 }).skills, first.skills);
   assert.deepEqual(pages({ total: 516993 }), { label: '第 1 / 28,722 页', previous: null, hasNext: true });
   assert.deepEqual(pages({ total: 36, page: 2 }), { label: '第 2 / 2 页', previous: 1, hasNext: false });
   for (const total of [0, 2, 18]) assert.equal(pages({ total, skills: Array(total).fill({}) }), undefined);
-  assert.equal(pages({ mode: 'vector', total: 100 }), undefined);
   assert.deepEqual(pages({}), { label: '第 1 页', previous: null, hasNext: true });
   assert.deepEqual(pages({ page: 2, skills: [] }), { label: '第 2 页', previous: 1, hasNext: false });
   assert.deepEqual(pages({ page: 7, total: 19, skills: [] }), { label: '第 7 页', previous: 2, hasNext: false });
+});
+
+test('semantic pagination splits one ranked response into 18-item pages using the returned matches', async () => {
+  const { catalogPage } = await component('catalogPresentation.ts');
+  for (const count of [0, 1, 18, 19, 36, 50]) {
+    const skills = Array.from({ length: count }, (_, index) => `skill-${index + 1}`);
+    const pages = Math.max(1, Math.ceil(count / 18));
+    const seen = [];
+    for (let page = 1; page <= pages; page++) {
+      const view = catalogPage({ mode: 'vector', skills, page, limit: 50 });
+      assert.equal(view.skills.length, Math.min(18, count - seen.length));
+      seen.push(...view.skills);
+      assert.deepEqual(view.pagination, pages === 1 ? undefined : {
+        label: `第 ${page} / ${pages} 页`, previous: page > 1 ? page - 1 : null, hasNext: page < pages,
+      });
+    }
+    assert.deepEqual(seen, skills);
+  }
 });
 
 test('M8 accepts the native settled tool block, displays route states, and falls back on malformed output', async () => {

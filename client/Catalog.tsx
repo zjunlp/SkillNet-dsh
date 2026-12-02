@@ -11,7 +11,7 @@ import { EvaluationReport } from './EvaluationReport'
 import { EvaluationLevel } from './WorkbenchPolish'
 import { MarkdownPreview } from './MarkdownPreview'
 import { DraftEditor } from './DraftEditor'
-import { catalogPagination, categories, starLabel } from './catalogPresentation'
+import { catalogPage, catalogPageSize, categories, starLabel } from './catalogPresentation'
 import searchDefaults from '../src/search-defaults.json'
 import type { ModelTarget } from './ModelChoice'
 import { Select } from './Select'
@@ -197,7 +197,9 @@ export function Catalog({ preview, target, clearPreview, onUseSkill, active = tr
       setBrowseBusy(false); setBrowseError('')
       const controller = new AbortController(); searchController.current = controller
       try {
-        const value = await api('search', { ...searchParams, page, limit: 18 }, controller.signal)
+        // The public vector API returns one ranked list and ignores page numbers.
+        const paging = searchParams.mode === 'vector' ? { limit: searchDefaults.max_limit } : { page, limit: catalogPageSize }
+        const value = await api('search', { ...searchParams, ...paging }, controller.signal)
         if (!controller.signal.aborted && version === resultVersion.current) setResult({ ...value, searchParams })
       }
       catch (e: any) { if (!controller.signal.aborted && version === resultVersion.current) throw new Error(catalogReadFailure(e)) }
@@ -206,6 +208,7 @@ export function Catalog({ preview, target, clearPreview, onUseSkill, active = tr
   }
   function goToPage(page: number) {
     if (result.browse) void browse(page)
+    else if (result.mode === 'vector') setResult({ ...result, page })
     else void search(page, result.searchParams)
   }
   async function openPackage(name: string, load: (signal: AbortSignal) => Promise<any>, action: 'view' | 'download' = 'view') {
@@ -241,8 +244,7 @@ export function Catalog({ preview, target, clearPreview, onUseSkill, active = tr
       if (discoverAndDialogPolish) setPackageTab('files')
     })
   }
-  const visible = result?.skills || []
-  const pagination = result && catalogPagination(result)
+  const { skills: visible, pagination } = result ? catalogPage(result) : { skills: [] }
   async function copyPackageSource() {
     try {
       await navigator.clipboard.writeText(packageTab === 'files' ? file?.text || detail.source : detail.source)
@@ -344,7 +346,6 @@ export function Catalog({ preview, target, clearPreview, onUseSkill, active = tr
         <h2>{result.browse ? '浏览技能' : '搜索结果'}</h2>
         {result.browse && browseCategory && <span>{browseCategory}</span>}
         {pagination && <span>{pagination.label}</span>}
-        {result.mode === 'vector' && <span>{`${visible.length} 项`}</span>}
         {result.browse && <button type="button" className="dsh-catalog-refresh" disabled={busy || browseBusy} title="重新获取目录列表" onClick={() => void browse(result.page || 1, browseCategory, true)}><RefreshCw size={13} strokeWidth={1.9} className={browseBusy ? 'dsh-progress-icon' : undefined} aria-hidden="true" /><span>刷新</span></button>}
         {!result.browse && <button disabled={busy || browseBusy} onClick={() => { changeFilters({ query: '', category: '', browseCategory: '' }); void browse(1, '') }}>返回浏览</button>}
         {pagination && <>
@@ -352,7 +353,7 @@ export function Catalog({ preview, target, clearPreview, onUseSkill, active = tr
           <button disabled={busy || browseBusy || !pagination.hasNext} onClick={() => goToPage(result.page + 1)}>下一页</button>
         </>}
       </div>
-      {!result.skills.length && <p role="status">{pagination
+      {!visible.length && <p role="status">{pagination
         ? (pagination.hasNext ? '本页暂无可用技能，可继续查看下一页。' : '本页暂无技能，可返回上一页。')
         : (result.browse ? '暂无可浏览的技能，可输入任务搜索。' : '没有找到匹配的技能，试试调整搜索内容或筛选条件。')}</p>}
       <div className="dsh-catalog">{visible.map((skill: any) => {

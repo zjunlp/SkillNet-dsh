@@ -28,7 +28,7 @@ export function createSearch(run) {
     if (mode !== 'keyword' && mode !== 'vector') throw new Error('请选择关键词或语义检索方式。');
     const sort = args.sort_by ?? defaults.sort_by;
     if (mode === 'vector' && sort !== 'relevance') throw new Error('星标和最近更新排序仅适用于关键词检索。');
-    const limit = Math.max(1, Math.min(50, Number(args.limit) || defaults.limit));
+    const limit = Math.max(1, Math.min(defaults.max_limit, Number(args.limit) || defaults.limit));
     const minStars = args.min_stars || 0;
     const options = mode === 'keyword'
       ? { page: args.page || 1, min_stars: minStars, sort_by: sort }

@@ -1,23 +1,28 @@
 export const categories = ['Development', 'AIGC', 'Productivity', 'Business', 'Research', 'Lifestyle', 'Data']
+export const catalogPageSize = 18
 
-type CatalogPage = {
-  mode: string, page: number, limit: number, skills: unknown[], total?: number, hasMore?: boolean
+type CatalogResult<T> = {
+  mode: string, page: number, limit: number, skills: T[], total?: number, hasMore?: boolean
 }
 
-export function catalogPagination(result: CatalogPage) {
-  const { mode, total, page, limit } = result
-  if (mode !== 'keyword') return
+export function catalogPage<T>(result: CatalogResult<T>) {
+  const { page } = result
+  const semantic = result.mode === 'vector'
+  const limit = semantic ? catalogPageSize : result.limit
+  const total = semantic ? result.skills.length : result.total
+  const skills = semantic ? result.skills.slice((page - 1) * limit, page * limit) : result.skills
   const pages = total == null ? undefined : Math.ceil(total / limit)
-  const hasNext = pages == null ? (result.hasMore ?? result.skills.length >= limit) : page < pages
-  if (page === 1 && !hasNext) return
+  const hasNext = pages == null ? (result.hasMore ?? skills.length >= limit) : page < pages
+  if (page === 1 && !hasNext) return { skills }
 
   const current = page.toLocaleString('en-US')
-  return {
+  const pagination = {
     label: pages != null && page <= pages ? `第 ${current} / ${pages.toLocaleString('en-US')} 页` : `第 ${current} 页`,
     // Refreshing a catalog that shrank can leave the requested page past the end.
     previous: page > 1 ? Math.min(page - 1, Math.max(1, pages ?? page)) : null,
     hasNext,
   }
+  return { skills, pagination }
 }
 
 export function starLabel(value: number) {

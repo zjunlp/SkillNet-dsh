@@ -33,7 +33,7 @@ export function createWorkspaceSettings(ctx, run, home, { read, save, serial }, 
       if (!injectionDetails) request = { ...request, injectionDetails };
     }
     if (['local-library', 'check', 'validate'].includes(request.action)) return run(request, signal);
-    if (request.action === 'discover') {
+    if (request.action === 'discover' || request.action === 'search') {
       const skillnet_api_url = Object.hasOwn(request, 'skillnet_api_url') ? request.skillnet_api_url : await catalogEndpoint();
       return run({ ...request, _settings: { skillnet_api_url } }, signal);
     }

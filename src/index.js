@@ -6,6 +6,7 @@ import { nativeSkills } from './native.js';
 import { createWorkspace, reviewSampleFile } from './workspace.js';
 import { createHostModel } from './host-model.js';
 import { createSearch } from './search.js';
+import searchDefaults from './search-defaults.json' with { type: 'json' };
 import { createCatalog } from './catalog.js';
 import { BUILD_REVISION, PACKAGE_VERSION } from './build-info.js';
 import { previewDocument } from './document-preview.js';
@@ -18,12 +19,12 @@ export const inject = ['connection', 'tools', 'commands', 'subprocess', 'skills'
 
 const searchProperties = {
   q: { type: 'string', minLength: 1, description: 'Keyword or a task description.' },
-  mode: { type: 'string', enum: ['auto', 'keyword', 'vector'], default: 'auto', description: 'auto recalls literal skill/tool names first, then uses semantic retrieval when needed. Chinese-to-English expansion runs only when candidates remain insufficient and the semantic service is available.' },
-  limit: { type: 'integer', minimum: 1, maximum: 50, default: 5 },
-  sort_by: { type: 'string', enum: ['relevance', 'stars', 'recent'], default: 'relevance' },
-  threshold: { type: 'number', minimum: 0, maximum: 1, default: 0.8 },
+  mode: { type: 'string', enum: ['keyword', 'vector'], default: searchDefaults.mode, description: 'Use keyword for terms or skill names and vector for semantic similarity to a task description.' },
+  limit: { type: 'integer', minimum: 1, maximum: 50, default: searchDefaults.limit },
+  sort_by: { type: 'string', enum: ['relevance', 'stars', 'recent'], default: searchDefaults.sort_by, description: 'Keyword result order. Vector results follow similarity order.' },
+  threshold: { type: 'number', minimum: 0, maximum: 1, default: searchDefaults.threshold, description: 'Minimum similarity for vector search.' },
   category: { type: 'string', description: 'SkillNet category filter.' },
-  page: { type: 'integer', minimum: 1, default: 1 },
+  page: { type: 'integer', minimum: 1, default: 1, description: 'Page number for keyword search.' },
   min_stars: { type: 'integer', minimum: 0, default: 0 },
 };
 
@@ -128,7 +129,6 @@ export function apply(ctx, config = {}) {
       .catch(error => ctx.logger?.warn(`SkillNet could not update its workspace titles: ${error.message}`));
     return () => { disposed = true; };
   });
-  const search = createSearch(catalog, hostModel);
   ctx.effect(() => ctx.jobs.attachController('skillnet-panel'));
   ctx.commands?.register({
     name: 'skillnet-build',
@@ -162,7 +162,7 @@ export function apply(ctx, config = {}) {
       clientBuild = args.revision;
       return { accepted: true };
     },
-    search: (args, signal) => search(args, { signal }),
+    search: createSearch(catalog),
     discover: async (args, signal) => {
       const { discoverAndDialogPolish } = await readFeatures(library.home);
       const category = discoverAndDialogPolish && typeof args.category === 'string' ? args.category.trim().slice(0, 100) : undefined;
@@ -303,7 +303,6 @@ export function apply(ctx, config = {}) {
       execute: async (args, execution) => {
         const cwd = action === 'library' && execution.agent ? await ctx.workingDirectory.ensure(execution.agent, execution.signal) : undefined;
         if (action === 'library') return library.list({ ...args, ...(cwd ? { cwd } : {}) }, execution.signal, execution.agent);
-        if (action === 'search') return search(args, execution);
         return handlers[action](args, execution.signal);
       },
     });

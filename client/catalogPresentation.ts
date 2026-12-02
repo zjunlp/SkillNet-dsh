@@ -1,13 +1,12 @@
 export const categories = ['Development', 'AIGC', 'Productivity', 'Business', 'Research', 'Lifestyle', 'Data']
 
 type CatalogPage = {
-  mode: string, page: number, limit: number, skills: unknown[], candidates?: unknown[], total?: number, hasMore?: boolean
+  mode: string, page: number, limit: number, skills: unknown[], total?: number, hasMore?: boolean
 }
 
 export function catalogPagination(result: CatalogPage) {
-  const { mode, candidates, page, limit } = result
-  if (mode !== 'keyword' && !candidates) return
-  const total = candidates?.length ?? result.total
+  const { mode, total, page, limit } = result
+  if (mode !== 'keyword') return
   const pages = total == null ? undefined : Math.ceil(total / limit)
   const hasNext = pages == null ? (result.hasMore ?? result.skills.length >= limit) : page < pages
   if (page === 1 && !hasNext) return

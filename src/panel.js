@@ -93,9 +93,7 @@ var zh_default = {
     "安装未完成，请查看进度后重试。": "安装未完成，请查看进度后重试。",
     安装依赖: "安装依赖",
     按分类浏览: "按分类浏览",
-    按来源仓库星标从高到低排序: "按来源仓库星标从高到低排序",
     按任务匹配: "按任务匹配",
-    按最近更新排序: "按最近更新排序",
     "把原任务和推荐技能追加到已有输入，编辑后由你发送。": "把原任务和推荐技能追加到已有输入，编辑后由你发送。",
     包版本: "包版本",
     包含编码文本: "包含编码文本",
@@ -457,7 +455,10 @@ var zh_default = {
     搜索关系: "搜索关系",
     搜索技能: "搜索技能",
     "搜索技能、场景或关系说明": "搜索技能、场景或关系说明",
-    搜索技能或描述任务: "搜索技能或描述任务",
+    输入技能名称或关键词: "输入技能名称或关键词",
+    描述你想完成的任务: "描述你想完成的任务",
+    "请选择关键词或语义检索方式。": "请选择关键词或语义检索方式。",
+    "星标和最近更新排序仅适用于关键词检索。": "星标和最近更新排序仅适用于关键词检索。",
     搜索技能库: "搜索技能库",
     搜索结果: "搜索结果",
     搜索名称或描述: "搜索名称或描述",
@@ -517,7 +518,6 @@ var zh_default = {
     下载源: "下载源",
     相关度: "相关度",
     相关关系: "相关关系",
-    "相关性优先，同等匹配优先仓库星标": "相关性优先，同等匹配优先仓库星标",
     相似: "相似",
     相似度阈值: "相似度阈值",
     相似技能: "相似技能",
@@ -571,7 +571,6 @@ var zh_default = {
     "已安装到个人技能库。": "已安装到个人技能库。",
     已安装于: "已安装于",
     "已保存。": "已保存。",
-    "已保留已获取的匹配结果。": "已保留已获取的匹配结果。",
     已导入图谱: "已导入图谱",
     已读取: "已读取",
     "已断开当前连接，但未能保存更改，重新打开后可能仍会显示。": "已断开当前连接，但未能保存更改，重新打开后可能仍会显示。",
@@ -599,7 +598,6 @@ var zh_default = {
     已移除技能: "已移除技能",
     已有当前版本评估: "已有当前版本评估",
     "已有图谱保留：": "已有图谱保留：",
-    "已召回 {0} 项 / 第 {1} 页 / 当前 {2} 项": "已召回 {0} 项 / 第 {1} 页 / 当前 {2} 项",
     "用于匿名下载失败后的回退。": "用于匿名下载失败后的回退。",
     有未保存的修改: "有未保存的修改",
     有文件未能检查: "有文件未能检查",
@@ -656,7 +654,6 @@ var zh_default = {
     "正在显示匹配结果（{0} 项）": "正在显示匹配结果（{0} 项）",
     "正在卸载…": "正在卸载…",
     质量评估: "质量评估",
-    智能检索: "智能检索",
     重试: "重试",
     重试失败技能: "重试失败技能",
     重试这: "重试这",
@@ -1057,9 +1054,7 @@ var en_default = {
     "安装未完成，请查看进度后重试。": "Installation did not complete. Review the log and retry.",
     安装依赖: "Install dependencies",
     按分类浏览: "Browse category",
-    按来源仓库星标从高到低排序: "Sort by descending repository stars",
     按任务匹配: "Match a task",
-    按最近更新排序: "Sort by latest update",
     "把原任务和推荐技能追加到已有输入，编辑后由你发送。": "Append the task and recommended skills to your draft.",
     包版本: "Package version",
     包含编码文本: "Contains encoded text",
@@ -1421,7 +1416,10 @@ var en_default = {
     搜索关系: "Search relationships",
     搜索技能: "Search skills",
     "搜索技能、场景或关系说明": "Search skills, scenarios or relationships",
-    搜索技能或描述任务: "Search skills or describe a task",
+    输入技能名称或关键词: "Enter a skill name or keyword",
+    描述你想完成的任务: "Describe the task you want to accomplish",
+    "请选择关键词或语义检索方式。": "Choose keyword or semantic search.",
+    "星标和最近更新排序仅适用于关键词检索。": "Sorting by stars or recent updates is only available for keyword search.",
     搜索技能库: "Search library",
     搜索结果: "Search results",
     搜索名称或描述: "Search names or descriptions",
@@ -1481,7 +1479,6 @@ var en_default = {
     下载源: "Package index",
     相关度: "Relevance",
     相关关系: "Related relationships",
-    "相关性优先，同等匹配优先仓库星标": "Sort by relevance, then repository stars",
     相似: "Similar",
     相似度阈值: "Similarity threshold",
     相似技能: "Similar skills",
@@ -1535,7 +1532,6 @@ var en_default = {
     "已安装到个人技能库。": "Installed in the personal library.",
     已安装于: "Installed in",
     "已保存。": "Saved.",
-    "已保留已获取的匹配结果。": "Existing results were kept.",
     已导入图谱: "Imported graph",
     已读取: "Read",
     "已断开当前连接，但未能保存更改，重新打开后可能仍会显示。": "Disconnected for this session. The library may reappear because the change could not be saved.",
@@ -1563,7 +1559,6 @@ var en_default = {
     已移除技能: "Removed skills",
     已有当前版本评估: "Current version already evaluated",
     "已有图谱保留：": "Existing graph kept",
-    "已召回 {0} 项 / 第 {1} 页 / 当前 {2} 项": "{0} found / Page {1} / {2} shown",
     "用于匿名下载失败后的回退。": "Used if anonymous downloads fail.",
     有未保存的修改: "Unsaved changes",
     有文件未能检查: "Some files could not be checked",
@@ -1620,7 +1615,6 @@ var en_default = {
     "正在显示匹配结果（{0} 项）": "Showing {0} matches",
     "正在卸载…": "Uninstalling…",
     质量评估: "Quality evaluation",
-    智能检索: "Smart search",
     重试: "Retry",
     重试失败技能: "Retry failed skills",
     重试这: "Retry these",
@@ -6600,9 +6594,8 @@ function DraftEditor({ source: source2, busy, onSave, onCancel }) {
 // client/catalogPresentation.ts
 var categories = ["Development", "AIGC", "Productivity", "Business", "Research", "Lifestyle", "Data"];
 function catalogPagination(result) {
-  const { mode, candidates, page, limit } = result;
-  if (mode !== "keyword" && !candidates) return;
-  const total = candidates?.length ?? result.total;
+  const { mode, total, page, limit } = result;
+  if (mode !== "keyword") return;
   const pages = total == null ? void 0 : Math.ceil(total / limit);
   const hasNext = pages == null ? result.hasMore ?? result.skills.length >= limit : page < pages;
   if (page === 1 && !hasNext) return;
@@ -6618,6 +6611,14 @@ function starLabel(value) {
   if (!Number.isFinite(value) || value < 1e3) return String(value ?? 0);
   return `${Math.round(value / (value < 1e4 ? 100 : 1e3)) / (value < 1e4 ? 10 : 1)}k`;
 }
+
+// src/search-defaults.json
+var search_defaults_default = {
+  mode: "keyword",
+  sort_by: "relevance",
+  threshold: 0.7,
+  limit: 5
+};
 
 // client/Catalog.tsx
 var evaluationNames = { safety: "安全性", completeness: "完整性", executability: "可执行性", cost_awareness: "成本意识", maintainability: "可维护性" };
@@ -6649,12 +6650,12 @@ function repositoryUrl(source2) {
 }
 var defaultFilters = {
   query: "",
-  searchMode: "auto",
+  searchMode: search_defaults_default.mode,
   category: "",
   browseCategory: "",
-  sort: "stars",
+  sort: search_defaults_default.sort_by,
   stars: 0,
-  threshold: 0.8,
+  threshold: search_defaults_default.threshold,
   moreFilters: false
 };
 var lastDiscovery;
@@ -6703,6 +6704,7 @@ function Catalog({ preview, target, clearPreview, onUseSkill, active: active2 = 
   const { injectionDetails, remoteEvaluateAndCreateExtras, discoverAndDialogPolish, draftEditAndDerive } = useFeatures();
   const [filters, setFilters] = (0, import_react27.useState)(() => lastDiscovery?.filters || defaultFilters);
   const { query, searchMode, category, browseCategory, sort, stars, threshold, moreFilters } = filters;
+  const hasQuery = Boolean(query.trim());
   const changeFilters = (value) => setFilters((current) => ({ ...current, ...value }));
   const [result, setResult] = (0, import_react27.useState)(() => {
     const saved = lastDiscovery?.result;
@@ -6816,7 +6818,13 @@ function Catalog({ preview, target, clearPreview, onUseSkill, active: active2 = 
       if (version === resultVersion.current) setBrowseBusy(false);
     }
   }
-  async function search(page = 1) {
+  async function search(page = 1, searchParams = {
+    q: query.trim(),
+    mode: searchMode,
+    category,
+    min_stars: stars,
+    ...searchMode === "keyword" ? { sort_by: sort } : { threshold }
+  }) {
     await act(async () => {
       const version = ++resultVersion.current;
       setBrowseBusy(false);
@@ -6824,8 +6832,8 @@ function Catalog({ preview, target, clearPreview, onUseSkill, active: active2 = 
       const controller = new AbortController();
       searchController.current = controller;
       try {
-        const value = await api("search", { q: query, mode: searchMode, sort_by: sort, min_stars: stars, category, threshold, page, limit: 18, includeCandidates: true, sessionId: target.sessionId }, controller.signal);
-        if (!controller.signal.aborted && version === resultVersion.current) setResult(value);
+        const value = await api("search", { ...searchParams, page, limit: 18 }, controller.signal);
+        if (!controller.signal.aborted && version === resultVersion.current) setResult({ ...value, searchParams });
       } catch (e) {
         if (!controller.signal.aborted && version === resultVersion.current) throw new Error(catalogReadFailure(e));
       } finally {
@@ -6835,9 +6843,7 @@ function Catalog({ preview, target, clearPreview, onUseSkill, active: active2 = 
   }
   function goToPage(page) {
     if (result.browse) void browse(page);
-    else if (result.mode === "auto" && Array.isArray(result.candidates)) {
-      setResult({ ...result, page, skills: result.candidates.slice((page - 1) * result.limit, page * result.limit) });
-    } else void search(page);
+    else void search(page, result.searchParams);
   }
   async function openPackage(name, load, action = "view") {
     if (acting.current || packageController.current) return;
@@ -6952,13 +6958,13 @@ function Catalog({ preview, target, clearPreview, onUseSkill, active: active2 = 
   return /* @__PURE__ */ skillnetElement(React.Fragment, null, !previewOnly && /* @__PURE__ */ skillnetElement("main", { hidden: !active2, className: "dsh-page dsh-discover-page" }, /* @__PURE__ */ skillnetElement("h1", null, "发现下一项能力"), /* @__PURE__ */ skillnetElement("form", { className: "dsh-search", onSubmit: (e) => {
     e.preventDefault();
     void search();
-  } }, /* @__PURE__ */ skillnetElement("div", { className: "dsh-search-row" }, /* @__PURE__ */ skillnetElement("label", { className: "dsh-search-input" }, /* @__PURE__ */ skillnetElement(Search, { size: 16, "aria-hidden": "true" }), /* @__PURE__ */ skillnetElement("input", { "aria-label": "搜索技能", placeholder: "搜索技能或描述任务", required: true, value: query, onChange: (e) => changeFilters({ query: e.target.value }) })), /* @__PURE__ */ skillnetElement("button", { className: "primary-button", disabled: busy }, "搜索"), busy && searchController.current && /* @__PURE__ */ skillnetElement("button", { type: "button", onClick: () => searchController.current?.abort() }, "取消检索")), /* @__PURE__ */ skillnetElement("div", { className: "dsh-filters-bar", role: "group", "aria-label": "筛选条件" }, /* @__PURE__ */ skillnetElement("label", { className: "dsh-filter-item" }, /* @__PURE__ */ skillnetElement("span", null, "分类"), /* @__PURE__ */ skillnetElement(Select, { compact: true, "aria-label": "技能分类", value: category, onValueChange: (value) => {
-    changeFilters({ category: value, ...!query.trim() && { browseCategory: value } });
-    if (!query.trim()) void browse(1, value);
-  } }, /* @__PURE__ */ skillnetElement("option", { value: "" }, "全部"), categories.map((item) => /* @__PURE__ */ skillnetElement("option", { key: item, value: item }, item)))), /* @__PURE__ */ skillnetElement("label", { className: "dsh-filter-item" }, /* @__PURE__ */ skillnetElement("span", null, "排序"), /* @__PURE__ */ skillnetElement(Select, { compact: true, "aria-label": "排序", title: sort === "stars" ? "按来源仓库星标从高到低排序" : sort === "recent" ? "按最近更新排序" : "相关性优先，同等匹配优先仓库星标", value: sort, onValueChange: (sort2) => changeFilters({ sort: sort2 }) }, /* @__PURE__ */ skillnetElement("option", { value: "stars" }, "星标"), /* @__PURE__ */ skillnetElement("option", { value: "relevance" }, "相关度"), searchMode === "keyword" && /* @__PURE__ */ skillnetElement("option", { value: "recent" }, "最近"))), (() => {
-    const activeCount = (searchMode !== "auto" ? 1 : 0) + (stars > 0 ? 1 : 0) + (searchMode === "vector" && threshold !== 0.8 ? 1 : 0);
+  } }, /* @__PURE__ */ skillnetElement("div", { className: "dsh-search-row" }, /* @__PURE__ */ skillnetElement("label", { className: "dsh-search-input" }, /* @__PURE__ */ skillnetElement(Search, { size: 16, "aria-hidden": "true" }), /* @__PURE__ */ skillnetElement("input", { "aria-label": "搜索技能", placeholder: searchMode === "keyword" ? "输入技能名称或关键词" : "描述你想完成的任务", required: true, value: query, onChange: (e) => changeFilters({ query: e.target.value }) })), /* @__PURE__ */ skillnetElement("button", { className: "primary-button", disabled: busy }, "搜索"), busy && searchController.current && /* @__PURE__ */ skillnetElement("button", { type: "button", onClick: () => searchController.current?.abort() }, "取消检索")), /* @__PURE__ */ skillnetElement("div", { className: "dsh-filters-bar", role: "group", "aria-label": "筛选条件" }, /* @__PURE__ */ skillnetElement("label", { className: "dsh-filter-item" }, /* @__PURE__ */ skillnetElement("span", null, "检索方式"), /* @__PURE__ */ skillnetElement(Select, { compact: true, "aria-label": "检索方式", value: searchMode, onValueChange: (searchMode2) => changeFilters({ searchMode: searchMode2 }) }, /* @__PURE__ */ skillnetElement("option", { value: "keyword" }, "关键词"), /* @__PURE__ */ skillnetElement("option", { value: "vector" }, "语义"))), /* @__PURE__ */ skillnetElement("label", { className: "dsh-filter-item" }, /* @__PURE__ */ skillnetElement("span", null, "分类"), /* @__PURE__ */ skillnetElement(Select, { compact: true, "aria-label": "技能分类", value: category, onValueChange: (value) => {
+    changeFilters({ category: value, ...!hasQuery && { browseCategory: value } });
+    if (!hasQuery) void browse(1, value);
+  } }, /* @__PURE__ */ skillnetElement("option", { value: "" }, "全部"), categories.map((item) => /* @__PURE__ */ skillnetElement("option", { key: item, value: item }, item)))), (!hasQuery || searchMode === "keyword") && /* @__PURE__ */ skillnetElement("label", { className: "dsh-filter-item" }, /* @__PURE__ */ skillnetElement("span", null, "排序"), /* @__PURE__ */ skillnetElement(Select, { compact: true, "aria-label": "排序", disabled: !hasQuery, value: hasQuery ? sort : "stars", onValueChange: (sort2) => changeFilters({ sort: sort2 }) }, /* @__PURE__ */ skillnetElement("option", { value: "relevance" }, "相关度"), /* @__PURE__ */ skillnetElement("option", { value: "stars" }, "星标"), /* @__PURE__ */ skillnetElement("option", { value: "recent" }, "最近"))), (() => {
+    const activeCount = (stars > 0 ? 1 : 0) + (searchMode === "vector" && threshold !== search_defaults_default.threshold ? 1 : 0);
     return /* @__PURE__ */ skillnetElement("button", { type: "button", className: "dsh-filter-toggle", "aria-expanded": moreFilters, onClick: () => changeFilters({ moreFilters: !moreFilters }) }, /* @__PURE__ */ skillnetElement(SlidersHorizontal, { size: 13, strokeWidth: 1.9, "aria-hidden": "true" }), /* @__PURE__ */ skillnetElement("span", null, "更多筛选"), activeCount > 0 && /* @__PURE__ */ skillnetElement("em", { className: "dsh-filter-badge" }, activeCount));
-  })()), moreFilters && /* @__PURE__ */ skillnetElement("div", { className: "dsh-filters-advanced", role: "group", "aria-label": "更多筛选条件" }, /* @__PURE__ */ skillnetElement("label", { className: "dsh-filter-item" }, /* @__PURE__ */ skillnetElement("span", null, "检索方式"), /* @__PURE__ */ skillnetElement(Select, { compact: true, "aria-label": "检索方式", value: searchMode, onValueChange: (searchMode2) => changeFilters({ searchMode: searchMode2, ...searchMode2 !== "keyword" && sort === "recent" && { sort: "stars" } }) }, /* @__PURE__ */ skillnetElement("option", { value: "auto" }, "智能检索"), /* @__PURE__ */ skillnetElement("option", { value: "keyword" }, "关键词"), /* @__PURE__ */ skillnetElement("option", { value: "vector" }, "语义"))), /* @__PURE__ */ skillnetElement("label", { className: "dsh-filter-item dsh-filter-number" }, /* @__PURE__ */ skillnetElement("span", null, "最低星标"), /* @__PURE__ */ skillnetElement("input", { "aria-label": "最低星标", type: "number", min: "0", value: stars, onChange: (e) => changeFilters({ stars: Number(e.target.value) }) })), searchMode === "vector" && /* @__PURE__ */ skillnetElement("label", { className: "dsh-filter-item dsh-filter-number" }, /* @__PURE__ */ skillnetElement("span", null, "相似度"), /* @__PURE__ */ skillnetElement("input", { "aria-label": "相似度阈值", type: "number", min: "0", max: "1", step: "0.05", value: threshold, onChange: (e) => changeFilters({ threshold: Number(e.target.value) }) })))), browseBusy && !result && /* @__PURE__ */ skillnetElement(React.Fragment, null, /* @__PURE__ */ skillnetElement("p", { role: "status" }, "正在读取 SkillNet 技能…"), /* @__PURE__ */ skillnetElement("div", { className: "dsh-catalog", "aria-hidden": "true" }, Array.from({ length: 6 }, (_, i) => /* @__PURE__ */ skillnetElement("div", { className: "dsh-card dsh-catalog-placeholder", key: i }, /* @__PURE__ */ skillnetElement("span", null), /* @__PURE__ */ skillnetElement("span", null), /* @__PURE__ */ skillnetElement("span", null))))), browseError && /* @__PURE__ */ skillnetElement("div", { className: "error-banner", role: "alert" }, browseError, " ", /* @__PURE__ */ skillnetElement("button", { disabled: browseBusy, onClick: () => void browse(result?.page || 1, browseCategory, true) }, "重试")), result?.warnings?.length > 0 && /* @__PURE__ */ skillnetElement("div", { className: "dsh-search-feedback", role: "status" }, /* @__PURE__ */ skillnetElement(Info, { size: 16, "aria-hidden": "true" }), /* @__PURE__ */ skillnetElement("span", null, result.warnings.join(" "), result.skills.length > 0 && " 已保留已获取的匹配结果。")), result && /* @__PURE__ */ skillnetElement(React.Fragment, null, /* @__PURE__ */ skillnetElement("div", { className: "dsh-row dsh-catalog-heading" }, /* @__PURE__ */ skillnetElement("h2", null, result.browse ? "浏览技能" : "搜索结果"), result.browse && browseCategory && /* @__PURE__ */ skillnetElement("span", null, browseCategory), pagination && /* @__PURE__ */ skillnetElement("span", null, pagination.label), result.mode === "vector" && /* @__PURE__ */ skillnetElement("span", null, `${visible.length} 项`), result.browse && /* @__PURE__ */ skillnetElement("button", { type: "button", className: "dsh-catalog-refresh", disabled: busy || browseBusy, title: "重新获取目录列表", onClick: () => void browse(result.page || 1, browseCategory, true) }, /* @__PURE__ */ skillnetElement(RefreshCw, { size: 13, strokeWidth: 1.9, className: browseBusy ? "dsh-progress-icon" : void 0, "aria-hidden": "true" }), /* @__PURE__ */ skillnetElement("span", null, "刷新")), !result.browse && /* @__PURE__ */ skillnetElement("button", { disabled: busy || browseBusy, onClick: () => {
+  })()), moreFilters && /* @__PURE__ */ skillnetElement("div", { className: "dsh-filters-advanced", role: "group", "aria-label": "更多筛选条件" }, /* @__PURE__ */ skillnetElement("label", { className: "dsh-filter-item dsh-filter-number" }, /* @__PURE__ */ skillnetElement("span", null, "最低星标"), /* @__PURE__ */ skillnetElement("input", { "aria-label": "最低星标", type: "number", min: "0", value: stars, onChange: (e) => changeFilters({ stars: Number(e.target.value) }) })), searchMode === "vector" && /* @__PURE__ */ skillnetElement("label", { className: "dsh-filter-item dsh-filter-number" }, /* @__PURE__ */ skillnetElement("span", null, "相似度"), /* @__PURE__ */ skillnetElement("input", { "aria-label": "相似度阈值", type: "number", min: "0", max: "1", step: "0.05", value: threshold, onChange: (e) => changeFilters({ threshold: Number(e.target.value) }) })))), browseBusy && !result && /* @__PURE__ */ skillnetElement(React.Fragment, null, /* @__PURE__ */ skillnetElement("p", { role: "status" }, "正在读取 SkillNet 技能…"), /* @__PURE__ */ skillnetElement("div", { className: "dsh-catalog", "aria-hidden": "true" }, Array.from({ length: 6 }, (_, i) => /* @__PURE__ */ skillnetElement("div", { className: "dsh-card dsh-catalog-placeholder", key: i }, /* @__PURE__ */ skillnetElement("span", null), /* @__PURE__ */ skillnetElement("span", null), /* @__PURE__ */ skillnetElement("span", null))))), browseError && /* @__PURE__ */ skillnetElement("div", { className: "error-banner", role: "alert" }, browseError, " ", /* @__PURE__ */ skillnetElement("button", { disabled: browseBusy, onClick: () => void browse(result?.page || 1, browseCategory, true) }, "重试")), result && /* @__PURE__ */ skillnetElement(React.Fragment, null, /* @__PURE__ */ skillnetElement("div", { className: "dsh-row dsh-catalog-heading" }, /* @__PURE__ */ skillnetElement("h2", null, result.browse ? "浏览技能" : "搜索结果"), result.browse && browseCategory && /* @__PURE__ */ skillnetElement("span", null, browseCategory), pagination && /* @__PURE__ */ skillnetElement("span", null, pagination.label), result.mode === "vector" && /* @__PURE__ */ skillnetElement("span", null, `${visible.length} 项`), result.browse && /* @__PURE__ */ skillnetElement("button", { type: "button", className: "dsh-catalog-refresh", disabled: busy || browseBusy, title: "重新获取目录列表", onClick: () => void browse(result.page || 1, browseCategory, true) }, /* @__PURE__ */ skillnetElement(RefreshCw, { size: 13, strokeWidth: 1.9, className: browseBusy ? "dsh-progress-icon" : void 0, "aria-hidden": "true" }), /* @__PURE__ */ skillnetElement("span", null, "刷新")), !result.browse && /* @__PURE__ */ skillnetElement("button", { disabled: busy || browseBusy, onClick: () => {
     changeFilters({ query: "", category: "", browseCategory: "" });
     void browse(1, "");
   } }, "返回浏览"), pagination && /* @__PURE__ */ skillnetElement(React.Fragment, null, /* @__PURE__ */ skillnetElement("button", { disabled: busy || browseBusy || pagination.previous === null, onClick: () => goToPage(pagination.previous ?? 1) }, "上一页"), /* @__PURE__ */ skillnetElement("button", { disabled: busy || browseBusy || !pagination.hasNext, onClick: () => goToPage(result.page + 1) }, "下一页"))), !result.skills.length && /* @__PURE__ */ skillnetElement("p", { role: "status" }, pagination ? pagination.hasNext ? "本页暂无可用技能，可继续查看下一页。" : "本页暂无技能，可返回上一页。" : result.browse ? "暂无可浏览的技能，可输入任务搜索。" : "没有找到匹配的技能，试试调整搜索内容或筛选条件。"), /* @__PURE__ */ skillnetElement("div", { className: "dsh-catalog" }, visible.map((skill) => {
@@ -9727,8 +9733,6 @@ var skillnet_styles_default = `.skillnet-shell {
 .skillnet-shell a.dsh-catalog-repository:hover>span{text-decoration:underline;text-underline-offset:3px}
 .skillnet-shell .dsh-catalog-meta .dsh-catalog-stars{flex:none;color:var(--sn-catalog-star)}
 .skillnet-shell .dsh-catalog-stars>svg{color:var(--sn-catalog-star-icon)}
-.skillnet-shell .dsh-search-feedback{display:flex;align-items:flex-start;gap:8px;margin:0 0 16px;padding:10px 12px;border:1px solid #ead7a4;border-radius:8px;background:#fff9e9;color:#765c18;font-size:13px;line-height:1.6}
-.skillnet-shell .dsh-search-feedback>svg{flex:none;margin-top:2px}
 .skillnet-shell .dsh-catalog-footer{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-top:16px;padding-top:12px;border-top:1px solid #edf1f3}
 .skillnet-shell .dsh-catalog-assessment{flex:1;min-width:0}
 .skillnet-shell .dsh-catalog .dsh-card .dsh-catalog-assessment{margin:0}
@@ -12003,8 +12007,6 @@ var skillnet_styles_default = `.skillnet-shell {
 :where(body[data-ds-dark-theme]) .skillnet-shell a.dsh-catalog-repository:hover>span{text-decoration:underline;text-underline-offset:3px}
 :where(body[data-ds-dark-theme]) .skillnet-shell .dsh-catalog-meta .dsh-catalog-stars{flex:none;color:var(--sn-catalog-star)}
 :where(body[data-ds-dark-theme]) .skillnet-shell .dsh-catalog-stars>svg{color:var(--sn-catalog-star-icon)}
-:where(body[data-ds-dark-theme]) .skillnet-shell .dsh-search-feedback{display:flex;align-items:flex-start;gap:8px;margin:0 0 16px;padding:10px 12px;border:1px solid var(--sn-warning-border);border-radius:8px;background:var(--sn-warning-bg);color:var(--sn-warning);font-size:13px;line-height:1.6}
-:where(body[data-ds-dark-theme]) .skillnet-shell .dsh-search-feedback>svg{flex:none;margin-top:2px}
 :where(body[data-ds-dark-theme]) .skillnet-shell .dsh-catalog-footer{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-top:16px;padding-top:12px;border-top:1px solid var(--sn-border)}
 :where(body[data-ds-dark-theme]) .skillnet-shell .dsh-catalog-assessment{flex:1;min-width:0}
 :where(body[data-ds-dark-theme]) .skillnet-shell .dsh-catalog .dsh-card .dsh-catalog-assessment{margin:0}

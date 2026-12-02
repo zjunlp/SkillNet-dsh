@@ -53,8 +53,6 @@
 .skillnet-shell a.dsh-catalog-repository:hover>span{text-decoration:underline;text-underline-offset:3px}
 .skillnet-shell .dsh-catalog-meta .dsh-catalog-stars{flex:none;color:var(--sn-catalog-star)}
 .skillnet-shell .dsh-catalog-stars>svg{color:var(--sn-catalog-star-icon)}
-.skillnet-shell .dsh-search-feedback{display:flex;align-items:flex-start;gap:8px;margin:0 0 16px;padding:10px 12px;border:1px solid #ead7a4;border-radius:8px;background:#fff9e9;color:#765c18;font-size:13px;line-height:1.6}
-.skillnet-shell .dsh-search-feedback>svg{flex:none;margin-top:2px}
 .skillnet-shell .dsh-catalog-footer{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-top:16px;padding-top:12px;border-top:1px solid #edf1f3}
 .skillnet-shell .dsh-catalog-assessment{flex:1;min-width:0}
 .skillnet-shell .dsh-catalog .dsh-card .dsh-catalog-assessment{margin:0}

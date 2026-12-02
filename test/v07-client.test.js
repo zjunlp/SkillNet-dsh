@@ -172,14 +172,13 @@ test('M7 bounds repository repetition and formats star counts', async () => {
   assert.equal(starLabel(800), '800');
 });
 
-test('catalog pagination distinguishes exact keyword totals, local candidates and unpaged results', async () => {
+test('catalog pagination uses exact keyword totals when available and hides controls for unpaged results', async () => {
   const { catalogPagination } = await component('catalogPresentation.ts');
   const first = { mode: 'keyword', limit: 18, page: 1, skills: Array(18).fill({}) };
   const pages = changes => catalogPagination({ ...first, ...changes });
   assert.deepEqual(pages({ total: 516993 }), { label: '第 1 / 28,722 页', previous: null, hasNext: true });
   assert.deepEqual(pages({ total: 36, page: 2 }), { label: '第 2 / 2 页', previous: 1, hasNext: false });
   for (const total of [0, 2, 18]) assert.equal(pages({ total, skills: Array(total).fill({}) }), undefined);
-  assert.deepEqual(pages({ mode: 'auto', candidates: Array(19).fill({}) }), { label: '第 1 / 2 页', previous: null, hasNext: true });
   assert.equal(pages({ mode: 'vector', total: 100 }), undefined);
   assert.deepEqual(pages({}), { label: '第 1 页', previous: null, hasNext: true });
   assert.deepEqual(pages({ page: 2, skills: [] }), { label: '第 2 页', previous: 1, hasNext: false });

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
-import { ChevronDown, ChevronRight, FolderGit2, Info, ListChecks, RefreshCw, Search, SlidersHorizontal, Star } from 'lucide-react'
+import { ChevronDown, ChevronRight, FolderGit2, ListChecks, RefreshCw, Search, SlidersHorizontal, Star } from 'lucide-react'
 import { DialogHeader } from './DialogHeader'
 import { api } from './api'
 import { PackageSource } from './InjectionDetails'
@@ -12,6 +12,7 @@ import { EvaluationLevel } from './WorkbenchPolish'
 import { MarkdownPreview } from './MarkdownPreview'
 import { DraftEditor } from './DraftEditor'
 import { catalogPagination, categories, starLabel } from './catalogPresentation'
+import searchDefaults from '../src/search-defaults.json'
 import type { ModelTarget } from './ModelChoice'
 import { Select } from './Select'
 import type { SkillDraft, SkillDraftTarget } from './chatDraft'
@@ -48,8 +49,8 @@ function repositoryUrl(source: string) {
   return undefined
 }
 
-const defaultFilters = { query: '', searchMode: 'auto', category: '', browseCategory: '', sort: 'stars', stars: 0,
-  threshold: 0.8, moreFilters: false }
+const defaultFilters = { query: '', searchMode: searchDefaults.mode, category: '', browseCategory: '', sort: searchDefaults.sort_by, stars: 0,
+  threshold: searchDefaults.threshold, moreFilters: false }
 // The DSH shell can unmount the entire panel when switching to a conversation.
 let lastDiscovery: { filters: typeof defaultFilters, result: any } | undefined
 let initialCatalog: any = null
@@ -102,6 +103,7 @@ export function Catalog({ preview, target, clearPreview, onUseSkill, active = tr
   const { injectionDetails, remoteEvaluateAndCreateExtras, discoverAndDialogPolish, draftEditAndDerive } = useFeatures()
   const [filters, setFilters] = useState(() => lastDiscovery?.filters || defaultFilters)
   const { query, searchMode, category, browseCategory, sort, stars, threshold, moreFilters } = filters
+  const hasQuery = Boolean(query.trim())
   const changeFilters = (value: Partial<typeof filters>) => setFilters(current => ({ ...current, ...value }))
   const [result, setResult] = useState<any>(() => {
     const saved = lastDiscovery?.result
@@ -186,14 +188,17 @@ export function Catalog({ preview, target, clearPreview, onUseSkill, active = tr
     } catch (e: any) { if (version === resultVersion.current) setBrowseError(catalogReadFailure(e)) }
     finally { if (version === resultVersion.current) setBrowseBusy(false) }
   }
-  async function search(page = 1) {
+  async function search(page = 1, searchParams = {
+    q: query.trim(), mode: searchMode, category, min_stars: stars,
+    ...(searchMode === 'keyword' ? { sort_by: sort } : { threshold }),
+  }) {
     await act(async () => {
       const version = ++resultVersion.current
       setBrowseBusy(false); setBrowseError('')
       const controller = new AbortController(); searchController.current = controller
       try {
-        const value = await api('search', { q: query, mode: searchMode, sort_by: sort, min_stars: stars, category, threshold, page, limit: 18, includeCandidates: true, sessionId: target.sessionId }, controller.signal)
-        if (!controller.signal.aborted && version === resultVersion.current) setResult(value)
+        const value = await api('search', { ...searchParams, page, limit: 18 }, controller.signal)
+        if (!controller.signal.aborted && version === resultVersion.current) setResult({ ...value, searchParams })
       }
       catch (e: any) { if (!controller.signal.aborted && version === resultVersion.current) throw new Error(catalogReadFailure(e)) }
       finally { if (searchController.current === controller) searchController.current = null }
@@ -201,9 +206,7 @@ export function Catalog({ preview, target, clearPreview, onUseSkill, active = tr
   }
   function goToPage(page: number) {
     if (result.browse) void browse(page)
-    else if (result.mode === 'auto' && Array.isArray(result.candidates)) {
-      setResult({ ...result, page, skills: result.candidates.slice((page - 1) * result.limit, page * result.limit) })
-    } else void search(page)
+    else void search(page, result.searchParams)
   }
   async function openPackage(name: string, load: (signal: AbortSignal) => Promise<any>, action: 'view' | 'download' = 'view') {
     if (acting.current || packageController.current) return
@@ -307,18 +310,21 @@ export function Catalog({ preview, target, clearPreview, onUseSkill, active = tr
     {!previewOnly && <main hidden={!active} className="dsh-page dsh-discover-page"><h1>发现下一项能力</h1>
     <form className="dsh-search" onSubmit={e => { e.preventDefault(); void search() }}>
       <div className="dsh-search-row">
-        <label className="dsh-search-input"><Search size={16} aria-hidden="true" /><input aria-label="搜索技能" placeholder="搜索技能或描述任务" required value={query} onChange={e => changeFilters({ query: e.target.value })} /></label>
+        <label className="dsh-search-input"><Search size={16} aria-hidden="true" /><input aria-label="搜索技能" placeholder={searchMode === 'keyword' ? '输入技能名称或关键词' : '描述你想完成的任务'} required value={query} onChange={e => changeFilters({ query: e.target.value })} /></label>
         <button className="primary-button" disabled={busy}>搜索</button>
         {busy && searchController.current && <button type="button" onClick={() => searchController.current?.abort()}>取消检索</button>}
       </div>
       <div className="dsh-filters-bar" role="group" aria-label="筛选条件">
+        <label className="dsh-filter-item"><span>检索方式</span><Select compact aria-label="检索方式" value={searchMode} onValueChange={searchMode => changeFilters({ searchMode })}><option value="keyword">关键词</option><option value="vector">语义</option></Select></label>
         <label className="dsh-filter-item"><span>分类</span><Select compact aria-label="技能分类" value={category} onValueChange={value => {
-          changeFilters({ category: value, ...(!query.trim() && { browseCategory: value }) })
-          if (!query.trim()) void browse(1, value)
+          changeFilters({ category: value, ...(!hasQuery && { browseCategory: value }) })
+          if (!hasQuery) void browse(1, value)
         }}><option value="">全部</option>{categories.map(item => <option key={item} value={item}>{item}</option>)}</Select></label>
-        <label className="dsh-filter-item"><span>排序</span><Select compact aria-label="排序" title={sort === 'stars' ? '按来源仓库星标从高到低排序' : sort === 'recent' ? '按最近更新排序' : '相关性优先，同等匹配优先仓库星标'} value={sort} onValueChange={sort => changeFilters({ sort })}><option value="stars">星标</option><option value="relevance">相关度</option>{searchMode === 'keyword' && <option value="recent">最近</option>}</Select></label>
+        {(!hasQuery || searchMode === 'keyword') && <label className="dsh-filter-item"><span>排序</span><Select compact aria-label="排序" disabled={!hasQuery} value={hasQuery ? sort : 'stars'} onValueChange={sort => changeFilters({ sort })}>
+          <option value="relevance">相关度</option><option value="stars">星标</option><option value="recent">最近</option>
+        </Select></label>}
         {(() => {
-          const activeCount = (searchMode !== 'auto' ? 1 : 0) + (stars > 0 ? 1 : 0) + (searchMode === 'vector' && threshold !== 0.8 ? 1 : 0)
+          const activeCount = (stars > 0 ? 1 : 0) + (searchMode === 'vector' && threshold !== searchDefaults.threshold ? 1 : 0)
           return <button type="button" className="dsh-filter-toggle" aria-expanded={moreFilters} onClick={() => changeFilters({ moreFilters: !moreFilters })}>
             <SlidersHorizontal size={13} strokeWidth={1.9} aria-hidden="true" />
             <span>更多筛选</span>
@@ -327,14 +333,12 @@ export function Catalog({ preview, target, clearPreview, onUseSkill, active = tr
         })()}
       </div>
       {moreFilters && <div className="dsh-filters-advanced" role="group" aria-label="更多筛选条件">
-        <label className="dsh-filter-item"><span>检索方式</span><Select compact aria-label="检索方式" value={searchMode} onValueChange={searchMode => changeFilters({ searchMode, ...(searchMode !== 'keyword' && sort === 'recent' && { sort: 'stars' }) })}><option value="auto">智能检索</option><option value="keyword">关键词</option><option value="vector">语义</option></Select></label>
         <label className="dsh-filter-item dsh-filter-number"><span>最低星标</span><input aria-label="最低星标" type="number" min="0" value={stars} onChange={e => changeFilters({ stars: Number(e.target.value) })} /></label>
         {searchMode === 'vector' && <label className="dsh-filter-item dsh-filter-number"><span>相似度</span><input aria-label="相似度阈值" type="number" min="0" max="1" step="0.05" value={threshold} onChange={e => changeFilters({ threshold: Number(e.target.value) })} /></label>}
       </div>}
     </form>
     {browseBusy && !result && <><p role="status">正在读取 SkillNet 技能…</p><div className="dsh-catalog" aria-hidden="true">{Array.from({ length: 6 }, (_, i) => <div className="dsh-card dsh-catalog-placeholder" key={i}><span /><span /><span /></div>)}</div></>}
     {browseError && <div className="error-banner" role="alert">{browseError} <button disabled={browseBusy} onClick={() => void browse(result?.page || 1, browseCategory, true)}>重试</button></div>}
-    {result?.warnings?.length > 0 && <div className="dsh-search-feedback" role="status"><Info size={16} aria-hidden="true" /><span>{result.warnings.join(' ')}{result.skills.length > 0 && ' 已保留已获取的匹配结果。'}</span></div>}
     {result && <>
       <div className="dsh-row dsh-catalog-heading">
         <h2>{result.browse ? '浏览技能' : '搜索结果'}</h2>

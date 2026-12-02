@@ -592,17 +592,16 @@ test('local library browsing does not resolve model credentials or load model se
   assert.equal(result.connection.sourcePath, sourcePath);
 });
 
-test('public catalog browsing preserves its endpoint without resolving or forwarding model credentials', async t => {
+test('catalog browsing and searches use only the configured directory endpoint', async t => {
   const home = await mkdtemp(join(tmpdir(), 'skillnet-discover-settings-'));
   t.after(() => rm(home, { recursive: true, force: true }));
   await mkdir(join(home, 'skillnet'));
   await writeFile(join(home, 'skillnet/settings.json'), JSON.stringify({ skillnet_api_url: 'http://127.0.0.1:1234', api_key: 'fixture-private', model: 'unused' }));
   const workspace = createWorkspace({ credentials: { resolve() { throw new Error('Unexpected credential lookup'); } } }, async request => {
-    assert.equal(request.action, 'discover');
     assert.deepEqual(request._settings, { skillnet_api_url: 'http://127.0.0.1:1234' });
-    return { skills: [] };
+    return request.action;
   }, { home });
-  assert.deepEqual(await workspace.configured({ action: 'discover' }), { skills: [] });
+  for (const action of ['discover', 'search']) assert.equal(await workspace.configured({ action }), action);
 });
 
 test('catalog source checks resolve only the GitHub credential', async t => {

@@ -349,7 +349,7 @@ test('RoutingSwitch renders default enabled/disabled states with hover info tool
   assert.match(on, /data-enabled="true"/);
   assert.match(on, /<span class="dsh-routing-label">路由<\/span>/);
   assert.match(on, /aria-label="关于技能路由"/);
-  assert.match(on, /role="tooltip"[\s\S]*技能路由[\s\S]*关系图可用时，还会沿图查找相似或可搭配的技能，供助手选用。<\/span>/);
+  assert.match(on, /role="tooltip"[\s\S]*技能路由[\s\S]*SkillNet 借助技能关系图，为当前任务推荐合适的技能或技能组合。<\/span>/);
   assert.doesNotMatch(on, /·|自动路由/);
   const off = renderToStaticMarkup(createElement(RoutingSwitch, { enabled: false, onToggle() {} }));
   assert.match(off, /role="switch"[^>]*aria-checked="false"/);

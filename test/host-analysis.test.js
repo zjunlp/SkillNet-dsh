@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createServer } from 'node:http';
-import { mkdtemp, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
+import { appendFile, mkdtemp, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { spawn } from 'node:child_process';
@@ -204,6 +204,7 @@ test('a source edit during background analysis leaves the current SDK snapshot i
 test('stock evaluation keeps the original prompt, injection scan and five-dimension validation over DSH', async t => {
   const f = await fixture(t); const seen = [];
   const request = { action: 'evaluate', path: join(f.skills, 'csv-first'), cache_dir: join(f.root, 'evaluation'), _host_model: f.request._host_model };
+  await appendFile(join(request.path, 'SKILL.md'), 'Prepare a re\u200bport.\n');
   const valid = Object.fromEntries(['safety', 'completeness', 'executability', 'cost_awareness', 'maintainability'].map(key => [key, { level: 'Good', reason: '依据技能内容完成评估。' }]));
   const result = await f.backend(request, AbortSignal.timeout(20_000), async payload => { seen.push(payload); return { content: JSON.stringify(valid) }; });
   assert.equal(seen.length, 1); assert.equal(seen[0].method, 'chat');
@@ -211,7 +212,9 @@ test('stock evaluation keeps the original prompt, injection scan and five-dimens
   assert.match(seen[0].prompt, /Process CSV rows and report findings/);
   assert.match(seen[0].prompt, /cost_awareness/);
   for (const key of Object.keys(valid)) assert.equal(result[key].level, 'Good');
-  assert.ok(result.prompt_injection_scan);
+  assert.match(seen[0].prompt, /SN-INJ-010 SKILL\.md:7/);
+  assert.ok(result.prompt_injection_scan.findings.some(finding =>
+    finding.rule_id === 'SN-INJ-010' && finding.file === 'SKILL.md' && finding.line === 7 && finding.message_zh));
   assert.equal(f.embeddings(), 0);
   await assert.rejects(f.backend(request, AbortSignal.timeout(20_000), async () => ({ content: '{"safety":{"level":"Good"}}' })));
 });

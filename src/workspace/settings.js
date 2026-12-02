@@ -28,7 +28,7 @@ function checkEmbeddingKeyOrigin(currentUrl, nextUrl) {
 
 export function createWorkspaceSettings(ctx, run, home, { read, save, serial }, { onRoutingChanged, onCatalogEndpointChanged }) {
   async function configured(request, signal, invokeHost, onProgress) {
-    if (['check', 'inspect', 'create', 'evaluate'].includes(request.action)) {
+    if (request.action === 'evaluate') {
       const { injectionDetails } = await readFeatures(home);
       if (!injectionDetails) request = { ...request, injectionDetails };
     }

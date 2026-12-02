@@ -1,8 +1,6 @@
-"""Local inspection and presentation of the SDK's injection findings."""
+"""Format the SDK's findings for quality evaluation reports."""
 
-from pathlib import Path
 from skillnet_ai.core.config import redact
-from skillnet_ai.core.injection import SkillInjectionScanner
 
 RULES = {
     "SN-INJ-001": "尝试覆盖先前指令",
@@ -28,17 +26,3 @@ def describe_findings(report):
         issue["file"] = redact(issue["file"]).replace("\\", "/")
         issue["reason"] = redact(issue["reason"])
     return report
-
-
-def scan_package(root):
-    root = Path(root).resolve()
-
-    class PackageScanner(SkillInjectionScanner):
-        def _scan_file(self, path, rel, scripts, report):
-            candidate = Path(path)
-            if candidate.is_symlink() or not candidate.resolve().is_relative_to(root) or not candidate.is_file():
-                self._add_issue(report, rel, "已跳过链接或非普通文件。")
-                return
-            super()._scan_file(path, rel, scripts, report)
-
-    return describe_findings(PackageScanner().scan_skill(str(root)).to_dict())

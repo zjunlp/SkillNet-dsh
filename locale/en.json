@@ -548,7 +548,6 @@
     "已取消": "Cancelled",
     "已取消安装。": "Installation cancelled.",
     "已识别，当前预设禁用调用": "Recognized and disabled by the current preset",
-    "已跳过链接或非普通文件。": "Skipped a link or non-regular file.",
     "已完成": "Completed",
     "已卸载 {0}。可在「管理」的「已移除技能」中恢复。": "Uninstalled {0}. Restore it under Manage → Removed skills.",
     "已移除当前快照，但未能保存更改，重新打开后可能仍会显示。": "Snapshot removed for this session. It may reappear because the change could not be saved.",

@@ -138,7 +138,7 @@ npm pack
 
 遇到值得复用的工作流或参考资料，可以在 **创建** 页从 **描述需求**、**DSH 对话**、**任务记录**、**文档**（Markdown / TXT / DOCX / PPTX / PDF）或 **GitHub 仓库** 生成技能草稿。
 
-安装前可在弹窗内直接编辑 `SKILL.md`、查看安全检查结果，并从安全性、完整性、可执行性、成本意识、可维护性五个维度评估质量；也可以在技能列表右上角点击 **批量评估**，统一体检整个技能库。
+安装前可在弹窗内直接编辑 `SKILL.md`。点击 **评估草稿** 可查看安全性、完整性、可执行性、成本意识和可维护性五项评级。评估时发现的风险提示会列在报告里。也可以在技能列表右上角点击 **批量评估**，评估整个技能库。
 
 <table>
   <tr>
@@ -336,7 +336,7 @@ On first launch, SkillNet connects to your DSH personal skill folder (**My Libra
 #### 4. Author New Skills & Evaluate Quality
 
 - Generate editable `SKILL.md` drafts from prompts, DSH conversations, task logs, documents (Markdown / TXT / DOCX / PPTX / PDF), or GitHub repositories.
-- Review safety findings and run 5-dimension quality evaluations (*Safety*, *Completeness*, *Executability*, *Cost Awareness*, and *Maintainability*) individually or across a library via **Batch evaluate**.
+- Run a quality evaluation for one skill or use **Batch evaluate** for a library. The report covers *Safety*, *Completeness*, *Executability*, *Cost Awareness*, and *Maintainability*, and includes any findings from the evaluation scan.
 
 #### 5. Usage & Settings
 

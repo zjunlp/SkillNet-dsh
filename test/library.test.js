@@ -105,7 +105,7 @@ test('M12 keeps draft editing in staging and only installs a valid updated draft
   const content = draft.source + '\nUpdate the final report.\n';
   const edited = await f.library.editDraft({ previewId: draft.previewId, source: content });
   assert.equal(edited.validation.valid, true);
-  assert.equal(edited.security_scan.clean, true);
+  assert.equal(Object.hasOwn(edited, 'security_scan'), false);
   const record = await f.library.install({ previewId: draft.previewId, scope: 'user' });
   assert.equal(await readFile(join(record.path, 'SKILL.md'), 'utf8'), content);
   assert.equal(await readFile(join(f.source, 'SKILL.md'), 'utf8'), draft.source);

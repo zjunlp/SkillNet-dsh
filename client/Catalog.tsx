@@ -3,7 +3,7 @@ import type { ReactNode } from 'react'
 import { ChevronDown, ChevronRight, FolderGit2, Info, ListChecks, RefreshCw, Search, SlidersHorizontal, Star } from 'lucide-react'
 import { DialogHeader } from './DialogHeader'
 import { api } from './api'
-import { InjectionDetails, PackageSource } from './InjectionDetails'
+import { PackageSource } from './InjectionDetails'
 import type { FindingLocation } from './InjectionDetails'
 import { useFeatures } from './features'
 import { PreviewEvaluation } from './PreviewEvaluation'
@@ -384,7 +384,6 @@ export function Catalog({ preview, target, clearPreview, onUseSkill, active = tr
       {conversation && <p className="dsh-package-context">来源技能库「{conversation.libraryName}」 · 目标对话「{conversation.sessionTitle}」</p>}
       {packageAction === 'download' && installation}
       {detail.graphUpdate && <GraphUpdateLink {...detail.graphUpdate} onOpen={closePackage} />}
-      {injectionDetails && <InjectionDetails scan={detail.security_scan} onLocate={({ file, line }) => openFile(file, line)} />}
       {[...detail.validation.errors, ...detail.validation.warnings].map((message: string, i: number) => <p role="status" key={i}>{message}</p>)}
       {((draftEditAndDerive && detail.draft && detail.previewId) || (remoteEvaluateAndCreateExtras && detail.previewId && detail.validation.valid)) && !editing && <div className="dsh-package-tools">
         {draftEditAndDerive && detail.draft && detail.previewId && <button type="button" disabled={busy} onClick={() => setEditing(true)}>编辑</button>}

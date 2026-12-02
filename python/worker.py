@@ -49,7 +49,7 @@ def execute(request):
         from document_preview import preview_document
         return preview_document(request)
     if action == "check":
-        return describe(Path(request["path"]), scan=request.get("injectionDetails", True))
+        return describe(request["path"])
     if action == "validate":
         return validate_package(Path(request["path"]))
 
@@ -129,12 +129,9 @@ def execute(request):
         result = client.route(request["query"], index_dir=request["indexPath"], k=request.get("k", 5), backend=request.get("backend") or client.settings.explorer_backend, options=RouteOptions(timeout=300))
         return result.model_dump(mode="json")
     if action == "create":
-        def describe_draft(path):
-            return describe(Path(path), scan=request.get("injectionDetails", True))
-
         if request.get('_host_model'):
             from host_adapter import create
-            return create(request, describe_draft)
+            return create(request, describe)
         kwargs = {"input_type": request.get("input_type", "prompt"), "output_dir": request["output_dir"]}
         for key in ("prompt", "trajectory_content", "github_url", "office_file"):
             if request.get(key):
@@ -145,13 +142,13 @@ def execute(request):
             paths = client.create(**kwargs)
             if not paths:
                 raise ValueError('未生成技能草稿，请检查输入内容和模型返回后重试。')
-            return {"drafts": [{"path": path, **describe_draft(path)} for path in paths]}
+            return {"drafts": [{"path": path, **describe(path)} for path in paths]}
         except Exception as exc:
             partial = getattr(exc, "created_paths", [])
             if not partial:
                 raise
             from skillnet_ai.core.config import redact
-            return {"drafts": [{"path": path, **describe_draft(path)} for path in partial], "warning": chinese_message(redact(str(exc)))}
+            return {"drafts": [{"path": path, **describe(path)} for path in partial], "warning": chinese_message(redact(str(exc)))}
     if action == "evaluate":
         if request.get('_host_model'):
             from host_adapter import evaluate
@@ -191,11 +188,9 @@ def execute(request):
             raise ValueError("请选择技能来源链接。")
         # target_dir is supplied only by the host's owned staging service.
         if request.get("target_dir"):
-            root = Path(download_skill(client, url, request["target_dir"]))
-            return describe(root, url, scan=request.get("injectionDetails", True))
+            return describe(download_skill(client, url, request["target_dir"]), url)
         with tempfile.TemporaryDirectory(prefix="dsh-skillnet-preview-") as temporary:
-            root = Path(download_skill(client, url, temporary))
-            return describe(root, url, scan=request.get("injectionDetails", True))
+            return describe(download_skill(client, url, temporary), url)
     if action == "file":
         root = Path(request["path"]).resolve()
         relative = request.get("file", "")
@@ -223,9 +218,10 @@ def validate_package(root):
     return validation
 
 
-def describe(root, url=None, *, scan=True):
+def describe(root, url=None):
     from skillnet_ai.core.validation import parse_frontmatter
 
+    root = Path(root)
     validation = validate_package(root)
     source = (root / "SKILL.md").read_text(encoding="utf-8-sig")
     try:
@@ -234,7 +230,7 @@ def describe(root, url=None, *, scan=True):
         if validation["valid"]:
             raise
         metadata = {}
-    detail = {
+    return {
         "url": url,
         "name": root.name,
         "source": source,
@@ -242,10 +238,6 @@ def describe(root, url=None, *, scan=True):
         "files": sorted(p.relative_to(root).as_posix() for p in root.rglob("*") if p.is_file()),
         "validation": validation,
     }
-    if scan:
-        from injection_details import scan_package
-        detail["security_scan"] = scan_package(root)
-    return detail
 
 
 def discover(endpoint, args, limit):

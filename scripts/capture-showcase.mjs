@@ -500,8 +500,14 @@ try {
         description: '整理周报。', reason: '适合整理已核对的记录。', libraryId: '00000000-0000-4000-8000-000000000001', libraryName: '我的技能库' }] } } });
     }
     if (action === 'task' && route.request().postDataJSON().id === 'fixture-assessment') return route.fulfill({ json: { ok: true, data: {
-      id: 'fixture-assessment', status: 'completed', result: Object.fromEntries(
-        ['safety', 'completeness', 'executability', 'cost_awareness', 'maintainability'].map(key => [key, { level: 'Good', reason: '示例评估结果。' }])),
+      id: 'fixture-assessment', status: 'completed', result: {
+        ...Object.fromEntries(['safety', 'completeness', 'executability', 'cost_awareness', 'maintainability']
+          .map(key => [key, { level: 'Good', reason: '示例评估结果。' }])),
+        prompt_injection_scan: { count: 2, findings: [
+          { file: 'SKILL.md', line: 7, rule_id: 'SN-INJ-010', message_zh: '包含不可见控制字符' },
+          { file: 'scripts/check.py', line: 3, rule_id: 'SN-INJ-007', message_zh: '脚本读取可能含凭据的内容' },
+        ] },
+      },
     } } });
     return route.continue();
   });
@@ -910,20 +916,22 @@ try {
   await panel.getByRole('button', { name: '查看草稿', exact: true }).click();
   const dialog = panel.getByRole('dialog', { name: 'weekly-notes' });
   await dialog.getByRole('button', { name: '确认安装', exact: true }).waitFor();
-  if (!off('m1')) {
-    await dialog.getByText(/检测到 2 处/).click();
-    await dialog.getByRole('button', { name: 'SKILL.md:7', exact: true }).click();
-    await dialog.locator('.dsh-package-source .is-highlighted').waitFor();
-    await dialog.getByRole('button', { name: 'scripts/check.py:3', exact: true }).click();
-    await dialog.locator('[aria-label="scripts/check.py"] .is-highlighted').waitFor();
-    await variants('m1-injection', dialog);
-  } else assert.equal(await dialog.locator('.dsh-injection-details').count(), 0);
+  assert.equal(await dialog.locator('.dsh-injection-details').count(), 0);
   assert.ok(!requests.includes('start'));
   if (!off('m3')) {
     await dialog.getByRole('button', { name: '评估草稿', exact: true }).click();
     await dialog.getByRole('button', { name: '开始评估', exact: true }).click();
-    await dialog.getByLabel('技能评估结果').waitFor();
+    const report = dialog.getByLabel('技能评估结果');
+    await report.waitFor();
     await variants('m3-evaluation', dialog);
+    if (!off('m1')) {
+      await report.getByText(/检测到 2 处/).click();
+      await report.getByRole('button', { name: 'SKILL.md:7', exact: true }).click();
+      await dialog.locator('[aria-label="SKILL.md"] .is-highlighted').waitFor();
+      await report.getByRole('button', { name: 'scripts/check.py:3', exact: true }).click();
+      await dialog.locator('[aria-label="scripts/check.py"] .is-highlighted').waitFor();
+      await variants('m1-injection', dialog);
+    } else assert.equal(await report.locator('.dsh-injection-details').count(), 0);
   } else assert.equal(await dialog.getByRole('button', { name: '评估草稿', exact: true }).count(), 0);
   await page.keyboard.press('Escape');
   stage = 'settings';

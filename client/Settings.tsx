@@ -6,7 +6,6 @@ import { Select } from './Select'
 import { useFeatures } from './features'
 import { DiagnosticCheck } from './SettingsDiagnostics'
 import { PluginUpdateCard } from './PluginUpdate'
-import { upstreamGitHub } from './WorkbenchPolish'
 import { embeddingHelp, embeddingPlaceholders, sameEmbeddingOrigin, savedEmbeddingKey, settingsUpdated } from './embeddingSettings'
 
 type SettingField = readonly [key: string, label: string, secret?: true]
@@ -31,7 +30,7 @@ type SettingsData = { fields: Fields, checks: { dependencies: Record<string, boo
 type Feedback = { error?: boolean, text: string }
 
 export function Settings({ active, onCatalogChanged }: { active: boolean, onCatalogChanged: () => void }) {
-  const { settingsDiagnostics, workbenchPolish } = useFeatures()
+  const { settingsDiagnostics } = useFeatures()
   const id = useId()
   const [settings, setSettings] = useState<SettingsData | null>(null)
   const [values, setValues] = useState<Record<string, string>>({})
@@ -237,6 +236,5 @@ export function Settings({ active, onCatalogChanged }: { active: boolean, onCata
       </div>
     </details>
     <PluginUpdateCard />
-    {workbenchPolish && <p className="dsh-settings-source"><a href={upstreamGitHub} target="_blank" rel="noreferrer">SkillNet GitHub</a></p>}
   </main>
 }

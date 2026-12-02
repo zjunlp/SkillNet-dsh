@@ -88,7 +88,6 @@ var zh_default = {
     "」建图或更新图谱。": "」建图或更新图谱。",
     安全性: "安全性",
     安装: "安装",
-    "安装超时，可重试或更换镜像。": "安装超时，可重试或更换镜像。",
     安装到: "安装到",
     安装到个人库: "安装到个人库",
     "安装未完成，请查看进度后重试。": "安装未完成，请查看进度后重试。",
@@ -550,7 +549,6 @@ var zh_default = {
     修改: "修改",
     修改说明: "修改说明",
     需查看源码以判断: "需查看源码以判断",
-    "需要 Python 3.10 或更高版本。": "需要 Python 3.10 或更高版本。",
     "需要安装 SkillNet Python 依赖。": "需要安装 SkillNet Python 依赖。",
     "需要配置向量模型。": "需要配置向量模型。",
     "选择 2 至 5 个技能。": "选择 2 至 5 个技能。",
@@ -662,7 +660,6 @@ var zh_default = {
     "正在显示匹配结果（": "正在显示匹配结果（",
     "正在显示匹配结果（{0} 项）": "正在显示匹配结果（{0} 项）",
     "正在卸载…": "正在卸载…",
-    "指定的 Python 环境未就绪。请检查手动设置的路径和依赖。": "指定的 Python 环境未就绪。请检查手动设置的路径和依赖。",
     质量评估: "质量评估",
     智能检索: "智能检索",
     重试: "重试",
@@ -877,11 +874,13 @@ var zh_default = {
     "建图耗时 {0}": "建图耗时 {0}",
     "复核耗时 {0}": "复核耗时 {0}",
     "初始化 SkillNet": "初始化 SkillNet",
-    首次使用仅需配置一次: "首次使用仅需配置一次",
-    "当前指定的 Python 环境尚未就绪。请检查环境变量配置，或取消指定后改用自动安装。": "当前指定的 Python 环境尚未就绪。请检查环境变量配置，或取消指定后改用自动安装。",
-    "首次使用需要安装运行组件，独立保存在插件目录内，不会影响本机其他环境，通常约需 1 分钟。": "首次使用需要安装运行组件，独立保存在插件目录内，不会影响本机其他环境，通常约需 1 分钟。",
-    "请先在本机安装 Python 3.10 或更高版本，完成后重新打开 DSH 即可继续。": "请先在本机安装 Python 3.10 或更高版本，完成后重新打开 DSH 即可继续。",
-    "未检测到可用的 Python 3.10+ 环境": "未检测到可用的 Python 3.10+ 环境",
+    "未检测到 Python 3.10 或更高版本。": "未检测到 Python 3.10 或更高版本。",
+    "指定的环境中未检测到可用的 SkillNet SDK {0}。": "指定的环境中未检测到可用的 SkillNet SDK {0}。",
+    "SkillNet 会在独立环境中安装所需组件。": "SkillNet 会在独立环境中安装所需组件。",
+    "正在检测…": "正在检测…",
+    重新检测: "重新检测",
+    "已尝试所有下载源，依赖仍未安装成功。请查看安装日志，如遇连接错误，可切换下载源或检查代理。": "已尝试所有下载源，依赖仍未安装成功。请查看安装日志，如遇连接错误，可切换下载源或检查代理。",
+    "安装超时，请查看安装日志后重试。": "安装超时，请查看安装日志后重试。",
     "正在取消安装…": "正在取消安装…",
     "正在准备运行环境…": "正在准备运行环境…",
     "正在创建独立运行环境…": "正在创建独立运行环境…",
@@ -891,17 +890,10 @@ var zh_default = {
     "取消中…": "取消中…",
     "正在后台准备组件，请稍候…": "正在后台准备组件，请稍候…",
     国内镜像: "国内镜像",
-    国内网络较慢时建议选清华镜像: "国内网络较慢时建议选清华镜像",
-    "国内网络较慢时建议选国内镜像（失败自动回退）": "国内网络较慢时建议选国内镜像（失败自动回退）",
     推荐: "推荐",
     开始安装: "开始安装",
-    "若因网络超时失败，可切换为「清华镜像」后点击重新安装。": "若因网络超时失败，可切换为「清华镜像」后点击重新安装。",
-    "安装已自动尝试备用下载源，可切换下载源或检查网络代理后重试。": "安装已自动尝试备用下载源，可切换下载源或检查网络代理后重试。",
     查看安装日志: "查看安装日志",
     "{0} 条": "{0} 条",
-    手动指定已有环境: "手动指定已有环境",
-    "如果你本机已准备好包含 SkillNet {0} 的 Python 环境，可将环境变量": "如果你本机已准备好包含 SkillNet {0} 的 Python 环境，可将环境变量",
-    "设为对应路径后重启 DSH。": "设为对应路径后重启 DSH。",
     路由: "路由",
     技能路由: "技能路由",
     关于技能路由: "关于技能路由",
@@ -1066,7 +1058,6 @@ var en_default = {
     "」建图或更新图谱。": "” to build or update the graph.",
     安全性: "Safety",
     安装: "Install",
-    "安装超时，可重试或更换镜像。": "Installation timed out. Retry or choose another index.",
     安装到: "Install in",
     安装到个人库: "Install in personal library",
     "安装未完成，请查看进度后重试。": "Installation did not complete. Review the log and retry.",
@@ -1528,7 +1519,6 @@ var en_default = {
     修改: "Edit",
     修改说明: "Requested changes",
     需查看源码以判断: "Review the source to verify",
-    "需要 Python 3.10 或更高版本。": "Python 3.10 or newer is required.",
     "需要安装 SkillNet Python 依赖。": "Install the SkillNet Python dependencies.",
     "需要配置向量模型。": "An embedding model is required.",
     "选择 2 至 5 个技能。": "Select two to five skills.",
@@ -1640,7 +1630,6 @@ var en_default = {
     "正在显示匹配结果（": "Showing matches (",
     "正在显示匹配结果（{0} 项）": "Showing {0} matches",
     "正在卸载…": "Uninstalling…",
-    "指定的 Python 环境未就绪。请检查手动设置的路径和依赖。": "Check the configured Python path and dependencies.",
     质量评估: "Quality evaluation",
     智能检索: "Smart search",
     重试: "Retry",
@@ -1855,11 +1844,13 @@ var en_default = {
     "建图耗时 {0}": "Build duration {0}",
     "复核耗时 {0}": "Review duration {0}",
     "初始化 SkillNet": "Set up SkillNet",
-    首次使用仅需配置一次: "One-time setup for first launch",
-    "当前指定的 Python 环境尚未就绪。请检查环境变量配置，或取消指定后改用自动安装。": "The configured Python environment is not ready. Check your environment variable or remove it to use automatic setup.",
-    "首次使用需要安装运行组件，独立保存在插件目录内，不会影响本机其他环境，通常约需 1 分钟。": "SkillNet installs its runtime packages into an isolated plugin folder without affecting your other Python projects. This usually takes about a minute.",
-    "请先在本机安装 Python 3.10 或更高版本，完成后重新打开 DSH 即可继续。": "Install Python 3.10 or newer on this computer, then reopen DSH to continue.",
-    "未检测到可用的 Python 3.10+ 环境": "No Python 3.10+ environment found",
+    "未检测到 Python 3.10 或更高版本。": "Python 3.10 or later was not detected.",
+    "指定的环境中未检测到可用的 SkillNet SDK {0}。": "SkillNet SDK {0} was not found or could not be loaded in the configured environment.",
+    "SkillNet 会在独立环境中安装所需组件。": "SkillNet will install its dependencies in an isolated environment.",
+    "正在检测…": "Checking…",
+    重新检测: "Check again",
+    "已尝试所有下载源，依赖仍未安装成功。请查看安装日志，如遇连接错误，可切换下载源或检查代理。": "Setup tried every package index. Check the installation log. If it shows a connection error, switch the download source or check your proxy.",
+    "安装超时，请查看安装日志后重试。": "Setup timed out. Check the installation log and try again.",
     "正在取消安装…": "Cancelling setup…",
     "正在准备运行环境…": "Preparing environment…",
     "正在创建独立运行环境…": "Creating isolated environment…",
@@ -1869,17 +1860,10 @@ var en_default = {
     "取消中…": "Cancelling…",
     "正在后台准备组件，请稍候…": "Setting up packages in the background…",
     国内镜像: "China mirror",
-    国内网络较慢时建议选清华镜像: "Use Tsinghua mirror if PyPI is slow",
-    "国内网络较慢时建议选国内镜像（失败自动回退）": "Recommended in mainland China with automatic fallback",
     推荐: "Recommended",
     开始安装: "Start setup",
-    "若因网络超时失败，可切换为「清华镜像」后点击重新安装。": "If setup timed out, switch to Tsinghua mirror and retry.",
-    "安装已自动尝试备用下载源，可切换下载源或检查网络代理后重试。": "Fallback mirrors were also tried automatically. Switch source or check your proxy settings and retry.",
     查看安装日志: "Installation log",
     "{0} 条": "{0} lines",
-    手动指定已有环境: "Use an existing Python environment",
-    "如果你本机已准备好包含 SkillNet {0} 的 Python 环境，可将环境变量": "If you already have a Python environment with SkillNet {0}, set",
-    "设为对应路径后重启 DSH。": "to its executable path and restart DSH.",
     路由: "Routing",
     技能路由: "Skill routing",
     关于技能路由: "About skill routing",
@@ -7807,11 +7791,11 @@ var running2 = (job) => job?.status === "running" || job?.status === "cancelling
 var startup;
 function runtimeReport(refresh = false) {
   if (refresh) startup = void 0;
-  startup ??= loadFeatures().then((flags) => flags.runtimeBootstrapWizard ? api("status", {}, AbortSignal.timeout(25e3)) : null).catch(() => {
+  startup ??= loadFeatures().then((flags) => flags.runtimeBootstrapWizard ? api("status", {}, AbortSignal.timeout(25e3)) : null).catch((error) => {
     startup = void 0;
-    return null;
+    throw error;
   });
-  return startup;
+  return refresh ? startup : startup.catch(() => null);
 }
 function RuntimeGate({ children }) {
   const [report, setReport] = (0, import_react34.useState)(void 0);
@@ -7825,7 +7809,7 @@ function RuntimeGate({ children }) {
     };
   }, []);
   if (report === void 0) return null;
-  if (report?.ready === false) return /* @__PURE__ */ skillnetElement(SetupWizard, { report, onReady: () => void runtimeReport(true).then(setReport) });
+  if (report?.ready === false) return /* @__PURE__ */ skillnetElement(SetupWizard, { report, onRefresh: async () => setReport(await runtimeReport(true)) });
   return children;
 }
 function resolveInstallStage(job) {
@@ -7837,14 +7821,14 @@ function resolveInstallStage(job) {
   if (/verify|check|sdk|核对|验证/i.test(last)) return "正在验证安装结果…";
   return "正在安装运行组件…";
 }
-function SetupWizard({ report, onReady }) {
+function SetupWizard({ report, onRefresh }) {
   const [job, setJob] = (0, import_react34.useState)(null);
   const [mirror, setMirror] = (0, import_react34.useState)("default");
   const [error, setError] = (0, import_react34.useState)("");
   const [busy, setBusy] = (0, import_react34.useState)(false);
   const pending = (0, import_react34.useRef)(false);
-  const ready = (0, import_react34.useRef)(onReady);
-  ready.current = onReady;
+  const refresh = (0, import_react34.useRef)(onRefresh);
+  refresh.current = onRefresh;
   const active2 = running2(job);
   (0, import_react34.useEffect)(() => {
     const controller = new AbortController();
@@ -7862,10 +7846,12 @@ function SetupWizard({ report, onReady }) {
       try {
         const value = await api("bootstrap-status", { id: job.id }, controller.signal);
         if (controller.signal.aborted) return;
-        setJob(value);
-        setError("");
-        if (value?.status === "completed") ready.current();
+        if (value?.status === "completed") await refresh.current();
         else if (running2(value)) timer = setTimeout(poll, 650);
+        if (!controller.signal.aborted) {
+          setError("");
+          setJob(value);
+        }
       } catch {
         if (!controller.signal.aborted) {
           setError("暂时无法读取安装进度，正在重试。");
@@ -7886,7 +7872,7 @@ function SetupWizard({ report, onReady }) {
     setError("");
     try {
       const value = cancel ? await api("bootstrap-status", { id: job?.id, cancel: true }) : await api("bootstrap-runtime", { confirmed: true, mirror });
-      if (value?.status === "completed") ready.current();
+      if (value?.status === "completed") await onRefresh();
       setJob(value);
     } catch (cause) {
       setError(cause.message);
@@ -7895,13 +7881,24 @@ function SetupWizard({ report, onReady }) {
       setBusy(false);
     }
   }
-  const canInstall = !report.overridden && Boolean(report.pythonFound || report.uvFound);
-  const missingPython = !report.overridden && !canInstall;
+  async function recheck() {
+    if (pending.current) return;
+    pending.current = true;
+    setBusy(true);
+    setError("");
+    try {
+      await onRefresh();
+    } catch (cause) {
+      setError(cause.message);
+    } finally {
+      pending.current = false;
+      setBusy(false);
+    }
+  }
   const latestLog = [...job?.logs || []].reverse().find((line) => line.trim()) || "";
   const stageText = resolveInstallStage(job);
   const failed = job?.status === "failed";
-  const introText = report.overridden ? "当前指定的 Python 环境尚未就绪。请检查环境变量配置，或取消指定后改用自动安装。" : canInstall ? "首次使用需要安装运行组件，独立保存在插件目录内，不会影响本机其他环境，通常约需 1 分钟。" : "请先在本机安装 Python 3.10 或更高版本，完成后重新打开 DSH 即可继续。";
-  return /* @__PURE__ */ skillnetElement("main", { className: "dsh-page dsh-setup-page" }, /* @__PURE__ */ skillnetElement("section", { className: "dsh-card dsh-setup-card" }, /* @__PURE__ */ skillnetElement("header", { className: "dsh-setup-header" }, /* @__PURE__ */ skillnetElement("div", { className: "dsh-setup-title-row" }, /* @__PURE__ */ skillnetElement("span", { className: "dsh-setup-badge", "aria-hidden": "true" }, /* @__PURE__ */ skillnetElement(PackageCheck, { size: 19, strokeWidth: 1.85 })), /* @__PURE__ */ skillnetElement("div", null, /* @__PURE__ */ skillnetElement("h1", null, "初始化 SkillNet"), /* @__PURE__ */ skillnetElement("span", { className: "dsh-setup-subtitle" }, "首次使用仅需配置一次"))), /* @__PURE__ */ skillnetElement("p", null, introText)), missingPython && /* @__PURE__ */ skillnetElement("div", { className: "dsh-setup-missing", role: "status" }, /* @__PURE__ */ skillnetElement(CircleAlert, { size: 15, strokeWidth: 1.9, "aria-hidden": "true" }), /* @__PURE__ */ skillnetElement("span", null, "未检测到可用的 Python 3.10+ 环境")), active2 ? /* @__PURE__ */ skillnetElement("div", { className: "dsh-setup-progress", role: "status", "aria-live": "polite" }, /* @__PURE__ */ skillnetElement("div", { className: "dsh-setup-progress-head" }, /* @__PURE__ */ skillnetElement("span", { className: "dsh-setup-progress-title" }, /* @__PURE__ */ skillnetElement(LoaderCircle, { size: 15, strokeWidth: 2, className: "dsh-progress-icon", "aria-hidden": "true" }), /* @__PURE__ */ skillnetElement("strong", null, stageText)), /* @__PURE__ */ skillnetElement("button", { type: "button", className: "dsh-setup-cancel", disabled: busy || job?.status === "cancelling", onClick: () => void act(true) }, job?.status === "cancelling" ? "取消中…" : "取消")), /* @__PURE__ */ skillnetElement("div", { className: "dsh-setup-progress-track", "aria-hidden": "true" }, /* @__PURE__ */ skillnetElement("span", null)), /* @__PURE__ */ skillnetElement("div", { className: "dsh-setup-progress-foot" }, /* @__PURE__ */ skillnetElement("span", { className: "dsh-setup-progress-log" }, latestLog || "正在后台准备组件，请稍候…"), /* @__PURE__ */ skillnetElement("span", { className: "dsh-setup-progress-mirror" }, mirror === "aliyun" ? "国内镜像" : "PyPI 官方源"))) : canInstall && /* @__PURE__ */ skillnetElement(React.Fragment, null, /* @__PURE__ */ skillnetElement("div", { className: "dsh-setup-field" }, /* @__PURE__ */ skillnetElement("div", { className: "dsh-setup-field-head" }, /* @__PURE__ */ skillnetElement("span", null, "下载源"), /* @__PURE__ */ skillnetElement("small", null, "国内网络较慢时建议选国内镜像（失败自动回退）")), /* @__PURE__ */ skillnetElement("div", { className: "dsh-setup-mirrors", role: "group", "aria-label": "下载源" }, /* @__PURE__ */ skillnetElement("button", { type: "button", "aria-pressed": mirror === "default", disabled: busy, onClick: () => setMirror("default") }, /* @__PURE__ */ skillnetElement("span", null, "PyPI 官方源")), /* @__PURE__ */ skillnetElement("button", { type: "button", "aria-pressed": mirror === "aliyun", disabled: busy, onClick: () => setMirror("aliyun") }, /* @__PURE__ */ skillnetElement("span", null, "国内镜像"), /* @__PURE__ */ skillnetElement("em", null, "推荐")))), /* @__PURE__ */ skillnetElement("div", { className: "dsh-setup-actions" }, /* @__PURE__ */ skillnetElement("button", { type: "button", className: "primary-button", disabled: busy, onClick: () => void act() }, job?.status === "failed" || job?.status === "cancelled" ? "重新安装" : "开始安装"))), (error || job?.error) && /* @__PURE__ */ skillnetElement("div", { className: "dsh-setup-error", role: "alert" }, /* @__PURE__ */ skillnetElement(CircleAlert, { size: 15, strokeWidth: 1.9, "aria-hidden": "true" }), /* @__PURE__ */ skillnetElement("div", null, /* @__PURE__ */ skillnetElement("p", null, error || job?.error), canInstall && !active2 && /* @__PURE__ */ skillnetElement("small", null, "安装已自动尝试备用下载源，可切换下载源或检查网络代理后重试。"))), /* @__PURE__ */ skillnetElement("div", { className: "dsh-setup-disclosures" }, !!job?.logs.length && /* @__PURE__ */ skillnetElement("details", { className: "dsh-setup-disclosure", open: failed || void 0 }, /* @__PURE__ */ skillnetElement("summary", null, /* @__PURE__ */ skillnetElement(ChevronRight, { size: 14, strokeWidth: 1.9, className: "dsh-disclosure-chevron", "aria-hidden": "true" }), /* @__PURE__ */ skillnetElement(Terminal, { size: 13, strokeWidth: 1.8, "aria-hidden": "true" }), /* @__PURE__ */ skillnetElement("span", null, "查看安装日志"), /* @__PURE__ */ skillnetElement("small", null, job.logs.length, " 条")), /* @__PURE__ */ skillnetElement("pre", null, job.logs.join("\n"))), /* @__PURE__ */ skillnetElement("details", { className: "dsh-setup-disclosure" }, /* @__PURE__ */ skillnetElement("summary", null, /* @__PURE__ */ skillnetElement(ChevronRight, { size: 14, strokeWidth: 1.9, className: "dsh-disclosure-chevron", "aria-hidden": "true" }), /* @__PURE__ */ skillnetElement("span", null, "手动指定已有环境")), /* @__PURE__ */ skillnetElement("p", null, "如果你本机已准备好包含 SkillNet ", report.expectedSdkVersion, " 的 Python 环境，可将环境变量 ", /* @__PURE__ */ skillnetElement("code", null, "DSH_SKILLNET_PYTHON"), " 设为对应路径后重启 DSH。")))));
+  return /* @__PURE__ */ skillnetElement("main", { className: "dsh-page dsh-setup-page" }, /* @__PURE__ */ skillnetElement("section", { className: "dsh-card dsh-setup-card" }, /* @__PURE__ */ skillnetElement("header", { className: "dsh-setup-header" }, /* @__PURE__ */ skillnetElement("div", { className: "dsh-setup-title-row" }, /* @__PURE__ */ skillnetElement("span", { className: "dsh-setup-badge", "aria-hidden": "true" }, /* @__PURE__ */ skillnetElement(PackageCheck, { size: 19, strokeWidth: 1.85 })), /* @__PURE__ */ skillnetElement("h1", null, "初始化 SkillNet")), report.canInstall && !active2 && /* @__PURE__ */ skillnetElement("p", null, "SkillNet 会在独立环境中安装所需组件。")), active2 ? /* @__PURE__ */ skillnetElement("div", { className: "dsh-setup-progress", role: "status", "aria-live": "polite" }, /* @__PURE__ */ skillnetElement("div", { className: "dsh-setup-progress-head" }, /* @__PURE__ */ skillnetElement("span", { className: "dsh-setup-progress-title" }, /* @__PURE__ */ skillnetElement(LoaderCircle, { size: 15, strokeWidth: 2, className: "dsh-progress-icon", "aria-hidden": "true" }), /* @__PURE__ */ skillnetElement("strong", null, stageText)), /* @__PURE__ */ skillnetElement("button", { type: "button", className: "dsh-setup-cancel", disabled: busy || job?.status === "cancelling", onClick: () => void act(true) }, job?.status === "cancelling" ? "取消中…" : "取消")), /* @__PURE__ */ skillnetElement("div", { className: "dsh-setup-progress-track", "aria-hidden": "true" }, /* @__PURE__ */ skillnetElement("span", null)), /* @__PURE__ */ skillnetElement("div", { className: "dsh-setup-progress-foot" }, /* @__PURE__ */ skillnetElement("span", { className: "dsh-setup-progress-log" }, latestLog || "正在后台准备组件，请稍候…"), /* @__PURE__ */ skillnetElement("span", { className: "dsh-setup-progress-mirror" }, mirror === "aliyun" ? "国内镜像" : "PyPI 官方源"))) : report.canInstall ? /* @__PURE__ */ skillnetElement(React.Fragment, null, /* @__PURE__ */ skillnetElement("div", { className: "dsh-setup-field" }, /* @__PURE__ */ skillnetElement("span", { className: "dsh-setup-field-label" }, "下载源"), /* @__PURE__ */ skillnetElement("div", { className: "dsh-setup-mirrors", role: "group", "aria-label": "下载源" }, /* @__PURE__ */ skillnetElement("button", { type: "button", "aria-pressed": mirror === "default", disabled: busy, onClick: () => setMirror("default") }, /* @__PURE__ */ skillnetElement("span", null, "PyPI 官方源")), /* @__PURE__ */ skillnetElement("button", { type: "button", "aria-pressed": mirror === "aliyun", disabled: busy, onClick: () => setMirror("aliyun") }, /* @__PURE__ */ skillnetElement("span", null, "国内镜像")))), /* @__PURE__ */ skillnetElement("div", { className: "dsh-setup-actions" }, /* @__PURE__ */ skillnetElement("button", { type: "button", className: "primary-button", disabled: busy, onClick: () => void act() }, job?.status === "failed" || job?.status === "cancelled" ? "重新安装" : "开始安装"))) : /* @__PURE__ */ skillnetElement(React.Fragment, null, /* @__PURE__ */ skillnetElement("div", { className: "dsh-setup-missing", role: "status" }, /* @__PURE__ */ skillnetElement(CircleAlert, { size: 16, "aria-hidden": "true" }), /* @__PURE__ */ skillnetElement("span", null, report.reason)), /* @__PURE__ */ skillnetElement("div", { className: "dsh-setup-actions" }, /* @__PURE__ */ skillnetElement("button", { type: "button", className: "primary-button", disabled: busy, onClick: () => void recheck() }, /* @__PURE__ */ skillnetElement(RefreshCw, { size: 14, "aria-hidden": "true" }), busy ? "正在检测…" : "重新检测"))), (error || job?.error) && /* @__PURE__ */ skillnetElement("div", { className: "dsh-setup-error", role: "alert" }, /* @__PURE__ */ skillnetElement(CircleAlert, { size: 15, strokeWidth: 1.9, "aria-hidden": "true" }), /* @__PURE__ */ skillnetElement("p", null, error || job?.error)), !!job?.logs.length && /* @__PURE__ */ skillnetElement("div", { className: "dsh-setup-disclosures" }, /* @__PURE__ */ skillnetElement("details", { className: "dsh-setup-disclosure", open: failed || void 0 }, /* @__PURE__ */ skillnetElement("summary", null, /* @__PURE__ */ skillnetElement(ChevronRight, { size: 14, strokeWidth: 1.9, "aria-hidden": "true" }), /* @__PURE__ */ skillnetElement(Terminal, { size: 13, strokeWidth: 1.8, "aria-hidden": "true" }), /* @__PURE__ */ skillnetElement("span", null, "查看安装日志"), /* @__PURE__ */ skillnetElement("small", null, job.logs.length, " 条")), /* @__PURE__ */ skillnetElement("pre", null, job.logs.join("\n"))))));
 }
 
 // skillnet:skillnet:styles
@@ -13620,9 +13617,9 @@ body[data-ds-dark-theme] .skillnet-shell .graph-hover-badge.is-similar_to {
   0% { transform: translateX(-100%); }
   100% { transform: translateX(260%); }
 }
-.skillnet-shell .dsh-setup-page { display: grid; place-items: center; min-height: calc(100vh - 96px); padding: 40px 20px; box-sizing: border-box; }
+.skillnet-shell .dsh-setup-page { display: grid; grid-template-columns: minmax(0, 1fr); place-items: center; min-height: calc(100vh - 96px); padding: 40px 20px; box-sizing: border-box; }
 .skillnet-shell .dsh-setup-card {
-  width: min(100%, 468px); padding: 28px 28px 24px; margin: 0;
+  box-sizing: border-box; width: min(100%, 468px); padding: 28px 28px 24px; margin: 0;
   display: grid; gap: 20px;
   border: 1px solid var(--sn-dialog-border); border-radius: 16px;
   background: var(--sn-dialog-surface);
@@ -13638,25 +13635,19 @@ body[data-ds-dark-theme] .skillnet-shell .dsh-setup-card {
   display: inline-flex; align-items: center; justify-content: center;
   background: var(--sn-positive-bg); color: var(--sn-positive);
 }
-.skillnet-shell .dsh-setup-title-row > div { display: grid; gap: 2px; }
 .skillnet-shell .dsh-setup-header h1 { margin: 0; font-size: 19px; font-weight: 650; line-height: 1.3; color: var(--sn-dialog-text); }
-.skillnet-shell .dsh-setup-subtitle { font-size: 12.5px; color: var(--sn-dialog-secondary); }
 .skillnet-shell .dsh-setup-header p { margin: 0; font-size: 13.5px; line-height: 1.65; color: var(--sn-dialog-secondary); }
 
 .skillnet-shell .dsh-setup-missing {
   display: flex; align-items: center; gap: 8px; padding: 11px 13px;
   border: 1px solid color-mix(in srgb, var(--sn-amber) 32%, var(--sn-dialog-border));
-  border-radius: 10px; background: var(--sn-amber-bg); color: var(--sn-amber);
-  font-size: 13px; font-weight: 500;
+  border-radius: 10px; background: var(--sn-amber-bg); color: var(--sn-dialog-text);
+  font-size: 13px; line-height: 1.5;
 }
-.skillnet-shell .dsh-setup-missing > svg { flex: none; }
+.skillnet-shell .dsh-setup-missing > svg { flex: none; color: var(--sn-amber); }
 
 .skillnet-shell .dsh-setup-field { display: grid; gap: 8px; }
-.skillnet-shell .dsh-setup-field-head {
-  display: flex; align-items: baseline; justify-content: space-between; gap: 8px; flex-wrap: wrap;
-}
-.skillnet-shell .dsh-setup-field-head > span { font-size: 13px; font-weight: 550; color: var(--sn-dialog-text); }
-.skillnet-shell .dsh-setup-field-head > small { font-size: 12px; color: var(--sn-dialog-secondary); }
+.skillnet-shell .dsh-setup-field-label { font-size: 13px; font-weight: 550; color: var(--sn-dialog-text); }
 .skillnet-shell .dsh-setup-mirrors {
   display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px;
   padding: 4px; border-radius: 10px;
@@ -13680,15 +13671,10 @@ body[data-ds-dark-theme] .skillnet-shell .dsh-setup-card {
   color: var(--sn-dialog-text); font-weight: 600;
   box-shadow: 0 1px 2px rgba(15, 38, 48, 0.06);
 }
-.skillnet-shell .dsh-setup-mirrors button em {
-  font-style: normal; font-size: 11px; font-weight: 600; line-height: 1.3;
-  padding: 1px 6px; border-radius: 99px;
-  background: var(--sn-positive-bg); color: var(--sn-positive);
-}
 
 .skillnet-shell .dsh-setup-actions { display: flex; align-items: center; gap: 10px; }
 .skillnet-shell .dsh-setup-actions .primary-button {
-  width: 100%; min-height: 40px; height: 40px; justify-content: center;
+  display: inline-flex; align-items: center; gap: 7px; width: 100%; min-height: 40px; height: 40px; justify-content: center;
   border-radius: 9px; font-size: 14px; font-weight: 600;
 }
 
@@ -13742,9 +13728,7 @@ body[data-ds-dark-theme] .skillnet-shell .dsh-setup-progress {
   background: var(--sn-danger-bg); color: var(--sn-danger);
 }
 .skillnet-shell .dsh-setup-error > svg { flex: none; margin-top: 2px; }
-.skillnet-shell .dsh-setup-error > div { display: grid; gap: 4px; min-width: 0; }
 .skillnet-shell .dsh-setup-error p { margin: 0; font-size: 13px; line-height: 1.5; color: var(--sn-danger); }
-.skillnet-shell .dsh-setup-error small { font-size: 12px; line-height: 1.5; color: var(--sn-dialog-secondary); }
 
 .skillnet-shell .dsh-setup-disclosures {
   display: grid; gap: 6px; padding-top: 14px;
@@ -13765,14 +13749,6 @@ body[data-ds-dark-theme] .skillnet-shell .dsh-setup-progress {
 }
 .skillnet-shell .dsh-setup-disclosure > summary > small {
   margin-inline-start: auto; font-size: 11.5px; opacity: 0.78; font-variant-numeric: tabular-nums;
-}
-.skillnet-shell .dsh-setup-disclosure p {
-  margin: 6px 0 2px; padding-inline-start: 20px; font-size: 12.5px; line-height: 1.6;
-  color: var(--sn-dialog-secondary);
-}
-.skillnet-shell .dsh-setup-disclosure code {
-  padding: 1px 5px; border-radius: 4px; background: var(--sn-dialog-muted);
-  color: var(--sn-dialog-text); font-size: 12px;
 }
 .skillnet-shell .dsh-setup-page pre {
   margin: 8px 0 4px; padding: 10px 12px; border: 1px solid var(--sn-dialog-border); border-radius: 8px;

@@ -242,20 +242,23 @@ test('M12 editor presents the current source and waits for changed text', async 
 
 test('M13 wizard describes missing dependencies and its gate skips the status request when disabled', async t => {
   const { SetupWizard, runtimeReport } = await component('SetupWizard.tsx');
-  const html = renderToStaticMarkup(createElement(SetupWizard, { report: {
-    ready: false, pythonFound: null, pythonVersion: null, uvFound: false, venvExists: false, sdkVersion: null,
-    expectedSdkVersion: '0.1.5', reason: '需要 Python 3.10 或更高版本。',
+  const render = changes => renderToStaticMarkup(createElement(SetupWizard, { report: {
+    ready: false, canInstall: false, reason: '未检测到 Python 3.10 或更高版本。', ...changes,
   } }));
-  assert.match(html, /初始化 SkillNet/);
-  assert.match(html, /未检测到可用的 Python 3\.10\+ 环境/);
-  assert.doesNotMatch(html, /检测到的解释器/);
-  const readyHtml = renderToStaticMarkup(createElement(SetupWizard, { report: {
-    ready: false, pythonFound: '/usr/bin/python3', pythonVersion: '3.12.0', uvFound: false, venvExists: false, sdkVersion: null,
-    expectedSdkVersion: '0.1.5',
-  } }));
-  assert.match(readyHtml, /开始安装/);
-  assert.match(readyHtml, /国内镜像/);
-  assert.doesNotMatch(readyHtml, /检测到的解释器|3\.12\.0/);
+  for (const pythonVersion of [null, '3.9.6']) {
+    const missing = render({ pythonVersion });
+    assert.match(missing, /初始化 SkillNet/);
+    assert.match(missing, /未检测到 Python 3\.10 或更高版本/);
+    assert.match(missing, /重新检测/);
+    assert.doesNotMatch(missing, /3\.9\.6|uv|开始安装|下载源|<a |代理|手动指定/);
+  }
+  const ready = render({ canInstall: true, reason: '需要安装 SkillNet Python 依赖。' });
+  assert.match(ready, /开始安装/);
+  assert.match(ready, /国内镜像/);
+  assert.doesNotMatch(ready, /重新检测|uv|代理/);
+  const configured = render({ reason: '指定的环境中未检测到可用的 SkillNet SDK 0.1.5。' });
+  assert.match(configured, /未检测到可用的 SkillNet SDK 0\.1\.5/);
+  assert.doesNotMatch(configured, /未检测到 Python|开始安装/);
   const calls = [];
   t.mock.method(globalThis, 'fetch', async url => {
     calls.push(url);

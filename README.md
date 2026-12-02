@@ -58,7 +58,7 @@
 
 1. 在 DSH 中打开 **插件 → 添加插件**，输入 `skillnet-dsh`（或本地插件目录的绝对路径）。
 2. 点击 **立即启用**，随后从左侧栏进入 **SkillNet**。
-3. 首次打开会进入 **初始化 SkillNet** 向导，选择下载源（PyPI 官方源或国内镜像）并点击 **开始安装**。组件会安装在插件独立的运行环境中，不影响本机其他 Python 环境。
+3. 首次打开 **初始化 SkillNet** 时，向导会检测运行环境。环境就绪后，选择下载源并点击 **开始安装**。若提示缺少 Python，请在本机准备好 Python 3.10 或更高版本，再点击 **重新检测**。
 
 <div align="center">
   <img src="./docs/screenshots/v07/setup-light.png" alt="首次使用初始化向导" width="460">
@@ -297,7 +297,7 @@ A small folder of `SKILL.md` files is easy to maintain by hand. Once your collec
 
 1. Open **Plugins → Add plugin** in DSH and enter `skillnet-dsh` (or the absolute path to a local checkout).
 2. Enable the plugin and open **SkillNet** from the sidebar.
-3. On first open, choose **PyPI** or **China Mirror** in the **Initialize SkillNet** wizard and click **Start setup**. Dependencies are installed into an isolated environment inside the plugin directory without affecting your system Python.
+3. On first open, **Set up SkillNet** checks the runtime. Once it is ready, choose a download source and select **Start setup**. If Python is missing, prepare Python 3.10 or later on this computer, then select **Check again**.
 
 <details>
 <summary>Build from source or reuse an existing Python environment</summary>

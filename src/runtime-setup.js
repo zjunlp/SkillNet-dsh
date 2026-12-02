@@ -121,13 +121,14 @@ export function createRuntimeSetup(subprocess, config = {}, { root = packageRoot
     const venvExists = candidates.some(({ source }) => source === 'persistent' || source === 'legacy');
     const [{ info, available }, uvFound] = await Promise.all([select(candidates, signal), uvAvailable(signal)]);
     if (info) detected = { key: JSON.stringify(candidates), python: info.path };
+    const canInstall = !override && (supported(available?.version) || uvFound);
     let reason;
     if (!info) {
-      if (override) reason = '指定的 Python 环境未就绪。请检查手动设置的路径和依赖。';
-      else if (!supported(available?.version) && !uvFound) reason = '需要 Python 3.10 或更高版本。';
+      if (override && supported(available?.version)) reason = `指定的环境中未检测到可用的 SkillNet SDK ${expectedSdkVersion}。`;
+      else if (!canInstall) reason = '未检测到 Python 3.10 或更高版本。';
       else reason = '需要安装 SkillNet Python 依赖。';
     }
-    return { ready: Boolean(info), pythonFound: available?.path ?? null, pythonVersion: available?.version ?? null, uvFound, venvExists,
+    return { ready: Boolean(info), canInstall, pythonFound: available?.path ?? null, pythonVersion: available?.version ?? null, uvFound, venvExists,
       sdkVersion: (info ?? available)?.sdk ?? null, expectedSdkVersion, ...(reason && { reason }), overridden: override };
   }
   function status(signal) {
@@ -153,11 +154,10 @@ export function createRuntimeSetup(subprocess, config = {}, { root = packageRoot
       const signal = AbortSignal.any([current.controller.signal, timeout]);
       const log = line => { current.logs.push(line); if (current.logs.length > 50) current.logs.shift(); };
       const before = await detect(signal);
-      if (before.overridden && !before.ready) throw new Error(before.reason);
-      if (!before.ready && !before.uvFound && !supported(before.pythonVersion)) throw new Error(before.reason);
+      if (!before.ready && !before.canInstall) throw new Error(before.reason);
       job = current;
       current.done = (async () => {
-        let generation, published = false;
+        let generation, lastInstallError, published = false;
         try {
           if (!before.ready) {
             generation = await paths.newGeneration();
@@ -166,7 +166,6 @@ export function createRuntimeSetup(subprocess, config = {}, { root = packageRoot
             if (before.uvFound) await command(['uv', 'venv', venv, '--python', supported(before.pythonVersion) ? before.pythonFound : '3.12'], signal, log);
             else await command([before.pythonFound, '-m', 'venv', venv], signal, log);
             const install = before.uvFound ? ['uv', 'pip', 'install', '--python', local] : [local, '-m', 'pip', 'install'];
-            let lastInstallError;
             for (let index = 0; index < mirrors.length; index++) {
               const source = mirrors[index];
               log(index === 0 ? `正在安装依赖（${source.name}）…` : `正在自动切换至${source.name}重试安装…`);
@@ -194,8 +193,10 @@ export function createRuntimeSetup(subprocess, config = {}, { root = packageRoot
         } catch (error) {
           if (!published) await generation?.discard().catch(() => {});
           current.status = current.controller.signal.aborted ? 'cancelled' : 'failed';
-          current.error = timeout.aborted ? '安装超时，可重试或更换镜像。'
-            : current.status === 'cancelled' ? '已取消安装。' : '安装未完成，请查看进度后重试。';
+          current.error = timeout.aborted ? '安装超时，请查看安装日志后重试。'
+            : current.status === 'cancelled' ? '已取消安装。'
+            : error === lastInstallError ? '已尝试所有下载源，依赖仍未安装成功。请查看安装日志，如遇连接错误，可切换下载源或检查代理。'
+            : '安装未完成，请查看进度后重试。';
           if (current.status === 'failed' && error?.detail && !current.logs.some(line => line.includes(error.detail))) {
             log(`错误详情：${error.detail}`);
           }

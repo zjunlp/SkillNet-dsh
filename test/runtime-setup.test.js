@@ -8,7 +8,7 @@ import { setTimeout as delay } from 'node:timers/promises';
 import { createRuntimeSetup } from '../src/runtime-setup.js';
 import { runtimePaths, venvPython } from '../src/runtime-paths.js';
 
-async function fixture(t, { uv = false, python3Only = false } = {}) {
+async function fixture(t, { uv = false, python3Only = false, systemVersion = '3.12.1' } = {}) {
   const root = await mkdtemp(join(tmpdir(), 'skillnet-setup-'));
   t.after(() => rm(root, { recursive: true, force: true }));
   const dshHome = join(root, 'dsh');
@@ -30,7 +30,8 @@ async function fixture(t, { uv = false, python3Only = false } = {}) {
         }
         return { exitCode: 0 };
       })();
-      const report = JSON.stringify({ version: '3.12.1', path: input[0] === 'python' ? 'system-python' : input[0], sdk });
+      const version = ['python', 'python3', 'py'].includes(input[0]) ? systemVersion : '3.12.1';
+      const report = JSON.stringify({ version, path: input[0] === 'python' ? 'system-python' : input[0], sdk });
       return { done, stdout: Readable.from(['Collecting skillnet-ai\n']), collected: { stdout: { readFrom: () => ({ text: report }) } } };
     },
   };
@@ -55,6 +56,24 @@ test('initialization uses python3 on systems without a python alias', { skip: pr
   assert.ok(f.commands.some(([exe, flag, module]) => exe === 'python3' && flag === '-m' && module === 'venv'));
 });
 
+test('Python 3.9 requires a new interpreter unless uv can provide it', async t => {
+  for (const uv of [false, true]) {
+    const f = await fixture(t, { systemVersion: '3.9.6', uv });
+    const status = await f.setup.status();
+    assert.equal(status.pythonVersion, '3.9.6');
+    assert.equal(status.canInstall, uv);
+    if (uv) {
+      const job = await f.setup.start({ confirmed: true });
+      assert.equal((await f.eventually(job.id)).status, 'completed');
+      assert.ok(f.commands.some(([cmd, verb, , flag, version]) => cmd === 'uv' && verb === 'venv' && flag === '--python' && version === '3.12'));
+    } else {
+      await assert.rejects(f.setup.start({ confirmed: true }), /Python 3\.10/);
+      assert.equal(f.setup.progress(), null);
+      assert.ok(f.commands.every(command => command.includes('-c')));
+    }
+  }
+});
+
 test('M13 returns useful status without the SDK and installs, verifies and reopens the local runtime', async t => {
   const f = await fixture(t, { uv: true });
   const initial = await f.setup.status();
@@ -73,7 +92,7 @@ test('M13 returns useful status without the SDK and installs, verifies and reope
   const reopened = createRuntimeSetup(f.subprocess, { dshHome: f.dshHome }, { root: join(f.root, 'new-package') });
   assert.equal(await reopened.resolvePython(), persistent);
   assert.deepEqual({ ...(await f.setup.status()), pythonFound: null }, {
-    ready: true, pythonFound: null, pythonVersion: '3.12.1', uvFound: true, venvExists: true,
+    ready: true, canInstall: true, pythonFound: null, pythonVersion: '3.12.1', uvFound: true, venvExists: true,
     sdkVersion: '0.1.5', expectedSdkVersion: '0.1.5', overridden: false,
   });
 });
@@ -210,5 +229,6 @@ test('M13 falls back across mirrors when the primary index fails and surfaces sa
     await delay(10);
   }
   assert.equal(settled.status, 'failed');
+  assert.match(settled.error, /已尝试所有下载源/);
   assert.ok(settled.logs.some(line => line.includes('Could not find a version')));
 });

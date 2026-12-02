@@ -107,7 +107,7 @@ npm pack
 
 技能组织好之后，可以在日常对话中自然地投入使用：
 
-- **自动路由**默认开启。SkillNet 根据对话任务从已连接的技能库中选择合适的库，再匹配技能。你可以在对话中指定一个库，也可以指定多个库，例如「从报表分析库和绘图库选技能，先检查数据，再生成图表」。只需推荐时，助手会列出匹配的技能。需要使用时，助手可直接加载技能。选择结果显示在对话卡片中。
+- **自动路由**默认开启。在一个技能库中选技时，如果关系图可用，SkillNet 会先按任务检索相关技能，再沿图补充相似或可搭配的技能，由模型从中选用。你可以指定技能库，也可以让 SkillNet 选择合适的库。明确要求跨库组合时，例如「从报表分析库和绘图库选技能，先检查数据，再生成图表」，模型会根据各库当前的技能说明选择。助手可以推荐或加载所选技能，结果显示在对话卡片中。
 - **快捷选用**：已有明确目标时，点击聊天输入框旁的选技按钮即可跨库检索并将技能加入当前草稿，无需复制到个人目录。
 
 <table>
@@ -194,7 +194,7 @@ npm pack
 ## 模型与数据
 
 - **模型复用**：使用 DSH 默认模型，也可选择某个对话的模型，无需另填模型 API 密钥。
-- **向量模型**：仅在建图时需要向量模型；首次点击 **建图 / 更新图谱** 时会引导配置（支持硅基流动 `BAAI/bge-m3`、OpenAI、本地 Ollama 及其他 OpenAI 兼容接口，免费额度见 [硅基流动模型页](https://www.siliconflow.cn/models/BAAI%2Fbge-m3)）。发现、安装、创建、评估以及未建图时的自动路由均不依赖向量模型。
+- **向量模型**用于建图和基于图谱的路由检索。首次点击 **建图 / 更新图谱** 时会引导配置（支持硅基流动 `BAAI/bge-m3`、OpenAI、本地 Ollama 及其他 OpenAI 兼容接口，免费额度见 [硅基流动模型页](https://www.siliconflow.cn/models/BAAI%2Fbge-m3)）。发现、安装、创建、评估以及未建图时的自动路由均不依赖向量模型。
 - **凭据与本地文件**：所有密钥均保存在 DSH 凭据服务中。断开技能库或卸载插件不会删除你本地的技能文件与分析数据。
 
 <details>
@@ -220,7 +220,7 @@ npm pack
 - **发现页偶发超时或 GitHub 下载受限？**
   可点击列表右上角 **刷新** 或尝试关键词检索；频繁下载建议在 **设置 → 高级设置** 中配置 GitHub 访问令牌或下载镜像。
 - **未建图时可以使用自动路由吗？**
-  可以。默认路由与手动选用均不依赖图谱；建图后可额外使用关系图浏览与向量检索加速。
+  可以。没有可用的关系图时，自动路由会根据库中当前的技能说明选择。你也可以在聊天输入框旁手动选用技能。
 
 ---
 
@@ -325,7 +325,7 @@ On first launch, SkillNet connects to your DSH personal skill folder (**My Libra
 
 #### 2. Auto-Routing & Quick Selection in Chat
 
-- **Automatic routing** is enabled by default. SkillNet selects a connected library for the task, then finds relevant skills in it. You can name a library in chat or ask to use several, for example, “Use the reporting and charting libraries to check the data and plot the results.” The assistant can list matching skills when you ask for recommendations or load them directly when needed. The selection appears in a card in the conversation.
+- **Automatic routing** is enabled by default. When routing within a library with a usable skill graph, SkillNet finds skills relevant to the task and follows links to add similar or complementary skills. The model chooses from those candidates. You can name a library or let SkillNet choose one. If you ask to combine skills across libraries, for example, “Use the reporting and charting libraries to check the data and plot the results,” the model uses the current skill descriptions from those libraries. The assistant can recommend or load the selected skills. The selection appears in a card in the conversation.
 - **Quick picker**: Click the picker next to the chat composer to search across libraries and attach skills directly to your draft without copying files into your personal folder.
 
 #### 3. Discover, Install & Restore Public Skills
@@ -348,7 +348,7 @@ On first launch, SkillNet connects to your DSH personal skill folder (**My Libra
 ### Models & Data
 
 - **Host model reuse**: Uses the DSH default model or the model of a selected conversation without a separate model API key.
-- **Embedding model**: Only required for building relationship graphs; clicking **Build / Update graph** opens a guided setup supporting SiliconFlow `BAAI/bge-m3` ([model page](https://www.siliconflow.cn/models/BAAI%2Fbge-m3)), OpenAI, local Ollama, or OpenAI-compatible endpoints. Discovery, installation, authoring, evaluation, and default chat routing work without embeddings.
+- **Embedding model**: SkillNet uses this model to build relationship graphs and retrieve skills when routing with a graph. Click **Build / Update graph** to configure SiliconFlow `BAAI/bge-m3` ([model page](https://www.siliconflow.cn/models/BAAI%2Fbge-m3)), OpenAI, local Ollama, or another OpenAI-compatible endpoint. Discovery, installation, authoring, evaluation, and routing without a graph work without an embedding model.
 - **Credentials & local files**: Secrets are stored only in the DSH credential service. Disconnecting a library or uninstalling the plugin never deletes your local skill files or analysis data.
 
 <details>
@@ -370,7 +370,7 @@ On first launch, SkillNet connects to your DSH personal skill folder (**My Libra
 - **SkillNet does not appear in the sidebar**: Verify that the plugin is enabled in DSH **Plugins**, then reload or restart DSH.
 - **Initial dependency setup is slow or fails**: Switch to **China Mirror** in the setup wizard, check **Installation log** for proxy issues, or set `DSH_SKILLNET_PYTHON` to an existing Python environment.
 - **Discover timeouts or GitHub rate limits**: Click **Refresh**, try keyword search, or configure a GitHub token / mirror under **Settings → Advanced settings**.
-- **Does automatic routing require a graph?** No—manual selection and default routing work without a graph; building one adds the relationship view and vector shortlisting.
+- **Can I use automatic routing before building a graph?** Yes. When a graph is unavailable, automatic routing uses the current skill descriptions in the library. You can also pick skills manually from the chat composer.
 
 ---
 

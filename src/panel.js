@@ -1068,7 +1068,7 @@ var zh_default = {
     "图谱尚未记录此技能的关系。": "图谱尚未记录此技能的关系。",
     "建图仅支持自动或向量检索模式。": "建图仅支持自动或向量检索模式。",
     任务过程与结果: "任务过程与结果",
-    "SkillNet 根据当前任务选择技能库并匹配技能。你也可以指定技能库，或让它跨库组合技能。": "SkillNet 根据当前任务选择技能库并匹配技能。你也可以指定技能库，或让它跨库组合技能。",
+    "SkillNet 为当前任务筛选技能。关系图可用时，还会沿图查找相似或可搭配的技能，供助手选用。": "SkillNet 为当前任务筛选技能。关系图可用时，还会沿图查找相似或可搭配的技能，供助手选用。",
     选择目标对话: "选择目标对话",
     "1 行": "1 行",
     "1 条关系": "1 条关系",
@@ -2106,7 +2106,7 @@ var en_default = {
     "图谱尚未记录此技能的关系。": "The graph has no relationships for this skill.",
     "建图仅支持自动或向量检索模式。": "Graph builds support automatic or vector retrieval.",
     任务过程与结果: "Task steps and outcome",
-    "SkillNet 根据当前任务选择技能库并匹配技能。你也可以指定技能库，或让它跨库组合技能。": "SkillNet selects a library and finds skills for the current task. You can specify a library or ask it to combine skills from several libraries.",
+    "SkillNet 为当前任务筛选技能。关系图可用时，还会沿图查找相似或可搭配的技能，供助手选用。": "SkillNet shortlists skills for the current task. When a skill graph is available, it follows links to find similar or complementary skills for the assistant to consider.",
     选择目标对话: "Select a conversation",
     "1 行": "1 line",
     "1 条关系": "1 relationship",
@@ -4989,7 +4989,7 @@ function RoutingSwitch({ enabled, disabled = false, onToggle }) {
     /* @__PURE__ */ skillnetElement(Sparkles, { size: 15, strokeWidth: 1.8, "aria-hidden": "true" }),
     /* @__PURE__ */ skillnetElement("span", { className: "dsh-routing-label" }, "路由"),
     /* @__PURE__ */ skillnetElement("span", { className: "dsh-routing-track", "aria-hidden": "true" }, /* @__PURE__ */ skillnetElement("span", { className: "dsh-routing-thumb" }))
-  ), /* @__PURE__ */ skillnetElement("span", { className: "dsh-routing-info-wrap" }, /* @__PURE__ */ skillnetElement("button", { type: "button", className: "dsh-routing-info", "aria-label": "关于技能路由", "aria-describedby": tipId }, /* @__PURE__ */ skillnetElement(Info, { size: 14, strokeWidth: 1.8, "aria-hidden": "true" })), /* @__PURE__ */ skillnetElement("span", { id: tipId, role: "tooltip", className: "dsh-routing-tooltip" }, /* @__PURE__ */ skillnetElement("strong", null, "技能路由"), /* @__PURE__ */ skillnetElement("span", null, "SkillNet 根据当前任务选择技能库并匹配技能。你也可以指定技能库，或让它跨库组合技能。"))));
+  ), /* @__PURE__ */ skillnetElement("span", { className: "dsh-routing-info-wrap" }, /* @__PURE__ */ skillnetElement("button", { type: "button", className: "dsh-routing-info", "aria-label": "关于技能路由", "aria-describedby": tipId }, /* @__PURE__ */ skillnetElement(Info, { size: 14, strokeWidth: 1.8, "aria-hidden": "true" })), /* @__PURE__ */ skillnetElement("span", { id: tipId, role: "tooltip", className: "dsh-routing-tooltip" }, /* @__PURE__ */ skillnetElement("strong", null, "技能路由"), /* @__PURE__ */ skillnetElement("span", null, "SkillNet 为当前任务筛选技能。关系图可用时，还会沿图查找相似或可搭配的技能，供助手选用。"))));
 }
 
 // client/EmbeddingSetupDialog.tsx

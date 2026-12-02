@@ -18,7 +18,7 @@ export function RoutingSwitch({ enabled, disabled = false, onToggle }: {
       </button>
       <span id={tipId} role="tooltip" className="dsh-routing-tooltip">
         <strong>技能路由</strong>
-        <span>SkillNet 根据当前任务选择技能库并匹配技能。你也可以指定技能库，或让它跨库组合技能。</span>
+        <span>SkillNet 为当前任务筛选技能。关系图可用时，还会沿图查找相似或可搭配的技能，供助手选用。</span>
       </span>
     </span>
   </div>

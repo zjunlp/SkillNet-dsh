@@ -17,26 +17,22 @@ async function component(file) {
   return module.exports;
 }
 
-test('embedding presets recognize saved providers and leave unfamiliar endpoints editable', async () => {
-  const { detectPreset, embeddingSummary, matchSavedPreset, safeEndpointHost, sameEmbeddingOrigin } = await component('embeddingPresets.ts');
-  assert.equal(detectPreset('', ''), 'siliconflow');
-  assert.equal(detectPreset('https://api.siliconflow.cn/v1/', 'BAAI/bge-m3'), 'siliconflow');
-  assert.equal(detectPreset('https://api.openai.com/v1', 'text-embedding-3-small'), 'openai');
-  assert.equal(detectPreset('http://localhost:11434/v1', 'bge-m3'), 'ollama');
-  assert.equal(detectPreset('http://localhost:11434/v1', 'local-model'), 'custom');
-  assert.equal(matchSavedPreset('', ''), null);
-  assert.equal(matchSavedPreset('https://other.invalid/v1', 'BAAI/bge-m3'), 'custom');
-  assert.equal(safeEndpointHost('https://user:secret@api.example.com/v1?token=123#frag'), 'api.example.com');
-  assert.equal(safeEndpointHost('not-a-url?token=123'), '');
-  assert.equal(embeddingSummary({ fields: { embedding_api_key: { value: 'never a raw key' } } }).configured, false);
-  assert.equal(sameEmbeddingOrigin('https://api.openai.com/v1', 'https://api.openai.com/v2'), true);
-  assert.equal(sameEmbeddingOrigin('https://api.openai.com/v1', 'https://api.siliconflow.cn/v1'), false);
+test('embedding settings accept a custom service with or without a key', async () => {
+  const { embeddingSummary, sameEmbeddingOrigin } = await component('embeddingSettings.ts');
+  const fields = { embedding_base_url: { value: 'http://localhost:1234/v1' }, embedding_model: { value: 'local-model' } };
+  assert.deepEqual(embeddingSummary({ fields }), { baseUrl: 'http://localhost:1234/v1', model: 'local-model', hasKey: false, configured: true });
+  assert.equal(embeddingSummary({ fields: { ...fields, embedding_api_key: { value: true } } }).hasKey, true);
+  assert.equal(embeddingSummary({ fields: { embedding_base_url: fields.embedding_base_url } }).configured, false);
+  assert.equal(sameEmbeddingOrigin('http://localhost:1234/v1', 'http://localhost:1234/api'), true);
+  assert.equal(sameEmbeddingOrigin('http://localhost:1234/v1', 'http://localhost:1235/v1'), false);
 });
 
 test('embedding setup saves only after successful validation and keeps aborted drafts out of settings', async () => {
   const { EmbeddingSetupDialog, verifyAndSaveEmbedding } = await component('EmbeddingSetupDialog.tsx');
   const markup = renderToStaticMarkup(createElement(EmbeddingSetupDialog, { mode: 'update' }));
-  assert.match(markup, /更新完成前仍可查看现有图谱/);
+  assert.match(markup, /OpenAI Embeddings API/);
+  assert.match(markup, /接口地址[\s\S]*模型名称[\s\S]*API 密钥/);
+  assert.doesNotMatch(markup, /硅基流动|Ollama|<details/);
   assert.match(markup, /type="password"/);
   assert.match(markup, /验证并更新图谱/);
   const draft = { embedding_base_url: 'https://fixture.invalid/v1', embedding_model: 'fixture' };
@@ -52,7 +48,7 @@ test('embedding setup saves only after successful validation and keeps aborted d
   await assert.rejects(run({ ok: true }, AbortSignal.abort()), { name: 'AbortError' });
   assert.deepEqual(calls.splice(0), ['diagnose']);
   const connected = await run({ ok: true, dimensions: 3, ms: 12 });
-  assert.equal(connected.dimensions, 3);
+  assert.equal(connected.status.dimensions, 3);
   assert.deepEqual(calls, ['diagnose', 'saving', 'settings']);
 });
 

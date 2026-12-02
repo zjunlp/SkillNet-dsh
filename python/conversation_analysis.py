@@ -11,6 +11,7 @@ from skillnet_ai.core.validation import validate_profile
 from skillnet_ai.router.index import build_bm25, publish
 from skillnet_ai.router.wiki import materialize_wiki, numbered
 
+from embedding import sdk_embeddings
 from analysis_state import (OUTPUT_LANGUAGE_GUIDE, configuration, pointer, profile_cache_key,
                             relation_cache_key, save)
 
@@ -305,8 +306,9 @@ def execute(request, client):
         (stage / 'bm25.sqlite').unlink(missing_ok=True)
         build_bm25(skills, stage / 'bm25.sqlite')
         import numpy as np
-        texts, matrix, hits = sdk.build_vectors(embedding, skills, cache, timeout=options.timeout,
-                                              retries=options.request_retries, batch_size=options.embedding_batch_size)
+        with sdk_embeddings(sdk, embedding):
+            texts, matrix, hits = sdk.build_vectors(embedding, skills, cache, timeout=options.timeout,
+                                                    retries=options.request_retries, batch_size=options.embedding_batch_size)
         pairs = sdk.candidate_pairs(skills, texts, matrix, stage / 'bm25.sqlite', options.candidate_limit)
         np.savez(stage / 'embeddings.npz', ids=np.asarray([s.skill_id for s in skills]), vectors=matrix[:len(skills)])
         state['embedding_hits'] = hits

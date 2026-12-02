@@ -24,6 +24,7 @@ from skillnet_ai.router.wiki import materialize_wiki, numbered
 
 from analysis_state import (OUTPUT_LANGUAGE_GUIDE, configuration, pointer, profile_cache_key,
                             relation_cache_key, save)
+from embedding import batch_vectors
 from host_protocol import ANALYSIS_HOST_TIMEOUT_MS, AnalysisRateLimitError, host_result, progress_frame
 from model_response import RejectedOutput, structured_host_response
 from prompts import RELATION_BATCH_OBJECT_SYSTEM
@@ -244,10 +245,10 @@ def build_vectors(skills, endpoint, cache, options, progress=None):
             batch.append(text)
             size += length
         batches.append(batch)
-        with api_client(endpoint, options.timeout) as client:
+        with endpoint.client(options.timeout) as client:
             def embed(batch):
                 try:
-                    result = client.embeddings.create(model=endpoint.model, input=batch)
+                    values = batch_vectors(client, endpoint.model, batch)
                 except APIStatusError as error:
                     oversized = error.status_code == 413 or (error.status_code == 400 and any(
                         term in str(error).lower() for term in ('too long', 'too large', 'batch size', 'token limit', 'maximum context')))
@@ -255,16 +256,13 @@ def build_vectors(skills, endpoint, cache, options, progress=None):
                         raise
                     mid = len(batch) // 2
                     return embed(batch[:mid]) + embed(batch[mid:])
-                rows = sorted(result.data, key=lambda row: row.index)
-                if [row.index for row in rows] != list(range(len(batch))):
-                    raise ValueError('向量服务返回的序号与输入不一致。')
-                sdk.normalize([row.embedding for row in rows])
+                sdk.normalize(values)
                 with closing(sqlite3.connect(cache.path)) as conn, conn:
                     conn.executemany("INSERT OR REPLACE INTO results VALUES ('embedding', ?, ?)",
-                                     [(keys[text], json.dumps(row.embedding)) for text, row in zip(batch, rows, strict=True)])
+                                     [(keys[text], json.dumps(vector)) for text, vector in zip(batch, values, strict=True)])
                 if progress:
                     progress.update('正在生成技能向量', increments={'vectorsDone': sum(counts[text] for text in batch)})
-                return [(text, row.embedding) for text, row in zip(batch, rows, strict=True)]
+                return list(zip(batch, values, strict=True))
             with ThreadPoolExecutor(max_workers=4) as pool:
                 for entries in pool.map(embed, batches):
                     vectors.update(entries)

@@ -303,13 +303,6 @@ try {
     if (origin !== base) return route.abort();
     const action = pathname.match(/^\/api\/skillnet\/([^/]+)$/)?.[1];
     if (action) requests.push(action);
-    if (embeddingReview && action === 'diagnose' && route.request().postDataJSON()?.draft) {
-      const { draft, checks } = route.request().postDataJSON();
-      assert.deepEqual(checks, ['embedding']);
-      if (draft.embedding_base_url === embeddingUrl) return route.continue();
-      assert.equal(draft.embedding_base_url, 'https://api.siliconflow.cn/v1');
-      return route.fulfill({ json: { ok: true, data: { embedding: { ok: false, message: '认证失败，请检查 API 密钥是否正确。' } } } });
-    }
     if (embeddingReview && action === 'settings') {
       const { values } = route.request().postDataJSON() || {};
       if (values) {
@@ -599,25 +592,24 @@ try {
     await submit.waitFor();
     if (legacyGraph) assert.ok(recoveredStaleEmbedding);
     const password = setup.locator('input[type=password]');
-    assert.ok(await password.evaluate(element => element === document.activeElement));
-    assert.equal(await setup.getByRole('button', { name: /硅基流动/ }).getAttribute('aria-pressed'), 'true');
+    const address = setup.getByLabel('接口地址', { exact: true });
+    assert.ok(await address.evaluate(element => element === document.activeElement));
     await variants(legacyGraph ? 'update-setup' : 'build-setup', setup);
+    await address.fill(embeddingUrl);
+    await setup.getByLabel('模型名称', { exact: true }).fill('fixture-vector');
     await password.fill(randomUUID());
     await submit.click();
     await setup.getByText('认证失败，请检查 API 密钥是否正确。', { exact: true }).waitFor();
     assert.equal(savedEmbedding, undefined);
     assert.equal(graphStarts, 0);
     await variants('setup-auth-failed', setup);
-    await setup.getByRole('button', { name: '自定义', exact: true }).click();
-    await setup.getByLabel('接口地址', { exact: true }).fill(embeddingUrl);
-    await setup.getByLabel('模型名称', { exact: true }).fill('fixture-vector');
     await password.fill(embeddingKey);
     await submit.click();
     await setup.waitFor({ state: 'hidden' });
     await panel.getByText('图谱已是最新。', { exact: true }).waitFor();
     assert.ok(embeddingVerified && savedEmbedding && configuredReads > 0);
     assert.equal(graphStarts, 1);
-    stage = 'configured model status and settings presets';
+    stage = 'configured model status and settings';
     const modelPanel = panel.locator('.dsh-workbench-tools');
     await modelPanel.locator('summary').click();
     await modelPanel.getByText('fixture-vector', { exact: true }).waitFor();
@@ -627,9 +619,8 @@ try {
     await nav.getByRole('button', { name: '设置', exact: true }).click();
     const settings = panel.locator('.dsh-settings-page');
     const embeddingCard = settings.getByRole('heading', { name: '向量模型', exact: true }).locator('xpath=ancestor::section[1]');
-    await embeddingCard.getByText('构建技能关系图需要配置向量模型。', { exact: true }).waitFor();
-    await embeddingCard.getByRole('button', { name: 'OpenAI', exact: true }).click();
-    assert.equal(await embeddingCard.getByLabel('接口地址', { exact: true }).inputValue(), 'https://api.openai.com/v1');
+    assert.equal(await embeddingCard.getByLabel('接口地址', { exact: true }).inputValue(), embeddingUrl);
+    assert.equal(await embeddingCard.getByLabel('模型名称', { exact: true }).inputValue(), 'fixture-vector');
     assert.equal(savedEmbedding.embedding_base_url.value, embeddingUrl);
     await variants('settings-embedding', settings);
     assert.deepEqual(failures, []);

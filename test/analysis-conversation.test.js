@@ -7,11 +7,11 @@ import { spawn, spawnSync } from 'node:child_process';
 import { createServer } from 'node:http';
 import { createBackend, pythonExecutable } from '../src/backend.js';
 import { createAnalysisConversation } from '../src/analysis-conversation.js';
-import { embeddingFields } from '../src/analysis-embedding.js';
+import { requiredEmbeddingFields } from '../src/analysis-embedding.js';
 
-const configuredFields = { fields: Object.fromEntries(embeddingFields.map(name => [name, { value: true }])) };
+const configuredFields = { fields: Object.fromEntries(requiredEmbeddingFields.map(name => [name, { value: true }])) };
 
-async function fixture(t) {
+async function fixture(t, anonymous = false) {
   const root = await mkdtemp(join(tmpdir(), 'skillnet-conversation-'));
   t.after(() => rm(root, { recursive: true, force: true }));
   const skills = join(root, 'skills'); await mkdir(skills);
@@ -24,12 +24,13 @@ async function fixture(t) {
     const chunks = []; for await (const chunk of req) chunks.push(chunk);
     const input = JSON.parse(Buffer.concat(chunks)); embeddings++;
     assert.equal(req.url, '/v1/embeddings');
+    assert.equal(req.headers.authorization, anonymous ? undefined : 'Bearer fixture-only');
     res.setHeader('content-type', 'application/json');
     res.end(JSON.stringify({ object: 'list', data: input.input.map((_text, index) => ({ object: 'embedding', index, embedding: [1, 0, 0] })), model: 'fixture-vector' }));
   });
   await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
   t.after(() => { server.closeAllConnections(); server.close(); });
-  const settings = { embedding_api_key: 'fixture-only', embedding_model: 'fixture-vector', embedding_base_url: `http://127.0.0.1:${server.address().port}/v1` };
+  const settings = { embedding_api_key: anonymous ? '' : 'fixture-only', embedding_model: 'fixture-vector', embedding_base_url: `http://127.0.0.1:${server.address().port}/v1` };
   const backend = createBackend({
     resolveExecutable: async value => value,
     spawn(spec) {
@@ -133,7 +134,7 @@ test('source/model changes, stale steps and missing explicit vector configuratio
   const f = await fixture(t); const first = await f.step();
   await assert.rejects(f.step({ modelSelection: { provider: 'other', model: 'current' } }), /模型或建图模式已改变/);
   await assert.rejects(f.step({ stepId: 'profile:unknown', result: {} }), /步骤已过期/);
-  await assert.rejects(f.step({ retrievalMode: 'vector', _settings: {}, runPath: join(f.root, 'vector') }), /Missing embedding settings/);
+  await assert.rejects(f.step({ retrievalMode: 'vector', _settings: {}, runPath: join(f.root, 'vector') }), /请填写向量模型的接口地址和模型名称/);
   await assert.rejects(f.step({ retrievalMode: 'model' }), /建图仅支持自动或向量检索模式/);
   await writeFile(join(f.skills, 'csv-first', 'SKILL.md'), '---\nname: csv-first\ndescription: changed\n---\nNew source\n');
   await assert.rejects(f.step({ stepId: first.task.stepId, result: answer(first.task) }), /源码已改变/);
@@ -149,8 +150,8 @@ test('a concurrent newer graph prevents stale publication', async t => {
   assert.equal(await readFile(join(f.request.indexPath, 'CURRENT'), 'utf8'), 'newer-snapshot\n');
 });
 
-test('explicit vector steps retain SDK embeddings, candidate judgments and the published vector index', async t => {
-  const f = await fixture(t);
+test('anonymous vector steps retain SDK embeddings, candidate judgments and the published vector index', async t => {
+  const f = await fixture(t, true);
   f.request.retrievalMode = 'vector';
   const result = await finish(f, await f.step());
   assert.ok(f.embeddings() > 0); assert.equal(result.result.retrieval_mode, 'vector');

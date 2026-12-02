@@ -900,7 +900,7 @@ test('graph builds require embeddings while automatic routing still works before
   const host = { capture: async () => ({ selection: { provider: 'host', model: 'current' } }) };
   const skills = []; const f = await fixture(t, host, skills);
   const path = join(f.path, 'fixture'); await mkdir(path); await writeFile(join(path, 'SKILL.md'), 'fixture'); skills.push({ id: 'fixture', path });
-  await f.workspace.settings({ values: {}, clearSecrets: ['api_key', 'explorer_api_key', 'embedding_api_key'] });
+  await f.workspace.settings({ values: { embedding_model: '' }, clearSecrets: ['api_key', 'explorer_api_key', 'embedding_api_key'] });
   const task = await f.workspace.start({ action: 'evaluate', libraryId: f.item.id, skillId: 'fixture' });
   await f.ctx.jobs.get(task.id).hooks.done;
   assert.equal((await f.workspace.getTask(task.id)).status, 'completed');
@@ -918,7 +918,7 @@ test('graph builds require embeddings while automatic routing still works before
   f.graph({ embedding_model: '' });
   await assert.rejects(f.workspace.start({ action: 'route', retrievalMode: 'vector', libraryId: f.item.id, query: 'CSV' }), /不含向量索引/);
   await assert.rejects(analyze('unknown'), /使用向量检索/);
-  await f.workspace.settings({ values: { embedding_api_key: 'restored-fixture-key' } });
+  await f.workspace.settings({ values: { embedding_model: 'keyless-model' } });
   for (const mode of [undefined, 'auto', 'vector']) {
     const task = await analyze(mode);
     await f.ctx.jobs.get(task.id).hooks.done;
@@ -939,18 +939,28 @@ test('embedding draft validation is independent of diagnostics and leaves stored
   await assert.rejects(diagnose({ embedding_base_url: 'https://example.invalid/v1?key=placeholder' }), /HTTP/);
   await assert.rejects(diagnose({ embedding_model: 'x'.repeat(4097) }), /过长/);
   await assert.rejects(diagnose({ api_key: 'fixture' }), /未知/);
-  await assert.rejects(diagnose({ embedding_base_url: 'https://another.example/v1' }), /域名已变更/);
+  await diagnose({ embedding_base_url: 'https://another.example/v1' });
+  assert.equal(f.requests.at(-1)._settings.embedding_api_key, '');
   await assert.rejects(f.workspace.diagnose({ checks: ['llm'], draft: {} }), /仅向量连接/);
   assert.equal(await f.workspace.diagnose({ checks: ['github'] }), null);
   await diagnose({ embedding_base_url: 'http://127.0.0.1:1/alternate', embedding_model: 'new-model', embedding_api_key: '  ' });
-  assert.deepEqual(f.requests.at(-1), { action: 'diagnose', checks: ['embedding'], useDraft: true,
+  assert.deepEqual(f.requests.at(-1), { action: 'diagnose', checks: ['embedding'],
     _settings: { embedding_base_url: 'http://127.0.0.1:1/alternate', embedding_model: 'new-model', embedding_api_key: saved } });
   await diagnose({ embedding_base_url: 'https://another.example/v1', embedding_api_key: '  fixture-draft  ' });
   assert.equal(f.requests.at(-1)._settings.embedding_api_key, 'fixture-draft');
   assert.equal(f.requests.at(-1)._settings.embedding_model, original.embedding_model);
   assert.equal(await readFile(settingsPath, 'utf8'), before);
   assert.equal(f.ctx.credentials.resolve(keyName).value, saved);
-  await assert.rejects(f.workspace.settings({ values: { embedding_base_url: 'https://another.example/v1' } }), /域名已变更/);
+  await diagnose({ embedding_api_key: '' });
+  assert.equal(f.requests.at(-1)._settings.embedding_api_key, saved);
+  assert.equal((await f.workspace.settings({ values: { embedding_api_key: '' } })).fields.embedding_api_key.value, true);
+  const updated = await f.workspace.settings({ values: { embedding_base_url: 'https://another.example/v1' } });
+  assert.equal(updated.fields.embedding_api_key.value, false);
+  assert.equal(f.ctx.credentials.resolve(keyName), undefined);
+  // A fallback exposed by the host after unset must also stay disconnected.
+  f.ctx.credentials.set(keyName, 'fixture-environment-key');
+  await f.workspace.configured({ action: 'analyze' });
+  assert.equal(f.requests.at(-1)._settings.embedding_api_key, '');
 });
 
 test('model route handoff works without a graph and refuses changed, added or removed sources', async t => {

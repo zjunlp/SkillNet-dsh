@@ -1,15 +1,33 @@
+import os
 import sys
 import unittest
 import httpx
 from pathlib import Path
+from tempfile import TemporaryDirectory
 from types import SimpleNamespace
 from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "python"))
 import diagnostics
+from embedding import embedding_settings
+from skillnet_ai.core.config import resolve_settings
 
 
 class DiagnosticsTest(unittest.TestCase):
+    def test_sdk_credentials_stay_with_their_original_service(self):
+        with TemporaryDirectory() as folder, patch.dict(os.environ, {
+            "SKILLNET_CONFIG": str(Path(folder) / "config.json"), "EMBEDDING_API_KEY": "fixture-env",
+            "EMBEDDING_BASE_URL": "https://example.test/v1", "EMBEDDING_MODEL": "fixture",
+        }):
+            defaults = resolve_settings()
+            def key(url, **overrides):
+                return embedding_settings(defaults, {"embedding_base_url": url, **overrides}).embedding_api_key
+            self.assertEqual(key("https://example.test:443/another"), "fixture-env")
+            self.assertEqual(key("https://example.test:444/v1"), "")
+            self.assertEqual(key("http://example.test/v1"), "")
+            self.assertEqual(key("https://other.test/v1", embedding_api_key="new"), "new")
+            self.assertEqual(key("https://example.test/v1", embedding_api_key=""), "")
+
     def test_embedding_auth_quota_and_model_errors_never_echo_provider_details(self):
         for status, message in [(401, "认证失败，请检查 API 密钥是否正确。"),
                                 (403, "访问受限，请检查密钥权限或账号状态。"),
@@ -40,11 +58,8 @@ class DiagnosticsTest(unittest.TestCase):
             self.assertEqual(model.call_args.args[0], "embedding")
 
     def test_embedding_rejects_empty_and_non_numeric_vectors(self):
-        endpoint = SimpleNamespace(
-            api_key=SimpleNamespace(get_secret_value=lambda: "fixture-key"),
-            base_url="https://fixture.invalid/v1",
-            model="fixture-embed",
-        )
+        settings = SimpleNamespace(embedding_base_url="https://fixture.invalid/v1",
+                                   embedding_model="fixture-embed", embedding_api_key="fixture-key")
         for outcome, expected in [
             (ValueError("No embedding data received"), "接口未返回向量。"),
             (SimpleNamespace(data=[]), "接口未返回向量。"),
@@ -53,14 +68,13 @@ class DiagnosticsTest(unittest.TestCase):
             (SimpleNamespace(data=[SimpleNamespace(embedding=[True, 1.0])]), "接口返回的向量格式无效。"),
             (SimpleNamespace(data=[SimpleNamespace(embedding=[float("nan")])]), "接口返回的向量格式无效。"),
         ]:
-            with self.subTest(expected=expected), patch.object(diagnostics, "model_endpoint", return_value=endpoint), \
-                    patch.object(diagnostics, "OpenAI") as openai_cls:
-                client = openai_cls.return_value.__enter__.return_value
+            with self.subTest(expected=expected), patch.object(diagnostics.EmbeddingEndpoint, "client") as make_client:
+                client = make_client.return_value.__enter__.return_value
                 if isinstance(outcome, Exception):
                     client.embeddings.create.side_effect = outcome
                 else:
                     client.embeddings.create.return_value = outcome
-                self.assertEqual(diagnostics.model("embedding", object()), {"ok": False, "message": expected})
+                self.assertEqual(diagnostics.model("embedding", settings), {"ok": False, "message": expected})
 
 
 if __name__ == "__main__":

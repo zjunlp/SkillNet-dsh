@@ -1,5 +1,5 @@
 import { useEffect, useId, useRef, useState } from 'react'
-import { AlertCircle, Bot, Braces, Check, ChevronRight, ExternalLink, Globe, Layers, Route } from 'lucide-react'
+import { AlertCircle, Bot, Braces, Check, ChevronRight, Globe, Layers, Route } from 'lucide-react'
 import { api } from './api'
 import { resetCatalog } from './Catalog'
 import { Select } from './Select'
@@ -7,8 +7,7 @@ import { useFeatures } from './features'
 import { DiagnosticCheck } from './SettingsDiagnostics'
 import { PluginUpdateCard } from './PluginUpdate'
 import { upstreamGitHub } from './WorkbenchPolish'
-import { embeddingPresets, matchSavedPreset, sameEmbeddingOrigin, settingsUpdated } from './embeddingPresets'
-import type { EmbeddingPreset } from './embeddingPresets'
+import { embeddingHelp, embeddingPlaceholders, sameEmbeddingOrigin, savedEmbeddingKey, settingsUpdated } from './embeddingSettings'
 
 type SettingField = readonly [key: string, label: string, secret?: true]
 type SettingGroup = readonly [label: string, fields: readonly SettingField[]]
@@ -102,24 +101,20 @@ export function Settings({ active, onCatalogChanged }: { active: boolean, onCata
   }
 
   const setValue = (group: string, key: string, value: string, secret = false) => {
+    const saved = savedValue(key, secret)
+    const changedOrigin = key === 'embedding_base_url' && !sameEmbeddingOrigin(values[key] ?? saved, value)
     setValues(previous => {
       const next = { ...previous }
-      const saved = savedValue(key, secret)
-      if (key === 'embedding_base_url' && !sameEmbeddingOrigin(previous[key] ?? saved, value)) delete next.embedding_api_key
+      if (changedOrigin) delete next.embedding_api_key
       if (value === saved) delete next[key]
       else next[key] = value
       return next
     })
+    if (changedOrigin) {
+      setClearSecrets(previous => previous.filter(item => item !== 'embedding_api_key'))
+    }
     setFeedback(previous => ({ ...previous, [group]: undefined }))
   }
-  function fillPreset(preset: EmbeddingPreset) {
-    setValue(primaryGroup[0], 'embedding_base_url', preset.baseUrl)
-    setValue(primaryGroup[0], 'embedding_model', preset.model)
-  }
-  const currentEmbeddingUrl = values.embedding_base_url ?? String(settings?.fields.embedding_base_url?.value ?? '')
-  const currentEmbeddingModel = values.embedding_model ?? String(settings?.fields.embedding_model?.value ?? '')
-  const activeEmbeddingPreset = matchSavedPreset(currentEmbeddingUrl, currentEmbeddingModel)
-  const siliconFlowPreset = embeddingPresets[0]
   const missingDependencies = settings
     ? Object.entries(settings.checks.dependencies).filter(([name, found]) => requiredDependencies.has(name) && !found)
     : []
@@ -158,6 +153,7 @@ export function Settings({ active, onCatalogChanged }: { active: boolean, onCata
     const Icon = groupIcons[label] || Layers
     const isPrimary = label === '向量模型'
     const keys = items.map(([key]) => key)
+    const requireEmbedding = isPrimary && items.some(([key, , secret]) => (values[key] ?? savedValue(key, secret)).trim())
     return <section className={`dsh-card${wide ? ' is-wide' : ''}`} key={label}>
       <header>
         <div className="dsh-settings-card-title">
@@ -168,32 +164,24 @@ export function Settings({ active, onCatalogChanged }: { active: boolean, onCata
         </div>
         {settingsDiagnostics && active && (label === '独立模型 API' || isPrimary) && <DiagnosticCheck kind={isPrimary ? 'embedding' : 'llm'} disabled={disabled || keys.some(isEdited)} compact />}
       </header>
-      {isPrimary && <p className="dsh-settings-help">构建技能关系图需要配置向量模型。</p>}
+      {isPrimary && <p className="dsh-settings-help">{embeddingHelp}</p>}
       {renderEditor(label, keys, <>
-        {isPrimary && <div className="dsh-settings-preset-row">
-          <div className="dsh-settings-presets" role="group" aria-label="向量服务预设">
-            {embeddingPresets.filter(preset => preset.id !== 'custom').map(preset => <button type="button" key={preset.id}
-              aria-pressed={activeEmbeddingPreset === preset.id}
-              disabled={disabled} onClick={() => fillPreset(preset)}>
-              <span>{preset.label}</span>
-              {preset.badge && <small data-kind={preset.id}>{preset.badge}</small>}
-            </button>)}
-          </div>
-          {(activeEmbeddingPreset === null || activeEmbeddingPreset === 'siliconflow') && <a className="dsh-settings-preset-link"
-            href={siliconFlowPreset.consoleUrl} target="_blank" rel="noreferrer">打开硅基流动控制台<ExternalLink size={12} strokeWidth={1.9} aria-hidden="true" /></a>}
-        </div>}
         <div className={wide ? 'dsh-settings-fields-grid' : 'dsh-settings-fields-stack'}>
           {items.map(([key, name, secret]) => {
             const fieldId = id + '-' + key
             const field = settings?.fields[key]
-            const configured = secret && field?.value === true
+            const originChanged = key === 'embedding_api_key' && isEdited('embedding_base_url') &&
+              !sameEmbeddingOrigin(savedValue('embedding_base_url'), values.embedding_base_url)
+            const configured = secret && field?.value === true && !originChanged
             const clearing = clearSecrets.includes(key)
-            const originChanged = key === 'embedding_api_key' && !!values.embedding_base_url &&
-              !sameEmbeddingOrigin(String(settings?.fields.embedding_base_url?.value ?? ''), values.embedding_base_url)
-            const placeholder = originChanged ? '输入新服务的 API 密钥' : configured ? '留空以保留现有值' : key === 'skillnet_api_url' ? '留空使用默认目录服务' : undefined
+            let placeholder = isPrimary ? embeddingPlaceholders[key] : undefined
+            if (configured && !clearing) placeholder = isPrimary ? savedEmbeddingKey : '留空以保留现有值'
+            if (key === 'skillnet_api_url') placeholder = '留空使用默认目录服务'
             return <div className={`dsh-settings-field${wide && secret && label === '向量模型' ? ' is-full' : ''}`} key={key}>
               <label htmlFor={fieldId}>{name}</label>
               <input id={fieldId} type={secret ? 'password' : 'text'} autoComplete={secret ? 'new-password' : 'off'}
+                inputMode={key === 'embedding_base_url' ? 'url' : undefined} required={requireEmbedding && !secret}
+                pattern={requireEmbedding && !secret ? '.*\\S.*' : undefined} maxLength={4096}
                 disabled={disabled || clearing} value={values[key] ?? savedValue(key, secret)}
                 placeholder={placeholder} onChange={event => setValue(label, key, event.target.value, secret)} />
               {key === 'github_mirror' && <small>匿名下载失败时，使用此镜像重试。</small>}

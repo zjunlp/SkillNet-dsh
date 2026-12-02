@@ -147,6 +147,7 @@ def route(request, client):
             from model_mode import route as model_route
             from skillnet_ai import RouteOptions
             return model_route(request, endpoint=endpoint, options=RouteOptions(timeout=300), backend='dsh')
-        return client.route(request['query'], index_dir=request['indexPath'], k=request.get('k', 5), backend='dsh', explorer=endpoint).model_dump(mode='json')
+        from embedding import route_vectors
+        return route_vectors(client, request['query'], index_dir=request['indexPath'], k=request.get('k', 5), backend='dsh', explorer=endpoint).model_dump(mode='json')
     finally:
         router.backend_for = original

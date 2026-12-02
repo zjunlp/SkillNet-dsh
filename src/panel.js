@@ -687,20 +687,14 @@ var zh_default = {
     配置向量模型: "配置向量模型",
     验证并保存: "验证并保存",
     向量服务: "向量服务",
-    向量服务预设: "向量服务预设",
-    硅基流动: "硅基流动",
     本地: "本地",
     自定义: "自定义",
     显示密钥: "显示密钥",
     隐藏密钥: "隐藏密钥",
-    接口与模型设置: "接口与模型设置",
     模型名称: "模型名称",
     "无法验证向量模型，请重试。": "无法验证向量模型，请重试。",
     "接口返回的向量格式无效。": "接口返回的向量格式无效。",
-    "请填写完整的向量模型地址、模型名称和 API 密钥。": "请填写完整的向量模型地址、模型名称和 API 密钥。",
     "请填写不含凭据和查询参数的 HTTP(S) 地址。": "请填写不含凭据和查询参数的 HTTP(S) 地址。",
-    "接口域名已变更，请填写对应服务的 API 密钥。": "接口域名已变更，请填写对应服务的 API 密钥。",
-    "请填写对应服务的 API 密钥": "请填写对应服务的 API 密钥",
     "已连接（{0} 维，{1} ms）": "已连接（{0} 维，{1} ms）",
     "正在验证连接…": "正在验证连接…",
     "认证失败，请检查 API 密钥是否正确。": "认证失败，请检查 API 密钥是否正确。",
@@ -871,7 +865,6 @@ var zh_default = {
     "SkillNet 默认使用 DSH 提供的模型。": "SkillNet 默认使用 DSH 提供的模型。",
     "匿名下载失败时，使用此镜像重试。": "匿名下载失败时，使用此镜像重试。",
     "GitHub 访问令牌": "GitHub 访问令牌",
-    "输入新服务的 API 密钥": "输入新服务的 API 密钥",
     向已保存的接口发送一次测试请求: "向已保存的接口发送一次测试请求",
     发现技能: "发现技能",
     "尚未配置向量模型。": "尚未配置向量模型。",
@@ -882,20 +875,12 @@ var zh_default = {
     "技能路由已关闭。": "技能路由已关闭。",
     "技能路由已开启。": "技能路由已开启。",
     评估所选技能: "评估所选技能",
-    "建图时，向量模型用于筛选可能相关的技能。": "建图时，向量模型用于筛选可能相关的技能。",
-    "更新图谱时，向量模型用于筛选可能相关的技能。更新完成前仍可查看现有图谱。": "更新图谱时，向量模型用于筛选可能相关的技能。更新完成前仍可查看现有图谱。",
     "请输入 HTTP 或 HTTPS 地址，去除其中的账号、密码、查询参数和片段标识。": "请输入 HTTP 或 HTTPS 地址，去除其中的账号、密码、查询参数和片段标识。",
-    "API 密钥由本机的 DSH 凭据服务保存。": "API 密钥由本机的 DSH 凭据服务保存。",
-    向量模型提供商: "向量模型提供商",
+    "使用兼容 OpenAI Embeddings API 的服务构建技能关系图。": "使用兼容 OpenAI Embeddings API 的服务构建技能关系图。",
+    "例如 bge-m3": "例如 bge-m3",
+    服务无需认证时可留空: "服务无需认证时可留空",
+    "请填写向量模型的接口地址和模型名称。": "请填写向量模型的接口地址和模型名称。",
     留空使用已保存的密钥: "留空使用已保存的密钥",
-    打开硅基流动控制台: "打开硅基流动控制台",
-    "获取 API 密钥": "获取 API 密钥",
-    "在硅基流动控制台的「API 密钥」页面创建密钥。": "在硅基流动控制台的「API 密钥」页面创建密钥。",
-    "复制密钥并粘贴到下方的「API 密钥」字段。": "复制密钥并粘贴到下方的「API 密钥」字段。",
-    "输入硅基流动 API 密钥": "输入硅基流动 API 密钥",
-    "输入 OpenAI API 密钥": "输入 OpenAI API 密钥",
-    "本地 Ollama 可留空": "本地 Ollama 可留空",
-    "输入服务提供商的 API 密钥": "输入服务提供商的 API 密钥",
     取消搜索: "取消搜索",
     最近更新: "最近更新",
     最低星标数: "最低星标数",
@@ -968,7 +953,6 @@ var zh_default = {
     "安装完成后，重启 DSH 以使用新版本。": "安装完成后，重启 DSH 以使用新版本。",
     "无法连接更新服务。请稍后重试。": "无法连接更新服务。请稍后重试。",
     留空以保留现有值: "留空以保留现有值",
-    "构建技能关系图需要配置向量模型。": "构建技能关系图需要配置向量模型。",
     查看已安装版本: "查看已安装版本",
     "「{0}」中已安装此技能。": "「{0}」中已安装此技能。",
     "例如，检查 CSV 文件的必填字段，并列出缺失值所在的行。": "例如，检查 CSV 文件的必填字段，并列出缺失值所在的行。",
@@ -990,7 +974,6 @@ var zh_default = {
     "可更新至 {0}（当前版本 {1}）。": "可更新至 {0}（当前版本 {1}）。",
     "有新版本 {0}（当前版本 {1}）。请通过原安装来源更新。": "有新版本 {0}（当前版本 {1}）。请通过原安装来源更新。",
     "请输入向量模型名称。": "请输入向量模型名称。",
-    "请输入此服务的 API 密钥。": "请输入此服务的 API 密钥。",
     暂无活动的技能: "暂无活动的技能",
     "仅列出本地目录已创建满 14 天的技能。": "仅列出本地目录已创建满 14 天的技能。",
     "{0} 项未能加载": "{0} 项未能加载",
@@ -1721,20 +1704,14 @@ var en_default = {
     配置向量模型: "Configure embedding model",
     验证并保存: "Verify and save",
     向量服务: "Embedding providers",
-    向量服务预设: "Embedding presets",
-    硅基流动: "SiliconFlow",
     本地: "Local",
     自定义: "Custom",
     显示密钥: "Show key",
     隐藏密钥: "Hide key",
-    接口与模型设置: "Endpoint and model",
     模型名称: "Model name",
     "无法验证向量模型，请重试。": "Could not verify the embedding model. Try again.",
     "接口返回的向量格式无效。": "The endpoint returned an invalid embedding format.",
-    "请填写完整的向量模型地址、模型名称和 API 密钥。": "Enter the embedding endpoint, model name and API key.",
     "请填写不含凭据和查询参数的 HTTP(S) 地址。": "Enter an HTTP(S) URL without credentials, a query or a fragment.",
-    "接口域名已变更，请填写对应服务的 API 密钥。": "Enter a key for the new endpoint.",
-    "请填写对应服务的 API 密钥": "Enter a key for this endpoint",
     "已连接（{0} 维，{1} ms）": "Connected ({0} dimensions, {1} ms)",
     "正在验证连接…": "Verifying connection…",
     "认证失败，请检查 API 密钥是否正确。": "Authentication failed. Check your API key.",
@@ -1905,7 +1882,6 @@ var en_default = {
     "SkillNet 默认使用 DSH 提供的模型。": "SkillNet uses a DSH model by default.",
     "匿名下载失败时，使用此镜像重试。": "This mirror is used if an anonymous download fails.",
     "GitHub 访问令牌": "GitHub access token",
-    "输入新服务的 API 密钥": "Enter the API key for the new provider",
     向已保存的接口发送一次测试请求: "Send one test request to the saved endpoint",
     发现技能: "Discover skills",
     "尚未配置向量模型。": "No embedding model configured.",
@@ -1916,20 +1892,12 @@ var en_default = {
     "技能路由已关闭。": "Skill routing turned off.",
     "技能路由已开启。": "Skill routing turned on.",
     评估所选技能: "Evaluate the selected skill",
-    "建图时，向量模型用于筛选可能相关的技能。": "The embedding model identifies potentially related skills when building the graph.",
-    "更新图谱时，向量模型用于筛选可能相关的技能。更新完成前仍可查看现有图谱。": "The embedding model identifies potentially related skills. The current graph remains available during the update.",
     "请输入 HTTP 或 HTTPS 地址，去除其中的账号、密码、查询参数和片段标识。": "Enter an HTTP or HTTPS URL without credentials, a query string, or a fragment.",
-    "API 密钥由本机的 DSH 凭据服务保存。": "DSH stores the API key in its local credential service.",
-    向量模型提供商: "Embedding model provider",
+    "使用兼容 OpenAI Embeddings API 的服务构建技能关系图。": "Build skill graphs with a service compatible with the OpenAI Embeddings API.",
+    "例如 bge-m3": "e.g. bge-m3",
+    服务无需认证时可留空: "Leave blank for anonymous access",
+    "请填写向量模型的接口地址和模型名称。": "Enter the base URL and model name for the embedding service.",
     留空使用已保存的密钥: "Leave blank to use the saved key",
-    打开硅基流动控制台: "Open SiliconFlow console",
-    "获取 API 密钥": "Get an API key",
-    "在硅基流动控制台的「API 密钥」页面创建密钥。": "Create a key on the API Keys page in the SiliconFlow console.",
-    "复制密钥并粘贴到下方的「API 密钥」字段。": "Copy the key and paste it into the API key field below.",
-    "输入硅基流动 API 密钥": "Enter your SiliconFlow API key",
-    "输入 OpenAI API 密钥": "Enter your OpenAI API key",
-    "本地 Ollama 可留空": "Optional for local Ollama",
-    "输入服务提供商的 API 密钥": "Enter your provider’s API key",
     取消搜索: "Cancel search",
     最近更新: "Recently updated",
     最低星标数: "Minimum stars",
@@ -2002,7 +1970,6 @@ var en_default = {
     "安装完成后，重启 DSH 以使用新版本。": "Restart DSH after installation to use the new version.",
     "无法连接更新服务。请稍后重试。": "Could not connect to the update service. Try again later.",
     留空以保留现有值: "Leave blank to keep the saved value",
-    "构建技能关系图需要配置向量模型。": "An embedding model is required to build skill relationship graphs.",
     查看已安装版本: "View installed version",
     "「{0}」中已安装此技能。": "This skill is already installed in “{0}”.",
     "例如，检查 CSV 文件的必填字段，并列出缺失值所在的行。": "For example, check required CSV fields and list the rows with missing values.",
@@ -2024,7 +1991,6 @@ var en_default = {
     "可更新至 {0}（当前版本 {1}）。": "Version {0} is available. Current version: {1}.",
     "有新版本 {0}（当前版本 {1}）。请通过原安装来源更新。": "Version {0} is available. Update from your original installation source. Current version: {1}.",
     "请输入向量模型名称。": "Enter the embedding model name.",
-    "请输入此服务的 API 密钥。": "Enter the API key for this provider.",
     暂无活动的技能: "Skills with no recorded activity",
     "仅列出本地目录已创建满 14 天的技能。": "Only skills whose local folders are at least 14 days old are listed.",
     "{0} 项未能加载": "Failed to load: {0}",
@@ -2461,13 +2427,6 @@ var Copy = createLucideIcon("Copy", [
   ["path", { d: "M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2", key: "zix9uf" }]
 ]);
 
-// node_modules/lucide-react/dist/esm/icons/external-link.js
-var ExternalLink = createLucideIcon("ExternalLink", [
-  ["path", { d: "M15 3h6v6", key: "1q9fwt" }],
-  ["path", { d: "M10 14 21 3", key: "gplh6r" }],
-  ["path", { d: "M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6", key: "a6xqqp" }]
-]);
-
 // node_modules/lucide-react/dist/esm/icons/eye-off.js
 var EyeOff = createLucideIcon("EyeOff", [
   [
@@ -2626,12 +2585,6 @@ var ListChecks = createLucideIcon("ListChecks", [
 // node_modules/lucide-react/dist/esm/icons/loader-circle.js
 var LoaderCircle = createLucideIcon("LoaderCircle", [
   ["path", { d: "M21 12a9 9 0 1 1-6.219-8.56", key: "13zald" }]
-]);
-
-// node_modules/lucide-react/dist/esm/icons/lock.js
-var Lock = createLucideIcon("Lock", [
-  ["rect", { width: "18", height: "11", x: "3", y: "11", rx: "2", ry: "2", key: "1w4ew1" }],
-  ["path", { d: "M7 11V7a5 5 0 0 1 10 0v4", key: "fwvmzm" }]
 ]);
 
 // node_modules/lucide-react/dist/esm/icons/maximize-2.js
@@ -4987,69 +4940,21 @@ function RoutingSwitch({ enabled, disabled = false, onToggle }) {
 // client/EmbeddingSetupDialog.tsx
 var import_react15 = require("react");
 
-// client/embeddingPresets.ts
-var embeddingPresets = [
-  {
-    id: "siliconflow",
-    label: "硅基流动",
-    baseUrl: "https://api.siliconflow.cn/v1",
-    model: "BAAI/bge-m3",
-    keyPlaceholder: "输入硅基流动 API 密钥",
-    consoleUrl: "https://cloud.siliconflow.cn",
-    consoleLabel: "打开硅基流动控制台",
-    guideTitle: "获取 API 密钥",
-    steps: [
-      "在硅基流动控制台的「API 密钥」页面创建密钥。",
-      "复制密钥并粘贴到下方的「API 密钥」字段。"
-    ]
-  },
-  {
-    id: "openai",
-    label: "OpenAI",
-    baseUrl: "https://api.openai.com/v1",
-    model: "text-embedding-3-small",
-    keyPlaceholder: "输入 OpenAI API 密钥"
-  },
-  {
-    id: "ollama",
-    label: "Ollama",
-    badge: "本地",
-    baseUrl: "http://localhost:11434/v1",
-    model: "bge-m3",
-    keyPlaceholder: "本地 Ollama 可留空"
-  },
-  {
-    id: "custom",
-    label: "自定义",
-    baseUrl: "",
-    model: "",
-    keyPlaceholder: "输入服务提供商的 API 密钥"
-  }
-];
-function detectPreset(baseUrl, model) {
-  const endpoint = baseUrl.trim().replace(/\/+$/, "");
-  if (!endpoint && !model.trim()) return "siliconflow";
-  return embeddingPresets.find((preset) => preset.baseUrl === endpoint && preset.model === model.trim())?.id ?? "custom";
-}
-function matchSavedPreset(baseUrl, model) {
-  const endpoint = baseUrl.trim().replace(/\/+$/, "");
-  if (!endpoint && !model.trim()) return null;
-  return embeddingPresets.find((preset) => preset.baseUrl === endpoint && preset.model === model.trim())?.id ?? "custom";
-}
-function safeEndpointHost(baseUrl) {
-  const trimmed = baseUrl.trim();
-  if (!trimmed) return "";
-  const parsed = URL.parse(trimmed);
-  if (!parsed || !["http:", "https:"].includes(parsed.protocol)) return "";
-  return parsed.host;
-}
+// client/embeddingSettings.ts
+var embeddingHelp = "使用兼容 OpenAI Embeddings API 的服务构建技能关系图。";
+var embeddingPlaceholders = {
+  embedding_base_url: "https://example.com/v1",
+  embedding_model: "例如 bge-m3",
+  embedding_api_key: "服务无需认证时可留空"
+};
+var savedEmbeddingKey = "留空使用已保存的密钥";
 var settingsUpdated = "skillnet-settings-updated";
 function embeddingSummary(settings) {
   const fields = settings?.fields;
   const baseUrl = typeof fields?.embedding_base_url?.value === "string" ? fields.embedding_base_url.value : "";
   const model = typeof fields?.embedding_model?.value === "string" ? fields.embedding_model.value : "";
   const hasKey = fields?.embedding_api_key?.value === true;
-  return { baseUrl, model, hasKey, configured: Boolean(baseUrl && model && hasKey) };
+  return { baseUrl, model, hasKey, configured: Boolean(baseUrl && model) };
 }
 function sameEmbeddingOrigin(first, second) {
   if (!first || !second) return false;
@@ -5058,46 +4963,35 @@ function sameEmbeddingOrigin(first, second) {
 }
 
 // client/EmbeddingSetupDialog.tsx
-var copy = {
-  build: ["配置向量模型", "建图时，向量模型用于筛选可能相关的技能。", "验证并开始建图"],
-  update: ["配置向量模型", "更新图谱时，向量模型用于筛选可能相关的技能。更新完成前仍可查看现有图谱。", "验证并更新图谱"],
-  configure: ["配置向量模型", "建图时，向量模型用于筛选可能相关的技能。", "验证并保存"]
-};
+var submitLabel = { build: "验证并开始建图", update: "验证并更新图谱", configure: "验证并保存" };
 async function verifyAndSaveEmbedding(draft, signal, onSave, request = api) {
   const checked = (await request("diagnose", { checks: ["embedding"], draft }, signal))?.embedding;
   signal.throwIfAborted();
   if (!checked?.ok) throw new Error(checked?.message || "无法验证向量模型，请重试。");
   onSave();
-  await request("settings", { values: draft }, signal);
+  const saved = await request("settings", { values: draft }, signal);
   signal.throwIfAborted();
-  return checked;
+  return { status: checked, summary: embeddingSummary(saved) };
 }
 function EmbeddingSetupDialog({ mode, initial, onClose, onSaved }) {
   const dialog = (0, import_react15.useRef)(null);
-  const password = (0, import_react15.useRef)(null);
-  const details = (0, import_react15.useRef)(null);
+  const address = (0, import_react15.useRef)(null);
   const pending = (0, import_react15.useRef)(null);
   const finish = (0, import_react15.useRef)(void 0);
   const headingId = (0, import_react15.useId)();
-  const [presetId, setPresetId] = (0, import_react15.useState)(() => detectPreset(initial?.baseUrl || "", initial?.model || ""));
-  const preset = embeddingPresets.find((option) => option.id === presetId);
-  const [baseUrl, setBaseUrl] = (0, import_react15.useState)(initial?.baseUrl || preset.baseUrl);
-  const [model, setModel] = (0, import_react15.useState)(initial?.model || preset.model);
+  const [baseUrl, setBaseUrl] = (0, import_react15.useState)(initial?.baseUrl || "");
+  const [model, setModel] = (0, import_react15.useState)(initial?.model || "");
   const [key, setKey] = (0, import_react15.useState)("");
   const [showKey, setShowKey] = (0, import_react15.useState)(false);
   const [phase, setPhase] = (0, import_react15.useState)(null);
   const [error, setError] = (0, import_react15.useState)("");
   const [result, setResult] = (0, import_react15.useState)(null);
-  const [heading2, subtitle, action] = copy[mode];
   const reuseKey = Boolean(initial?.hasKey && sameEmbeddingOrigin(initial.baseUrl, baseUrl));
-  const ollama = presetId === "ollama" && sameEmbeddingOrigin(preset.baseUrl, baseUrl);
   const canClose = phase !== "saving" && phase !== "saved";
-  const hostChip = safeEndpointHost(baseUrl);
-  const modelChip = model.trim();
   (0, import_react15.useEffect)(() => {
     const element = dialog.current;
     element?.showModal();
-    password.current?.focus();
+    address.current?.focus();
     return () => {
       pending.current?.abort();
       clearTimeout(finish.current);
@@ -5110,41 +5004,25 @@ function EmbeddingSetupDialog({ mode, initial, onClose, onSaved }) {
     dialog.current?.close();
     onClose();
   }
-  function select(next) {
-    setPresetId(next.id);
-    if (details.current) details.current.open = next.id === "custom";
-    setError("");
-    if (next.id === "custom") return;
-    if (!sameEmbeddingOrigin(baseUrl, next.baseUrl)) setKey("");
-    setBaseUrl(next.baseUrl);
-    setModel(next.model);
-  }
   function updateEndpoint(nextBaseUrl) {
     if (!sameEmbeddingOrigin(baseUrl, nextBaseUrl)) setKey("");
     setBaseUrl(nextBaseUrl);
     setError("");
-    setPresetId(matchSavedPreset(nextBaseUrl, model) ?? "custom");
-  }
-  function updateModel(nextModel) {
-    setModel(nextModel);
-    setError("");
-    setPresetId(matchSavedPreset(baseUrl, nextModel) ?? "custom");
   }
   async function submit(event) {
     event.preventDefault();
     if (pending.current || phase) return;
     const endpoint = baseUrl.trim();
     const name = model.trim();
-    const nextKey = key.trim() || (ollama && !reuseKey ? "ollama" : "");
+    const nextKey = key.trim();
     const url = URL.parse(endpoint);
     if (!url || !["http:", "https:"].includes(url.protocol) || url.username || url.password || url.search || url.hash) {
       setError("请输入 HTTP 或 HTTPS 地址，去除其中的账号、密码、查询参数和片段标识。");
-      if (details.current) details.current.open = true;
+      address.current?.focus();
       return;
     }
-    if (!name || !nextKey && !reuseKey) {
-      setError(!name ? "请输入向量模型名称。" : "请输入此服务的 API 密钥。");
-      if (!name && details.current) details.current.open = true;
+    if (!name) {
+      setError("请输入向量模型名称。");
       return;
     }
     const controller = new AbortController();
@@ -5153,11 +5031,11 @@ function EmbeddingSetupDialog({ mode, initial, onClose, onSaved }) {
     setPhase("checking");
     try {
       const draft = { embedding_base_url: endpoint, embedding_model: name, ...nextKey && { embedding_api_key: nextKey } };
-      const status = await verifyAndSaveEmbedding(draft, controller.signal, () => setPhase("saving"));
+      const { status, summary } = await verifyAndSaveEmbedding(draft, controller.signal, () => setPhase("saving"));
       setKey("");
       setResult(status);
       setPhase("saved");
-      finish.current = setTimeout(() => onSaved({ baseUrl: endpoint, model: name, hasKey: true, configured: true }), 500);
+      finish.current = setTimeout(() => onSaved(summary), 500);
     } catch (cause) {
       if (!controller.signal.aborted) {
         setError(cause instanceof Error ? cause.message : "无法验证向量模型，请重试。");
@@ -5178,22 +5056,37 @@ function EmbeddingSetupDialog({ mode, initial, onClose, onSaved }) {
         dismiss();
       }
     },
-    /* @__PURE__ */ skillnetElement(DialogHeader, { id: headingId, title: heading2, subtitle, disabled: !canClose, onClose: dismiss }),
-    /* @__PURE__ */ skillnetElement("form", { onSubmit: submit }, /* @__PURE__ */ skillnetElement("fieldset", { disabled: Boolean(phase) }, /* @__PURE__ */ skillnetElement("div", { className: "dsh-embedding-presets", role: "group", "aria-label": "向量模型提供商" }, embeddingPresets.map((option) => /* @__PURE__ */ skillnetElement(
-      "button",
+    /* @__PURE__ */ skillnetElement(DialogHeader, { id: headingId, title: "配置向量模型", subtitle: embeddingHelp, disabled: !canClose, onClose: dismiss }),
+    /* @__PURE__ */ skillnetElement("form", { onSubmit: submit }, /* @__PURE__ */ skillnetElement("fieldset", { disabled: Boolean(phase) }, /* @__PURE__ */ skillnetElement("label", { className: "dsh-embedding-field" }, /* @__PURE__ */ skillnetElement("span", null, "接口地址"), /* @__PURE__ */ skillnetElement(
+      "input",
       {
-        type: "button",
-        key: option.id,
-        "aria-pressed": option.id === presetId,
-        onClick: () => select(option)
-      },
-      /* @__PURE__ */ skillnetElement("span", null, option.label),
-      option.badge && /* @__PURE__ */ skillnetElement("small", { "data-kind": option.id }, option.badge)
-    ))), preset.steps && /* @__PURE__ */ skillnetElement("div", { className: "dsh-embedding-guide" }, /* @__PURE__ */ skillnetElement("div", { className: "dsh-embedding-guide-head" }, /* @__PURE__ */ skillnetElement("strong", null, preset.guideTitle), /* @__PURE__ */ skillnetElement("a", { className: "dsh-embedding-console-link", href: preset.consoleUrl, target: "_blank", rel: "noreferrer" }, preset.consoleLabel, /* @__PURE__ */ skillnetElement(ExternalLink, { size: 13, strokeWidth: 1.9, "aria-hidden": "true" }))), /* @__PURE__ */ skillnetElement("ol", null, preset.steps.map((step, index) => /* @__PURE__ */ skillnetElement("li", { key: step }, /* @__PURE__ */ skillnetElement("span", { className: "dsh-embedding-step-num", "aria-hidden": "true" }, index + 1), /* @__PURE__ */ skillnetElement("span", null, step))))), /* @__PURE__ */ skillnetElement("div", { className: "dsh-embedding-field" }, /* @__PURE__ */ skillnetElement("div", { className: "dsh-embedding-field-head" }, /* @__PURE__ */ skillnetElement("label", { htmlFor: `${headingId}-key` }, "API 密钥")), /* @__PURE__ */ skillnetElement("div", { className: "dsh-embedding-secret-wrap" }, /* @__PURE__ */ skillnetElement(
+        ref: address,
+        type: "text",
+        inputMode: "url",
+        autoComplete: "off",
+        required: true,
+        maxLength: 4096,
+        value: baseUrl,
+        placeholder: embeddingPlaceholders.embedding_base_url,
+        onChange: (event) => updateEndpoint(event.target.value)
+      }
+    )), /* @__PURE__ */ skillnetElement("label", { className: "dsh-embedding-field" }, /* @__PURE__ */ skillnetElement("span", null, "模型名称"), /* @__PURE__ */ skillnetElement(
+      "input",
+      {
+        value: model,
+        autoComplete: "off",
+        required: true,
+        maxLength: 4096,
+        placeholder: embeddingPlaceholders.embedding_model,
+        onChange: (event) => {
+          setModel(event.target.value);
+          setError("");
+        }
+      }
+    )), /* @__PURE__ */ skillnetElement("div", { className: "dsh-embedding-field" }, /* @__PURE__ */ skillnetElement("label", { htmlFor: `${headingId}-key` }, "API 密钥"), /* @__PURE__ */ skillnetElement("div", { className: "dsh-embedding-secret-wrap" }, /* @__PURE__ */ skillnetElement(
       "input",
       {
         id: `${headingId}-key`,
-        ref: password,
         type: showKey ? "text" : "password",
         autoComplete: "off",
         value: key,
@@ -5202,7 +5095,7 @@ function EmbeddingSetupDialog({ mode, initial, onClose, onSaved }) {
           setKey(event.target.value);
           setError("");
         },
-        placeholder: reuseKey ? "留空使用已保存的密钥" : preset.keyPlaceholder
+        placeholder: reuseKey ? savedEmbeddingKey : embeddingPlaceholders.embedding_api_key
       }
     ), /* @__PURE__ */ skillnetElement(
       "button",
@@ -5214,25 +5107,7 @@ function EmbeddingSetupDialog({ mode, initial, onClose, onSaved }) {
         title: showKey ? "隐藏密钥" : "显示密钥"
       },
       showKey ? /* @__PURE__ */ skillnetElement(EyeOff, { size: 15, strokeWidth: 1.8, "aria-hidden": "true" }) : /* @__PURE__ */ skillnetElement(Eye, { size: 15, strokeWidth: 1.8, "aria-hidden": "true" })
-    )), /* @__PURE__ */ skillnetElement("p", { className: "dsh-embedding-help" }, /* @__PURE__ */ skillnetElement(Lock, { size: 12, strokeWidth: 1.9, "aria-hidden": "true" }), "API 密钥由本机的 DSH 凭据服务保存。")), /* @__PURE__ */ skillnetElement("details", { ref: details, open: presetId === "custom" || void 0, className: "dsh-embedding-parameters" }, /* @__PURE__ */ skillnetElement("summary", null, /* @__PURE__ */ skillnetElement("span", { className: "dsh-embedding-param-title" }, /* @__PURE__ */ skillnetElement(ChevronRight, { size: 14, strokeWidth: 1.9, className: "dsh-disclosure-chevron", "aria-hidden": "true" }), "接口与模型设置"), (hostChip || modelChip) && /* @__PURE__ */ skillnetElement("span", { className: "dsh-embedding-param-chips" }, hostChip && /* @__PURE__ */ skillnetElement("code", null, hostChip), modelChip && /* @__PURE__ */ skillnetElement("code", null, modelChip))), /* @__PURE__ */ skillnetElement("div", { className: "dsh-embedding-param-fields" }, /* @__PURE__ */ skillnetElement("label", { className: "dsh-embedding-field" }, /* @__PURE__ */ skillnetElement("span", null, "接口地址"), /* @__PURE__ */ skillnetElement(
-      "input",
-      {
-        type: "text",
-        inputMode: "url",
-        maxLength: 4096,
-        value: baseUrl,
-        placeholder: "https://example.com/v1",
-        onChange: (event) => updateEndpoint(event.target.value)
-      }
-    )), /* @__PURE__ */ skillnetElement("label", { className: "dsh-embedding-field" }, /* @__PURE__ */ skillnetElement("span", null, "模型名称"), /* @__PURE__ */ skillnetElement(
-      "input",
-      {
-        value: model,
-        maxLength: 4096,
-        placeholder: "BAAI/bge-m3",
-        onChange: (event) => updateModel(event.target.value)
-      }
-    ))))), /* @__PURE__ */ skillnetElement("footer", { className: "dsh-embedding-footer" }, error && /* @__PURE__ */ skillnetElement("p", { className: "dsh-embedding-feedback is-error", role: "alert" }, /* @__PURE__ */ skillnetElement(CircleAlert, { size: 15, strokeWidth: 1.9, "aria-hidden": "true" }), /* @__PURE__ */ skillnetElement("span", null, error)), result && /* @__PURE__ */ skillnetElement("p", { className: "dsh-embedding-feedback is-success", role: "status" }, /* @__PURE__ */ skillnetElement(Check, { size: 15, strokeWidth: 2.1, "aria-hidden": "true" }), /* @__PURE__ */ skillnetElement("span", null, "已连接（", result.dimensions, " 维，", result.ms, " ms）")), /* @__PURE__ */ skillnetElement("div", { className: "dsh-embedding-actions" }, /* @__PURE__ */ skillnetElement("button", { type: "button", className: "dsh-workbench-action", onClick: dismiss, disabled: !canClose }, "取消"), /* @__PURE__ */ skillnetElement("button", { type: "submit", className: "primary-button", disabled: Boolean(phase), "aria-busy": phase === "checking" || phase === "saving" }, (phase === "checking" || phase === "saving") && /* @__PURE__ */ skillnetElement(LoaderCircle, { size: 15, className: "dsh-progress-icon", "aria-hidden": "true" }), phase === "checking" ? "正在验证连接…" : phase === "saving" ? "正在保存…" : action))))
+    )))), /* @__PURE__ */ skillnetElement("footer", { className: "dsh-embedding-footer" }, error && /* @__PURE__ */ skillnetElement("p", { className: "dsh-embedding-feedback is-error", role: "alert" }, /* @__PURE__ */ skillnetElement(CircleAlert, { size: 15, strokeWidth: 1.9, "aria-hidden": "true" }), /* @__PURE__ */ skillnetElement("span", null, error)), result && /* @__PURE__ */ skillnetElement("p", { className: "dsh-embedding-feedback is-success", role: "status" }, /* @__PURE__ */ skillnetElement(Check, { size: 15, strokeWidth: 2.1, "aria-hidden": "true" }), /* @__PURE__ */ skillnetElement("span", null, "已连接（", result.dimensions, " 维，", result.ms, " ms）")), /* @__PURE__ */ skillnetElement("div", { className: "dsh-embedding-actions" }, /* @__PURE__ */ skillnetElement("button", { type: "button", className: "dsh-workbench-action", onClick: dismiss, disabled: !canClose }, "取消"), /* @__PURE__ */ skillnetElement("button", { type: "submit", className: "primary-button", disabled: Boolean(phase), "aria-busy": phase === "checking" || phase === "saving" }, (phase === "checking" || phase === "saving") && /* @__PURE__ */ skillnetElement(LoaderCircle, { size: 15, className: "dsh-progress-icon", "aria-hidden": "true" }), phase === "checking" ? "正在验证连接…" : phase === "saving" ? "正在保存…" : submitLabel[mode]))))
   );
 }
 
@@ -7556,24 +7431,20 @@ function Settings({ active: active2, onCatalogChanged }) {
     return String(field?.value ?? (key === "json_mode" ? "auto" : ""));
   }
   const setValue = (group, key, value, secret = false) => {
+    const saved = savedValue(key, secret);
+    const changedOrigin = key === "embedding_base_url" && !sameEmbeddingOrigin(values[key] ?? saved, value);
     setValues((previous) => {
       const next = { ...previous };
-      const saved = savedValue(key, secret);
-      if (key === "embedding_base_url" && !sameEmbeddingOrigin(previous[key] ?? saved, value)) delete next.embedding_api_key;
+      if (changedOrigin) delete next.embedding_api_key;
       if (value === saved) delete next[key];
       else next[key] = value;
       return next;
     });
+    if (changedOrigin) {
+      setClearSecrets((previous) => previous.filter((item) => item !== "embedding_api_key"));
+    }
     setFeedback((previous) => ({ ...previous, [group]: void 0 }));
   };
-  function fillPreset(preset) {
-    setValue(primaryGroup[0], "embedding_base_url", preset.baseUrl);
-    setValue(primaryGroup[0], "embedding_model", preset.model);
-  }
-  const currentEmbeddingUrl = values.embedding_base_url ?? String(settings?.fields.embedding_base_url?.value ?? "");
-  const currentEmbeddingModel = values.embedding_model ?? String(settings?.fields.embedding_model?.value ?? "");
-  const activeEmbeddingPreset = matchSavedPreset(currentEmbeddingUrl, currentEmbeddingModel);
-  const siliconFlowPreset = embeddingPresets[0];
   const missingDependencies = settings ? Object.entries(settings.checks.dependencies).filter(([name, found]) => requiredDependencies.has(name) && !found) : [];
   const hasCustomAdvanced = Boolean(settings && advancedKeys.some((key) => {
     const field = settings.fields[key];
@@ -7594,40 +7465,26 @@ function Settings({ active: active2, onCatalogChanged }) {
     const Icon2 = groupIcons[label] || Layers;
     const isPrimary = label === "向量模型";
     const keys = items.map(([key]) => key);
-    return /* @__PURE__ */ skillnetElement("section", { className: `dsh-card${wide ? " is-wide" : ""}`, key: label }, /* @__PURE__ */ skillnetElement("header", null, /* @__PURE__ */ skillnetElement("div", { className: "dsh-settings-card-title" }, /* @__PURE__ */ skillnetElement("span", { className: "dsh-settings-card-icon", "data-primary": isPrimary ? "true" : void 0, "aria-hidden": "true" }, /* @__PURE__ */ skillnetElement(Icon2, { size: 15, strokeWidth: 1.85 })), /* @__PURE__ */ skillnetElement("h2", null, label)), settingsDiagnostics && active2 && (label === "独立模型 API" || isPrimary) && /* @__PURE__ */ skillnetElement(DiagnosticCheck, { kind: isPrimary ? "embedding" : "llm", disabled: disabled || keys.some(isEdited), compact: true })), isPrimary && /* @__PURE__ */ skillnetElement("p", { className: "dsh-settings-help" }, "构建技能关系图需要配置向量模型。"), renderEditor(label, keys, /* @__PURE__ */ skillnetElement(React.Fragment, null, isPrimary && /* @__PURE__ */ skillnetElement("div", { className: "dsh-settings-preset-row" }, /* @__PURE__ */ skillnetElement("div", { className: "dsh-settings-presets", role: "group", "aria-label": "向量服务预设" }, embeddingPresets.filter((preset) => preset.id !== "custom").map((preset) => /* @__PURE__ */ skillnetElement(
-      "button",
-      {
-        type: "button",
-        key: preset.id,
-        "aria-pressed": activeEmbeddingPreset === preset.id,
-        disabled,
-        onClick: () => fillPreset(preset)
-      },
-      /* @__PURE__ */ skillnetElement("span", null, preset.label),
-      preset.badge && /* @__PURE__ */ skillnetElement("small", { "data-kind": preset.id }, preset.badge)
-    ))), (activeEmbeddingPreset === null || activeEmbeddingPreset === "siliconflow") && /* @__PURE__ */ skillnetElement(
-      "a",
-      {
-        className: "dsh-settings-preset-link",
-        href: siliconFlowPreset.consoleUrl,
-        target: "_blank",
-        rel: "noreferrer"
-      },
-      "打开硅基流动控制台",
-      /* @__PURE__ */ skillnetElement(ExternalLink, { size: 12, strokeWidth: 1.9, "aria-hidden": "true" })
-    )), /* @__PURE__ */ skillnetElement("div", { className: wide ? "dsh-settings-fields-grid" : "dsh-settings-fields-stack" }, items.map(([key, name, secret]) => {
+    const requireEmbedding = isPrimary && items.some(([key, , secret]) => (values[key] ?? savedValue(key, secret)).trim());
+    return /* @__PURE__ */ skillnetElement("section", { className: `dsh-card${wide ? " is-wide" : ""}`, key: label }, /* @__PURE__ */ skillnetElement("header", null, /* @__PURE__ */ skillnetElement("div", { className: "dsh-settings-card-title" }, /* @__PURE__ */ skillnetElement("span", { className: "dsh-settings-card-icon", "data-primary": isPrimary ? "true" : void 0, "aria-hidden": "true" }, /* @__PURE__ */ skillnetElement(Icon2, { size: 15, strokeWidth: 1.85 })), /* @__PURE__ */ skillnetElement("h2", null, label)), settingsDiagnostics && active2 && (label === "独立模型 API" || isPrimary) && /* @__PURE__ */ skillnetElement(DiagnosticCheck, { kind: isPrimary ? "embedding" : "llm", disabled: disabled || keys.some(isEdited), compact: true })), isPrimary && /* @__PURE__ */ skillnetElement("p", { className: "dsh-settings-help" }, embeddingHelp), renderEditor(label, keys, /* @__PURE__ */ skillnetElement(React.Fragment, null, /* @__PURE__ */ skillnetElement("div", { className: wide ? "dsh-settings-fields-grid" : "dsh-settings-fields-stack" }, items.map(([key, name, secret]) => {
       const fieldId = id + "-" + key;
       const field = settings?.fields[key];
-      const configured = secret && field?.value === true;
+      const originChanged = key === "embedding_api_key" && isEdited("embedding_base_url") && !sameEmbeddingOrigin(savedValue("embedding_base_url"), values.embedding_base_url);
+      const configured = secret && field?.value === true && !originChanged;
       const clearing = clearSecrets.includes(key);
-      const originChanged = key === "embedding_api_key" && !!values.embedding_base_url && !sameEmbeddingOrigin(String(settings?.fields.embedding_base_url?.value ?? ""), values.embedding_base_url);
-      const placeholder = originChanged ? "输入新服务的 API 密钥" : configured ? "留空以保留现有值" : key === "skillnet_api_url" ? "留空使用默认目录服务" : void 0;
+      let placeholder = isPrimary ? embeddingPlaceholders[key] : void 0;
+      if (configured && !clearing) placeholder = isPrimary ? savedEmbeddingKey : "留空以保留现有值";
+      if (key === "skillnet_api_url") placeholder = "留空使用默认目录服务";
       return /* @__PURE__ */ skillnetElement("div", { className: `dsh-settings-field${wide && secret && label === "向量模型" ? " is-full" : ""}`, key }, /* @__PURE__ */ skillnetElement("label", { htmlFor: fieldId }, name), /* @__PURE__ */ skillnetElement(
         "input",
         {
           id: fieldId,
           type: secret ? "password" : "text",
           autoComplete: secret ? "new-password" : "off",
+          inputMode: key === "embedding_base_url" ? "url" : void 0,
+          required: requireEmbedding && !secret,
+          pattern: requireEmbedding && !secret ? ".*\\S.*" : void 0,
+          maxLength: 4096,
           disabled: disabled || clearing,
           value: values[key] ?? savedValue(key, secret),
           placeholder,
@@ -13077,7 +12934,6 @@ body[data-ds-dark-theme] .skillnet-shell {
   --sn-embed-success: #078b6b;
   --sn-embed-success-soft: #e6f5f0;
   --sn-embed-success-border: #9bd6c4;
-  --sn-embed-track: #eff4f5;
 }
 body[data-ds-dark-theme] .skillnet-shell {
   --sn-embed-accent: var(--sn-accent);
@@ -13086,7 +12942,6 @@ body[data-ds-dark-theme] .skillnet-shell {
   --sn-embed-success: var(--sn-success, #5cc4a3);
   --sn-embed-success-soft: var(--sn-success-bg, rgba(92, 196, 163, 0.13));
   --sn-embed-success-border: var(--sn-success-border, rgba(92, 196, 163, 0.32));
-  --sn-embed-track: rgba(255, 255, 255, 0.04);
 }
 
 .skillnet-shell > :is(.dsh-discover-page, .dsh-create-page, .dsh-settings-page)[hidden] { display: none; }
@@ -13120,87 +12975,8 @@ body[data-ds-dark-theme] .skillnet-shell {
 .skillnet-shell .dsh-embedding-dialog > header { margin-bottom: 18px; }
 .skillnet-shell .dsh-embedding-dialog > header p { font-size: 13.5px; line-height: 1.55; margin-top: 6px; }
 .skillnet-shell .dsh-embedding-dialog fieldset { min-width: 0; display: grid; gap: 14px; border: 0; margin: 0; padding: 0; }
-.skillnet-shell .dsh-embedding-presets {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 4px;
-  padding: 4px;
-  border-radius: 10px;
-  background: var(--sn-embed-track);
-  border: 1px solid var(--sn-dialog-border);
-}
-@media (max-width: 440px) {
-  .skillnet-shell .dsh-embedding-presets { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-}
-.skillnet-shell .dsh-embedding-presets button {
-  display: inline-flex; align-items: center; justify-content: center; gap: 5px;
-  min-height: 34px; padding: 5px 8px; min-width: 0;
-  border: 1px solid transparent; border-radius: 7px;
-  background: transparent; color: var(--sn-dialog-secondary);
-  font: inherit; font-size: 13px; font-weight: 500;
-  transition: background-color 140ms ease, color 140ms ease, border-color 140ms ease, box-shadow 140ms ease;
-}
-.skillnet-shell .dsh-embedding-presets button:hover:not(:disabled):not([aria-pressed="true"]) {
-  color: var(--sn-dialog-text);
-  background: color-mix(in srgb, var(--sn-dialog-surface) 58%, transparent);
-}
-.skillnet-shell .dsh-embedding-presets button[aria-pressed="true"] {
-  background: var(--sn-dialog-surface);
-  color: var(--sn-embed-accent);
-  border-color: var(--sn-embed-accent-border);
-  font-weight: 600;
-  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08);
-}
-.skillnet-shell .dsh-embedding-presets small,
-.skillnet-shell .dsh-settings-presets small {
-  font-size: 10.5px; line-height: 1; font-weight: 600;
-  padding: 2px 5px; border-radius: 999px;
-  background: var(--sn-dialog-muted); color: var(--sn-dialog-secondary);
-}
-.skillnet-shell .dsh-embedding-guide {
-  display: grid; gap: 10px;
-  padding: 12px 14px; border-radius: 10px;
-  background: color-mix(in srgb, var(--sn-embed-accent-soft) 52%, var(--sn-dialog-surface));
-  border: 1px solid color-mix(in srgb, var(--sn-embed-accent-border) 55%, var(--sn-dialog-border));
-}
-.skillnet-shell .dsh-embedding-guide-head {
-  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
-}
-.skillnet-shell .dsh-embedding-guide-head strong {
-  font-size: 13px; font-weight: 600; color: var(--sn-dialog-text);
-}
-.skillnet-shell .dsh-embedding-console-link {
-  display: inline-flex; align-items: center; gap: 4px;
-  padding: 4px 10px; border-radius: 999px;
-  font-size: 12px; font-weight: 600; text-decoration: none;
-  color: var(--sn-embed-accent);
-  background: var(--sn-dialog-surface);
-  border: 1px solid var(--sn-embed-accent-border);
-  transition: background-color 140ms ease, border-color 140ms ease;
-}
-.skillnet-shell .dsh-embedding-console-link:hover {
-  background: var(--sn-embed-accent-soft);
-  border-color: var(--sn-embed-accent);
-}
-.skillnet-shell .dsh-embedding-guide ol {
-  list-style: none; margin: 0; padding: 0; display: grid; gap: 6px;
-}
-.skillnet-shell .dsh-embedding-guide li {
-  display: flex; align-items: flex-start; gap: 8px;
-  font-size: 12.5px; line-height: 1.5; color: var(--sn-dialog-secondary);
-}
-.skillnet-shell .dsh-embedding-step-num {
-  flex: none; display: inline-flex; align-items: center; justify-content: center;
-  width: 18px; height: 18px; margin-top: 1px; border-radius: 999px;
-  font-size: 11px; font-weight: 700;
-  background: var(--sn-dialog-surface); color: var(--sn-embed-accent);
-  border: 1px solid color-mix(in srgb, var(--sn-embed-accent-border) 70%, var(--sn-dialog-border));
-}
 .skillnet-shell .dsh-embedding-field { display: grid; gap: 6px; min-width: 0; }
-.skillnet-shell .dsh-embedding-field-head {
-  display: flex; align-items: baseline; justify-content: space-between; gap: 8px;
-}
-.skillnet-shell .dsh-embedding-field-head label,
+.skillnet-shell .dsh-embedding-field > label,
 .skillnet-shell .dsh-embedding-field > span {
   font-size: 13px; font-weight: 600; color: var(--sn-dialog-text);
 }
@@ -13228,42 +13004,6 @@ body[data-ds-dark-theme] .skillnet-shell {
 .skillnet-shell .dsh-use-dialog button.dsh-embedding-reveal:hover:not(:disabled) {
   background: var(--sn-dialog-muted); color: var(--sn-dialog-text);
 }
-.skillnet-shell .dsh-embedding-dialog .dsh-embedding-help {
-  display: inline-flex; align-items: center; gap: 5px;
-  margin: 0; color: var(--sn-dialog-secondary); font-size: 12px; line-height: 1.45;
-}
-.skillnet-shell .dsh-embedding-parameters {
-  border: 1px solid var(--sn-dialog-border);
-  border-radius: 9px;
-  background: color-mix(in srgb, var(--sn-dialog-muted) 45%, var(--sn-dialog-surface));
-}
-.skillnet-shell .dsh-embedding-parameters summary {
-  list-style: none; cursor: pointer;
-  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
-  padding: 9px 12px; font-size: 12.5px; font-weight: 500; color: var(--sn-dialog-secondary);
-}
-.skillnet-shell .dsh-embedding-parameters summary::-webkit-details-marker { display: none; }
-.skillnet-shell .dsh-embedding-parameters summary:hover { color: var(--sn-dialog-text); }
-.skillnet-shell .dsh-embedding-param-title {
-  display: inline-flex; align-items: center; gap: 5px;
-}
-.skillnet-shell .dsh-embedding-parameters[open] .dsh-disclosure-chevron { transform: rotate(90deg); }
-.skillnet-shell .dsh-embedding-param-chips {
-  display: inline-flex; flex-wrap: wrap; align-items: center; gap: 6px; max-width: 100%;
-}
-.skillnet-shell .dsh-embedding-param-chips code {
-  font-family: Consolas, ui-monospace, monospace; font-size: 11.5px;
-  padding: 2px 7px; border-radius: 5px;
-  background: var(--sn-dialog-surface);
-  border: 1px solid var(--sn-dialog-border);
-  color: var(--sn-dialog-secondary);
-  max-width: 220px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
-}
-.skillnet-shell .dsh-embedding-param-fields {
-  display: grid; gap: 10px;
-  padding: 10px 12px 12px;
-  border-top: 1px solid var(--sn-dialog-border);
-}
 .skillnet-shell .dsh-embedding-dialog .dsh-embedding-footer {
   display: grid; justify-content: stretch; gap: 10px;
   margin-top: 16px; padding-top: 14px;
@@ -13288,36 +13028,6 @@ body[data-ds-dark-theme] .skillnet-shell {
 .skillnet-shell .dsh-settings-page .dsh-card > header span.dsh-settings-badge[data-tone="ready"] {
   background: var(--sn-embed-success-soft); color: var(--sn-embed-success);
 }
-.skillnet-shell .dsh-settings-preset-row {
-  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
-  gap: 8px 12px; margin: 2px 0 14px;
-}
-.skillnet-shell .dsh-settings-presets {
-  display: flex; flex-wrap: wrap; align-items: center; gap: 6px;
-}
-.skillnet-shell .dsh-page .dsh-settings-presets button:not(.primary-button) {
-  display: inline-flex; align-items: center; gap: 5px;
-  height: 28px; min-height: 28px; padding: 0 10px; line-height: 1;
-  border: 1px solid var(--sn-dialog-border); border-radius: 6px;
-  background: var(--sn-dialog-surface); color: var(--sn-dialog-secondary);
-  font: inherit; font-size: 12.5px; font-weight: 500;
-  transition: border-color 140ms ease, background-color 140ms ease, color 140ms ease;
-}
-.skillnet-shell .dsh-page .dsh-settings-presets button:not(.primary-button):hover:not(:disabled) {
-  color: var(--sn-dialog-text); border-color: color-mix(in srgb, var(--sn-embed-accent) 45%, var(--sn-dialog-border));
-}
-.skillnet-shell .dsh-page .dsh-settings-presets button:not(.primary-button)[aria-pressed="true"] {
-  background: var(--sn-embed-accent-soft);
-  color: var(--sn-embed-accent);
-  border-color: var(--sn-embed-accent-border);
-  font-weight: 600;
-}
-.skillnet-shell .dsh-settings-preset-link {
-  display: inline-flex; align-items: center; gap: 4px;
-  font-size: 12.5px; font-weight: 500; color: var(--sn-embed-accent);
-  text-decoration: none; white-space: nowrap;
-}
-.skillnet-shell .dsh-settings-preset-link:hover { text-decoration: underline; }
 .skillnet-shell .dsh-tools-body .dsh-tools-embedding {
   display: flex; align-items: center; justify-content: space-between; gap: 12px;
   border-top: 1px solid var(--sn-dialog-border); padding-top: 11px; margin-top: 10px;
@@ -16151,7 +15861,6 @@ lucide-react/dist/esm/icons/circle-help.js:
 lucide-react/dist/esm/icons/circle-pause.js:
 lucide-react/dist/esm/icons/clock.js:
 lucide-react/dist/esm/icons/copy.js:
-lucide-react/dist/esm/icons/external-link.js:
 lucide-react/dist/esm/icons/eye-off.js:
 lucide-react/dist/esm/icons/eye.js:
 lucide-react/dist/esm/icons/file-text.js:
@@ -16167,7 +15876,6 @@ lucide-react/dist/esm/icons/layers.js:
 lucide-react/dist/esm/icons/link-2.js:
 lucide-react/dist/esm/icons/list-checks.js:
 lucide-react/dist/esm/icons/loader-circle.js:
-lucide-react/dist/esm/icons/lock.js:
 lucide-react/dist/esm/icons/maximize-2.js:
 lucide-react/dist/esm/icons/message-square.js:
 lucide-react/dist/esm/icons/orbit.js:

@@ -55,17 +55,21 @@ def execute(request):
 
     from skillnet_ai import SkillNetClient
     from skillnet_ai.core.config import ENVIRONMENT, local_checks, resolve_settings
-    for key, value in request.get("_settings", {}).items():
-        if key in ENVIRONMENT and value:
+    overrides = request.get("_settings", {})
+    for key, value in overrides.items():
+        if key in ENVIRONMENT and value and not key.startswith("embedding_"):
             os.environ[ENVIRONMENT[key]] = value
     if action == "status":
         return {"sdk_version": importlib.metadata.version("skillnet-ai")}
-    if action == "settings":
-        settings = resolve_settings()
-        return {"fields": settings.public(), "checks": local_checks(settings)}
-    if action == "diagnose":
-        from diagnostics import diagnose
-        return diagnose(request)
+    if action in ("settings", "diagnose"):
+        from embedding import embedding_settings
+        settings = embedding_settings(resolve_settings(), overrides)
+        if action == "diagnose":
+            from diagnostics import diagnose
+            return diagnose(request, settings)
+        checks = local_checks(settings)
+        checks["missing"] = [key for key in checks["missing"] if key != "embedding_api_key"]
+        return {"fields": settings.public(), "checks": checks}
     if action == "local-library":
         from skillnet_ai.web.library import read_library
         import hashlib
@@ -87,6 +91,9 @@ def execute(request):
         data['warnings'] = [chinese_message(item) for item in data['warnings']]
         return data
     client = SkillNetClient()
+    if action in ("analyze", "analysis-plan", "analysis-step", "route"):
+        from embedding import embedding_settings
+        client.settings = embedding_settings(client.settings, overrides)
     if action == 'source-status':
         from github_download import check_sources
 
@@ -126,7 +133,8 @@ def execute(request):
             from model_mode import route
             from skillnet_ai.core.config import model_endpoint
             return route(request, endpoint=model_endpoint(client.settings, 'explorer'), options=RouteOptions(timeout=300), backend=request.get('backend') or client.settings.explorer_backend)
-        result = client.route(request["query"], index_dir=request["indexPath"], k=request.get("k", 5), backend=request.get("backend") or client.settings.explorer_backend, options=RouteOptions(timeout=300))
+        from embedding import route_vectors
+        result = route_vectors(client, request["query"], index_dir=request["indexPath"], k=request.get("k", 5), backend=request.get("backend") or client.settings.explorer_backend, options=RouteOptions(timeout=300))
         return result.model_dump(mode="json")
     if action == "create":
         if request.get('_host_model'):
@@ -302,10 +310,13 @@ def search_catalog(endpoint, params, *, browsing):
 
 
 def respond(line, local_service=False, route_service=False):
+    embedding_key = None
     try:
         request = json.loads(line)
         if not isinstance(request, dict):
             raise ValueError("请求参数必须是 JSON 对象。")
+        if isinstance(request.get("_settings"), dict):
+            embedding_key = request["_settings"].get("embedding_api_key")
         if local_service and request.get('action') not in ('local-library', 'settings', 'check', 'validate', 'analysis-plan', 'document-preview'):
             raise ValueError('这个进程仅支持 SkillNet 本地操作。')
         if request.get('action') == 'local-library':
@@ -321,7 +332,7 @@ def respond(line, local_service=False, route_service=False):
         result = {
             "ok": False,
             "data": None,
-            "error": {"type": type(exc).__name__, "message": chinese_message(redact(str(exc)))},
+            "error": {"type": type(exc).__name__, "message": chinese_message(redact(str(exc), embedding_key if isinstance(embedding_key, str) else None))},
         }
     print(json.dumps(result, ensure_ascii=False), flush=True)
     return 0 if result["ok"] else 1

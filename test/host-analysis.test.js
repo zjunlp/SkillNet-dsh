@@ -676,7 +676,7 @@ test('new analysis requires embeddings and can replace a readable legacy graph u
   let calls = 0;
   const infer = async payload => { calls++; return answer(payload) };
   const run = request => f.backend(request, AbortSignal.timeout(20_000), infer);
-  await assert.rejects(run({ ...request, _settings: {} }), /Missing embedding settings/);
+  await assert.rejects(run({ ...request, _settings: {} }), /请填写向量模型的接口地址和模型名称/);
   await assert.rejects(run({ ...request, retrievalMode: 'model' }), /建图仅支持自动或向量检索模式/);
   assert.equal(calls, 0);
   assert.equal(f.embeddings(), 0);
@@ -694,7 +694,7 @@ test('new analysis requires embeddings and can replace a readable legacy graph u
   const local = await f.backend({ action: 'local-library', sourcePath: f.skills, indexPath: request.indexPath });
   assert.equal(local.analysisStatus, 'ready'); assert.equal(local.graph.relations.length, 1);
   assert.equal(local.graph.embedding_model, '');
-  await assert.rejects(run({ ...request, _settings: {} }), /Missing embedding settings/);
+  await assert.rejects(run({ ...request, _settings: {} }), /请填写向量模型的接口地址和模型名称/);
   assert.equal(await readFile(pointerPath, 'utf8'), pointer);
   await assert.rejects(f.backend({ ...f.request, action: 'route', query: 'CSV' }, AbortSignal.timeout(20_000), infer), /不含向量索引/);
   const vector = await run(f.request);

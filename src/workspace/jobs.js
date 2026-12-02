@@ -1,7 +1,7 @@
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { randomUUID } from 'node:crypto';
-import { analysisMode, embeddingFields, requireEmbedding } from '../analysis-embedding.js';
+import { analysisMode, requiredEmbeddingFields, requireEmbedding } from '../analysis-embedding.js';
 import { createAnalysisPacer } from '../analysis-pacing.js';
 import { readFeatures } from '../features.js';
 import { matchesPath, pathKey } from '../library-paths.js';
@@ -9,7 +9,7 @@ import { skillSourcePath } from '../cross-library.js';
 import { usagePick } from '../usage-store.js';
 import { requiredText, routeLimit, vectorRouteIssue } from './requests.js';
 
-const settingNames = { api_key: '分析模型 API 密钥', embedding_api_key: '向量模型 API 密钥', embedding_base_url: '向量模型地址', embedding_model: '向量模型名称', explorer_api_key: 'DSH 探索器 API 密钥', explorer_base_url: 'DeepSeek Messages 地址', explorer_model: '探索器模型名称' };
+const settingNames = { api_key: '分析模型 API 密钥', embedding_base_url: '向量模型地址', embedding_model: '向量模型名称', explorer_api_key: 'DSH 探索器 API 密钥', explorer_base_url: 'DeepSeek Messages 地址', explorer_model: '探索器模型名称' };
 const actionNames = { analyze: '建图', route: '任务路由', create: '创建技能', evaluate: '评估技能', 'evaluate-batch': '批量评估' };
 const buildProgressIntervalMs = 1_500;
 const elapsedSeconds = (startedAt, end = Date.now()) => Math.max(0, Math.round((end - Date.parse(startedAt)) / 100) / 10) || 0;
@@ -177,7 +177,7 @@ export function createWorkspaceJobs(ctx, { root, run, library, hostModel, connec
     if (host) request._host_model = host.selection;
     const current = preflight ?? await settings({}, execution.signal);
     if (request.retrievalMode === 'auto') {
-      const configuredVectors = embeddingFields.every(key => current.fields[key]?.value);
+      const configuredVectors = requiredEmbeddingFields.every(key => current.fields[key]?.value);
       const endpoint = value => String(value || '').replace(/\/+$/, '');
       const routeIndex = routeData?.graph?.embedding_model &&
         routeData.graph.embedding_model === current.fields.embedding_model?.value &&
@@ -187,7 +187,7 @@ export function createWorkspaceJobs(ctx, { root, run, library, hostModel, connec
     }
     const required = [
       ...(!host ? action === 'route' ? ['explorer_api_key', 'explorer_base_url', 'explorer_model'] : ['api_key'] : []),
-      ...(action === 'route' && request.retrievalMode === 'vector' ? embeddingFields : []),
+      ...(action === 'route' && request.retrievalMode === 'vector' ? requiredEmbeddingFields : []),
     ];
     const missing = required.filter(key => !current.fields[key]?.value);
     if (missing.length) throw new Error(`请先在设置中配置：${missing.map(key => settingNames[key] || key).join('、')}`);

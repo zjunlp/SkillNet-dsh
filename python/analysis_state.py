@@ -7,6 +7,7 @@ from skillnet_ai.core.config import model_endpoint
 from skillnet_ai.core.models import AnalysisOptions
 from skillnet_ai.core.prompts import PROFILE_VERSION, RELATION_VERSION
 
+from embedding import EmbeddingEndpoint
 from host_protocol import host_client
 
 
@@ -37,7 +38,7 @@ def configuration(request, client, options=None, *, reuse_index=False):
         raise ValueError('建图仅支持自动或向量检索模式。')
     if options is None:
         options = AnalysisOptions(timeout=120, json_mode=client.settings.json_mode if client.settings.json_mode != 'auto' else 'on')
-    embedding = None if reuse_index else model_endpoint(client.settings, 'embedding')
+    embedding = None if reuse_index else EmbeddingEndpoint.from_settings(client.settings)
     selection = request.get('modelSelection')
     settings = host_client({'_host_model': selection}).settings if selection else client.settings
     endpoint = model_endpoint(settings, 'analysis')

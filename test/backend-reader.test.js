@@ -198,16 +198,16 @@ test('warm vector routes use the current request credential without carrying it 
   const indexPath = join(f.root, 'index');
   const settings = { embedding_model: 'fixture-vector', embedding_base_url: `http://127.0.0.1:${server.address().port}/v1` };
   await f.backend({ action: 'analyze', sourcePath: f.sourcePath, indexPath, retrievalMode: 'vector',
-    _host_model: { provider: 'fixture', model: 'fixture-model' }, _settings: { ...settings, embedding_api_key: 'fixture-build' },
+    _host_model: { provider: 'fixture', model: 'fixture-model' }, _settings: settings,
   }, undefined, async () => ({ content: JSON.stringify({ capability: { text: 'Read data.', evidence: [{ line: 5 }] },
     when_to_use: [], scenarios: [], inputs: [], outputs: [], constraints: [], tools: [] }) }));
-  observed.length = 0;
+  assert.deepEqual(observed.splice(0), [undefined]);
   const vector = { mode: 'vector', indexPath };
   for (const key of ['fixture-first', 'fixture-second']) {
     assert.deepEqual((await f.route(selectSkill('reader-first'), { ...vector, settings: { ...settings, embedding_api_key: key } })).skills.map(skill => skill.skill_id), ['reader-first']);
-    await assert.rejects(f.route(() => assert.fail('Missing credential reached the model'), { ...vector, settings }), /Missing embedding settings/);
+    assert.deepEqual((await f.route(selectSkill('reader-first'), { ...vector, settings })).skills.map(skill => skill.skill_id), ['reader-first']);
   }
-  assert.deepEqual(observed, ['Bearer fixture-first', 'Bearer fixture-second']);
+  assert.deepEqual(observed, ['Bearer fixture-first', undefined, 'Bearer fixture-second', undefined]);
   assert.equal(f.children.filter(child => child.workerArguments.at(-1) === '--route-service').length, 1);
 });
 

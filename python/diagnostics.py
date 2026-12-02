@@ -11,6 +11,8 @@ from openai import APIConnectionError, APIStatusError, APITimeoutError, OpenAI
 from skillnet_ai import SkillNetClient
 from skillnet_ai.core.config import model_endpoint, resolve_settings
 
+from embedding import EmbeddingEndpoint
+
 FREE_CHECKS = ("environment", "catalog", "github")
 
 
@@ -46,11 +48,12 @@ def _valid_vector(values):
 
 def model(kind, settings):
     try:
-        endpoint = model_endpoint(settings, "analysis" if kind == "llm" else "embedding")
+        endpoint = EmbeddingEndpoint.from_settings(settings) if kind == "embedding" else model_endpoint(settings, "analysis")
     except ValueError:
-        return {"ok": False, "message": "请填写完整的向量模型地址、模型名称和 API 密钥。" if kind == "embedding" else "请先保存完整的接口设置。"}
-    with OpenAI(api_key=endpoint.api_key.get_secret_value(), base_url=endpoint.base_url,
-                timeout=9, max_retries=0) as client:
+        return {"ok": False, "message": "请填写向量模型的接口地址和模型名称。" if kind == "embedding" else "请先保存完整的接口设置。"}
+    connection = (endpoint.client(timeout=9, max_retries=0) if kind == "embedding" else
+                  OpenAI(api_key=endpoint.api_key.get_secret_value(), base_url=endpoint.base_url, timeout=9, max_retries=0))
+    with connection as client:
         if kind == "embedding":
             try:
                 data = client.embeddings.create(model=endpoint.model, input="ping")
@@ -69,9 +72,9 @@ def model(kind, settings):
         return {}
 
 
-def diagnose(request):
+def diagnose(request, settings=None):
     checks = request.get("checks", FREE_CHECKS)
-    settings = resolve_settings(**request["_settings"]) if request.get("useDraft") else resolve_settings()
+    settings = settings or resolve_settings()
     results = {}
     for check in checks:
         started = monotonic()

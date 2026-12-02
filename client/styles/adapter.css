@@ -61,7 +61,6 @@
 .skillnet-shell .dsh-catalog-actions{display:flex;align-items:center;gap:8px;flex:none;margin-left:auto}
 .skillnet-shell .dsh-catalog .dsh-card .dsh-catalog-actions>button{flex:none;min-height:32px;padding:4px 10px;font-size:13px;line-height:22px}
 .skillnet-shell .dsh-catalog .dsh-card .dsh-catalog-actions>.dsh-catalog-download{border-color:#95cdbd;background:#e4f4ef;color:#067a5f}
-.skillnet-shell .dsh-catalog .dsh-card .dsh-catalog-assessment-source{margin:8px 0 0;color:#5b6f7d;font-size:12px}
 .skillnet-shell .dsh-catalog-assessment .dsh-evaluation{gap:6px 12px;margin:8px 0 0}
 .skillnet-shell .dsh-catalog-heading h2{margin:0;flex:1}
 .skillnet-shell .dsh-catalog-heading>span{font-size:13px;color:#5b6f7d}

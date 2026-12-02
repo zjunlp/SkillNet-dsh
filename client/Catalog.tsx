@@ -325,14 +325,10 @@ export function Catalog({ preview, target, clearPreview, onUseSkill, active = tr
         {(!hasQuery || searchMode === 'keyword') && <label className="dsh-filter-item"><span>排序</span><Select compact aria-label="排序" disabled={!hasQuery} value={hasQuery ? sort : 'stars'} onValueChange={sort => changeFilters({ sort })}>
           <option value="relevance">相关度</option><option value="stars">星标</option><option value="recent">最近</option>
         </Select></label>}
-        {(() => {
-          const activeCount = (stars > 0 ? 1 : 0) + (searchMode === 'vector' && threshold !== searchDefaults.threshold ? 1 : 0)
-          return <button type="button" className="dsh-filter-toggle" aria-expanded={moreFilters} onClick={() => changeFilters({ moreFilters: !moreFilters })}>
-            <SlidersHorizontal size={13} strokeWidth={1.9} aria-hidden="true" />
-            <span>更多筛选</span>
-            {activeCount > 0 && <em className="dsh-filter-badge">{activeCount}</em>}
-          </button>
-        })()}
+        <button type="button" className="dsh-filter-toggle" aria-expanded={moreFilters} onClick={() => changeFilters({ moreFilters: !moreFilters })}>
+          <SlidersHorizontal size={13} strokeWidth={1.9} aria-hidden="true" />
+          <span>更多筛选</span>
+        </button>
       </div>
       {moreFilters && <div className="dsh-filters-advanced" role="group" aria-label="更多筛选条件">
         <label className="dsh-filter-item dsh-filter-number"><span>最低星标</span><input aria-label="最低星标" type="number" min="0" value={stars} onChange={e => changeFilters({ stars: Number(e.target.value) })} /></label>

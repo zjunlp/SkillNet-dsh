@@ -21,21 +21,6 @@
   background: var(--sn-positive-bg);
   color: var(--sn-positive);
 }
-.skillnet-shell .dsh-filter-badge {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-width: 16px;
-  height: 16px;
-  padding: 0 4px;
-  border-radius: 99px;
-  background: var(--sn-primary);
-  color: var(--sn-primary-text);
-  font-style: normal;
-  font-size: 11px;
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
-}
 .skillnet-shell .dsh-discover-page .dsh-filters-advanced {
   display: inline-flex;
   align-items: center;

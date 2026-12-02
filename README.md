@@ -107,7 +107,7 @@ npm pack
 
 技能组织好之后，可以在日常对话中自然地投入使用：
 
-- **自动路由**：顶栏的 **路由** 开关默认开启。提出任务时，SkillNet 会从当前或指定的技能库中匹配并加载合适技能，并以折叠卡片呈现结果。不需要自动触发时可随时关闭开关，不影响技能库管理与手动选用。
+- **自动路由**默认开启。对话助手可从已连接的技能库中选择适合当前任务的技能。只需推荐时，助手会列出匹配的技能。需要使用时，助手可直接加载技能。选择结果显示在对话卡片中。
 - **快捷选用**：已有明确目标时，点击聊天输入框旁的选技按钮即可跨库检索并将技能加入当前草稿，无需复制到个人目录。
 
 <table>
@@ -325,7 +325,7 @@ On first launch, SkillNet connects to your DSH personal skill folder (**My Libra
 
 #### 2. Auto-Routing & Quick Selection in Chat
 
-- **Automatic routing**: The toolbar **Routing** switch is enabled by default so tasks in chat automatically match and load relevant skills, shown as collapsible cards. Toggle it off anytime without affecting library management or manual selection.
+- **Automatic routing** is enabled by default. The assistant can select skills from connected libraries for the current task. It can list matching skills when you ask for recommendations or load them directly when needed. The selection appears in a card in the conversation.
 - **Quick picker**: Click the picker next to the chat composer to search across libraries and attach skills directly to your draft without copying files into your personal folder.
 
 #### 3. Discover, Install & Restore Public Skills

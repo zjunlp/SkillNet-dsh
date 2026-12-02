@@ -718,7 +718,6 @@ var zh_default = {
     "无法启动作业。": "无法启动作业。",
     自动路由: "自动路由",
     关于自动路由: "关于自动路由",
-    "开启后，在对话中提出任务时会自动匹配并加载合适的技能；关闭后不再自动触发路由，你仍可管理技能库、建图及手动选用技能。": "开启后，在对话中提出任务时会自动匹配并加载合适的技能；关闭后不再自动触发路由，你仍可管理技能库、建图及手动选用技能。",
     "已开启自动路由。": "已开启自动路由。",
     "已关闭自动路由，对话不再自动调用技能路由。": "已关闭自动路由，对话不再自动调用技能路由。",
     "自动路由设置保存失败，请重试。": "自动路由设置保存失败，请重试。",
@@ -1069,7 +1068,7 @@ var zh_default = {
     "图谱尚未记录此技能的关系。": "图谱尚未记录此技能的关系。",
     "建图仅支持自动或向量检索模式。": "建图仅支持自动或向量检索模式。",
     任务过程与结果: "任务过程与结果",
-    "开启后，SkillNet 会根据对话中的任务推荐或加载技能。关闭后，仍可手动选择技能。": "开启后，SkillNet 会根据对话中的任务推荐或加载技能。关闭后，仍可手动选择技能。",
+    "允许对话助手从已连接的技能库中选择适合当前任务的技能，并按需加载。": "允许对话助手从已连接的技能库中选择适合当前任务的技能，并按需加载。",
     选择目标对话: "选择目标对话",
     "1 行": "1 行",
     "1 条关系": "1 条关系",
@@ -1757,7 +1756,6 @@ var en_default = {
     "无法启动作业。": "Could not start the job.",
     自动路由: "Auto-routing",
     关于自动路由: "About auto-routing",
-    "开启后，在对话中提出任务时会自动匹配并加载合适的技能；关闭后不再自动触发路由，你仍可管理技能库、建图及手动选用技能。": "When enabled, SkillNet automatically matches and loads relevant skills for tasks in chat. Turn it off to stop automatic routing while keeping library management, graph builds and manual skill selection.",
     "已开启自动路由。": "Auto-routing enabled.",
     "已关闭自动路由，对话不再自动调用技能路由。": "Auto-routing disabled. Chats will no longer trigger automatic skill routing.",
     "自动路由设置保存失败，请重试。": "Could not save auto-routing setting. Try again.",
@@ -2108,7 +2106,7 @@ var en_default = {
     "图谱尚未记录此技能的关系。": "The graph has no relationships for this skill.",
     "建图仅支持自动或向量检索模式。": "Graph builds support automatic or vector retrieval.",
     任务过程与结果: "Task steps and outcome",
-    "开启后，SkillNet 会根据对话中的任务推荐或加载技能。关闭后，仍可手动选择技能。": "When enabled, SkillNet recommends or loads skills for tasks in the conversation. You can still select skills manually when routing is off.",
+    "允许对话助手从已连接的技能库中选择适合当前任务的技能，并按需加载。": "Let the assistant select skills from connected libraries for the current task and load them as needed.",
     选择目标对话: "Select a conversation",
     "1 行": "1 line",
     "1 条关系": "1 relationship",
@@ -4991,7 +4989,7 @@ function RoutingSwitch({ enabled, disabled = false, onToggle }) {
     /* @__PURE__ */ skillnetElement(Sparkles, { size: 15, strokeWidth: 1.8, "aria-hidden": "true" }),
     /* @__PURE__ */ skillnetElement("span", { className: "dsh-routing-label" }, "路由"),
     /* @__PURE__ */ skillnetElement("span", { className: "dsh-routing-track", "aria-hidden": "true" }, /* @__PURE__ */ skillnetElement("span", { className: "dsh-routing-thumb" }))
-  ), /* @__PURE__ */ skillnetElement("span", { className: "dsh-routing-info-wrap" }, /* @__PURE__ */ skillnetElement("button", { type: "button", className: "dsh-routing-info", "aria-label": "关于技能路由", "aria-describedby": tipId }, /* @__PURE__ */ skillnetElement(Info, { size: 14, strokeWidth: 1.8, "aria-hidden": "true" })), /* @__PURE__ */ skillnetElement("span", { id: tipId, role: "tooltip", className: "dsh-routing-tooltip" }, /* @__PURE__ */ skillnetElement("strong", null, "技能路由"), /* @__PURE__ */ skillnetElement("span", null, "开启后，SkillNet 会根据对话中的任务推荐或加载技能。关闭后，仍可手动选择技能。"))));
+  ), /* @__PURE__ */ skillnetElement("span", { className: "dsh-routing-info-wrap" }, /* @__PURE__ */ skillnetElement("button", { type: "button", className: "dsh-routing-info", "aria-label": "关于技能路由", "aria-describedby": tipId }, /* @__PURE__ */ skillnetElement(Info, { size: 14, strokeWidth: 1.8, "aria-hidden": "true" })), /* @__PURE__ */ skillnetElement("span", { id: tipId, role: "tooltip", className: "dsh-routing-tooltip" }, /* @__PURE__ */ skillnetElement("strong", null, "技能路由"), /* @__PURE__ */ skillnetElement("span", null, "允许对话助手从已连接的技能库中选择适合当前任务的技能，并按需加载。"))));
 }
 
 // client/EmbeddingSetupDialog.tsx

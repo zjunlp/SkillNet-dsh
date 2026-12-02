@@ -156,7 +156,8 @@ npm pack
 ### 5. 使用情况与设置
 
 - **使用情况**：打开 **使用情况** 可查看近 30 天的技能活动和各技能的活动次数。每次推荐、加载或加入对话草稿均计入活动。此页还列出建图覆盖率、评估覆盖率和长期无活动记录的技能。
-- **设置**。**向量模型** 卡片可配置兼容 OpenAI Embeddings API 的服务。填写基础地址和模型名称，按服务要求填写 API 密钥。保存后可选择 **测试连接**。独立 API 和 GitHub 镜像位于 **高级设置**，页面顶部可检查网络与配额。在当前字段组下方选择 **保存** 或 **取消**，其他组的草稿会保留。
+- **设置**。在 **向量模型** 中填写兼容 OpenAI Embeddings API 的服务地址和模型名称，按服务要求填写 API 密钥。保存后可 **测试连接**。页面顶部可检查网络与配额，高级设置中可配置 GitHub 下载镜像。各组设置可分别保存或取消。
+- **自定义模型接口**。默认使用 DSH 模型。在 **高级设置 → 自定义模型接口** 中，**建图、创建与评估** 使用兼容 OpenAI Chat Completions API 的接口，在任务中选择 **自定义分析模型** 即可使用。**技能路由** 的自定义接口需兼容 DeepSeek Messages API。对话中的技能路由默认使用当前对话的模型。
 
 <table>
   <tr>
@@ -194,6 +195,7 @@ npm pack
 ## 模型与数据
 
 - **模型复用**：使用 DSH 默认模型，也可选择某个对话的模型，无需另填模型 API 密钥。
+- **接口地址与模型名称**。首次配置时输入框为空。已保存或通过 SDK 配置的值会显示在对应字段中。自定义分析模型仅配置了密钥时，字段下方会注明 SDK 实际使用的默认值。
 - **向量模型**用于建图和基于图谱的路由检索。首次点击 **建图 / 更新图谱** 时，填写服务的基础地址（如 `https://example.com/v1`）和模型名称。免密服务可将密钥留空。连接验证成功后，SkillNet 会保存配置并继续建图。发现、安装、创建、评估以及未建图时的自动路由均不依赖向量模型。
 - **凭据与本地文件**：所有密钥均保存在 DSH 凭据服务中。断开技能库或卸载插件不会删除你本地的技能文件与分析数据。
 
@@ -341,13 +343,15 @@ On first launch, SkillNet connects to your DSH personal skill folder (**My Libra
 #### 5. Usage & Settings
 
 - **Usage**: View skill activity over the last 30 days, including recommendations, loads, and additions to conversation drafts. The report also shows graph and evaluation coverage and skills with no recorded activity.
-- **Settings**. The **Embedding model** card accepts any service compatible with the OpenAI Embeddings API. Enter the base URL, model name, and an API key if the service requires one. Save the settings and select **Test connection** to check them. Independent APIs and GitHub mirrors are under **Advanced settings**. Choose **Save** or **Cancel** below the fields you edited. Drafts in other groups are kept.
+- **Settings**. Under **Embedding model**, enter the base URL and model name of an OpenAI Embeddings-compatible service. Add an API key if the service requires one. Save and select **Test connection**. Use the check at the top of the page to inspect network access and quotas. GitHub download mirrors are under **Advanced settings**. Each group can be saved or canceled separately.
+- **Custom model endpoints**. Tasks use a DSH model by default. Under **Advanced settings → Custom model endpoints**, configure an OpenAI Chat Completions-compatible endpoint for **Graph building, creation, and evaluation**, then select **Custom analysis model** in the task. The custom **Skill routing** endpoint must support the DeepSeek Messages API. Routing in a chat uses that chat’s model by default.
 
 ---
 
 ### Models & Data
 
 - **Host model reuse**: Uses the DSH default model or the model of a selected conversation without a separate model API key.
+- **Endpoint URLs and model names**. These fields start empty and display values saved in the plugin or supplied through the SDK. If only an analysis API key is set, a note beneath each field shows the default the SDK will use.
 - **Embedding model**: SkillNet uses this model to build relationship graphs and retrieve skills when routing with a graph. On first use, choose **Build / Update graph** and enter the base URL (for example, `https://example.com/v1`) and model name. Leave the API key blank for a service that allows anonymous requests. After a successful connection test, SkillNet saves the settings and continues building the graph. Discovery, installation, authoring, evaluation, and routing without a graph work without an embedding model.
 - **Credentials & local files**: Secrets are stored only in the DSH credential service. Disconnecting a library or uninstalling the plugin never deletes your local skill files or analysis data.
 

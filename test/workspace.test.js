@@ -301,7 +301,7 @@ test('batch evaluations retain per-skill history, reuse the chosen model on retr
   } };
   const f = await evaluationFixture(t, host, ['first', 'second', 'third']);
   const args = { action: 'evaluate-batch', libraryId: f.item.id };
-  await assert.rejects(f.workspace.start(args), /明确选择/);
+  await assert.rejects(f.workspace.start(args), /DSH 默认模型、对话模型或自定义分析模型/);
   const evaluated = [];
   let fail = true;
   f.evaluate(async request => {

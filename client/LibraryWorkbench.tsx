@@ -16,7 +16,7 @@ import { useFeatures } from './features'
 import { ConversationDraftDialog } from './ConversationDraftDialog'
 import type { UseSelection } from './ConversationDraftDialog'
 import { UsageDialog } from './UsageDialog'
-import { ModelChoice } from './ModelChoice'
+import { customAnalysisModel, ModelChoice } from './ModelChoice'
 import { TaskList } from './TaskList'
 import type { ModelTarget } from './ModelChoice'
 import type { RouteDraft, SkillDraft } from './chatDraft'
@@ -28,7 +28,7 @@ const jobKey = (context: WorkbenchContext, action: WorkbenchAction) => JSON.stri
 function ModelOperationDialog({ context, target, disabled, onClose, onConfirm }: { context: WorkbenchContext, target: ModelTarget, disabled: boolean, onClose: () => void, onConfirm: () => void }) {
   const dialog = useRef<HTMLDialogElement>(null)
   const pending = useRef(false)
-  const [model, setModel] = useState(target.modelSource === 'sdk' ? '独立模型 API' : target.sessionId ? '所选 DSH 对话的模型' : 'DSH 默认模型')
+  const [model, setModel] = useState(target.modelSource === 'sdk' ? customAnalysisModel : target.sessionId ? '所选 DSH 对话的模型' : 'DSH 默认模型')
   useEffect(() => {
     const element = dialog.current
     element?.showModal()

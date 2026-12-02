@@ -6,23 +6,45 @@ import { Select } from './Select'
 import { useFeatures } from './features'
 import { DiagnosticCheck } from './SettingsDiagnostics'
 import { PluginUpdateCard } from './PluginUpdate'
-import { embeddingHelp, embeddingPlaceholders, sameEmbeddingOrigin, savedEmbeddingKey, settingsUpdated } from './embeddingSettings'
+import { embeddingHelp, optionalEmbeddingKey, sameEmbeddingOrigin, savedKeyPlaceholder, settingsUpdated } from './embeddingSettings'
 
-type SettingField = readonly [key: string, label: string, secret?: true]
-type SettingGroup = readonly [label: string, fields: readonly SettingField[]]
-const primaryGroup: SettingGroup = ['向量模型', [['embedding_base_url', '接口地址'], ['embedding_model', '模型名称'], ['embedding_api_key', 'API 密钥', true]]]
-const advancedGroups: readonly SettingGroup[] = [
-  ['独立模型 API', [['base_url', 'OpenAI 兼容接口地址'], ['model', '模型名称'], ['api_key', 'API 密钥', true]]],
-  ['独立路由 API', [['explorer_base_url', 'DeepSeek Messages 接口地址'], ['explorer_model', '模型名称'], ['explorer_api_key', 'API 密钥', true]]],
-  ['GitHub 与目录服务', [['github_token', 'GitHub 访问令牌', true], ['github_mirror', 'GitHub 下载镜像'], ['skillnet_api_url', 'SkillNet 目录服务地址']]],
-]
-const advancedKeys = [...advancedGroups.flatMap(([, items]) => items.map(([key]) => key)), 'json_mode']
-const groupIcons: Record<string, typeof Layers> = {
-  '向量模型': Layers,
-  '独立模型 API': Bot,
-  '独立路由 API': Route,
-  'GitHub 与目录服务': Globe,
+type SettingField = { key: string, label: string, secret?: boolean, hint?: string }
+type SettingGroup = { label: string, icon: typeof Layers, diagnostic?: 'embedding' | 'llm', fields: SettingField[] }
+const primaryGroup: SettingGroup = {
+  label: '向量模型', icon: Layers, diagnostic: 'embedding',
+  fields: [
+    { key: 'embedding_base_url', label: '接口地址' },
+    { key: 'embedding_model', label: '模型名称' },
+    { key: 'embedding_api_key', label: 'API 密钥', secret: true, hint: optionalEmbeddingKey },
+  ],
 }
+const modelGroups: SettingGroup[] = [
+  {
+    label: '建图、创建与评估', icon: Bot, diagnostic: 'llm',
+    fields: [
+      { key: 'base_url', label: '接口地址', hint: '兼容 OpenAI Chat Completions API。' },
+      { key: 'model', label: '模型名称' },
+      { key: 'api_key', label: 'API 密钥', secret: true },
+    ],
+  },
+  {
+    label: '技能路由', icon: Route,
+    fields: [
+      { key: 'explorer_base_url', label: '接口地址', hint: '兼容 DeepSeek Messages API。' },
+      { key: 'explorer_model', label: '模型名称' },
+      { key: 'explorer_api_key', label: 'API 密钥', secret: true },
+    ],
+  },
+]
+const catalogGroup: SettingGroup = {
+  label: 'GitHub 与目录服务', icon: Globe,
+  fields: [
+    { key: 'github_token', label: 'GitHub 访问令牌', secret: true },
+    { key: 'github_mirror', label: 'GitHub 下载镜像', hint: '匿名下载失败时，使用此镜像重试。' },
+    { key: 'skillnet_api_url', label: 'SkillNet 目录服务地址', hint: '留空时使用默认目录服务。' },
+  ],
+}
+const advancedKeys = [...modelGroups, catalogGroup].flatMap(group => group.fields.map(field => field.key)).concat('json_mode')
 const requiredDependencies = new Set(['graph', 'dsh'])
 const dependencies: Record<string, string> = { graph: '图谱组件', dsh: 'DSH 探索器' }
 type Fields = Record<string, { value: string | boolean | null, source: string }>
@@ -95,7 +117,7 @@ export function Settings({ active, onCatalogChanged }: { active: boolean, onCata
 
   function savedValue(key: string, secret = false) {
     const field = settings?.fields[key]
-    if (secret || (key === 'skillnet_api_url' && field?.source === 'default')) return ''
+    if (secret || (field?.source === 'default' && key !== 'json_mode')) return ''
     return String(field?.value ?? (key === 'json_mode' ? 'auto' : ''))
   }
 
@@ -148,42 +170,48 @@ export function Settings({ active, onCatalogChanged }: { active: boolean, onCata
     </form>
   }
 
-  const renderGroup = ([label, items]: SettingGroup, wide = false) => {
-    const Icon = groupIcons[label] || Layers
-    const isPrimary = label === '向量模型'
-    const keys = items.map(([key]) => key)
-    const requireEmbedding = isPrimary && items.some(([key, , secret]) => (values[key] ?? savedValue(key, secret)).trim())
-    return <section className={`dsh-card${wide ? ' is-wide' : ''}`} key={label}>
+  function renderGroup(group: SettingGroup) {
+    const { label, fields, icon: Icon, diagnostic } = group
+    const isPrimary = group === primaryGroup
+    const wide = !modelGroups.includes(group)
+    const Heading = wide ? 'h2' : 'h3'
+    const keys = fields.map(field => field.key)
+    const requireEmbedding = isPrimary && fields.some(({ key, secret }) => (values[key] ?? savedValue(key, secret)).trim())
+    const usesAnalysisKey = diagnostic === 'llm' && !clearSecrets.includes('api_key') &&
+      (values.api_key?.trim() || settings?.fields.api_key?.value === true)
+    return <section className="dsh-card" key={label}>
       <header>
         <div className="dsh-settings-card-title">
           <span className="dsh-settings-card-icon" data-primary={isPrimary ? 'true' : undefined} aria-hidden="true">
             <Icon size={15} strokeWidth={1.85} />
           </span>
-          <h2>{label}</h2>
+          <Heading>{label}</Heading>
         </div>
-        {settingsDiagnostics && active && (label === '独立模型 API' || isPrimary) && <DiagnosticCheck kind={isPrimary ? 'embedding' : 'llm'} disabled={disabled || keys.some(isEdited)} compact />}
+        {settingsDiagnostics && active && diagnostic && <DiagnosticCheck kind={diagnostic} disabled={disabled || keys.some(isEdited)} compact />}
       </header>
       {isPrimary && <p className="dsh-settings-help">{embeddingHelp}</p>}
-      {renderEditor(label, keys, <>
+      {renderEditor(label, keys,
         <div className={wide ? 'dsh-settings-fields-grid' : 'dsh-settings-fields-stack'}>
-          {items.map(([key, name, secret]) => {
+          {fields.map(({ key, label: name, secret, hint }) => {
             const fieldId = id + '-' + key
             const field = settings?.fields[key]
             const originChanged = key === 'embedding_api_key' && isEdited('embedding_base_url') &&
               !sameEmbeddingOrigin(savedValue('embedding_base_url'), values.embedding_base_url)
             const configured = secret && field?.value === true && !originChanged
             const clearing = clearSecrets.includes(key)
-            let placeholder = isPrimary ? embeddingPlaceholders[key] : undefined
-            if (configured && !clearing) placeholder = isPrimary ? savedEmbeddingKey : '留空以保留现有值'
-            if (key === 'skillnet_api_url') placeholder = '留空使用默认目录服务'
-            return <div className={`dsh-settings-field${wide && secret && label === '向量模型' ? ' is-full' : ''}`} key={key}>
+            const placeholder = configured && !clearing ? savedKeyPlaceholder : undefined
+            // Key-only configurations inherit an endpoint and model from the SDK.
+            const defaultHint = usesAnalysisKey && field?.source === 'default' && typeof field.value === 'string' && field.value && !values[key]
+              ? `默认使用 ${field.value}。` : ''
+            return <div className={`dsh-settings-field${isPrimary && secret ? ' is-full' : ''}`} key={key}>
               <label htmlFor={fieldId}>{name}</label>
               <input id={fieldId} type={secret ? 'password' : 'text'} autoComplete={secret ? 'new-password' : 'off'}
-                inputMode={key === 'embedding_base_url' ? 'url' : undefined} required={requireEmbedding && !secret}
+                aria-describedby={hint || defaultHint ? fieldId + '-hint' : undefined}
+                inputMode={key.endsWith('_url') || key === 'github_mirror' ? 'url' : undefined} required={requireEmbedding && !secret}
                 pattern={requireEmbedding && !secret ? '.*\\S.*' : undefined} maxLength={4096}
                 disabled={disabled || clearing} value={values[key] ?? savedValue(key, secret)}
                 placeholder={placeholder} onChange={event => setValue(label, key, event.target.value, secret)} />
-              {key === 'github_mirror' && <small>匿名下载失败时，使用此镜像重试。</small>}
+              {(hint || defaultHint) && <small id={fieldId + '-hint'}>{hint}{hint && defaultHint ? ' ' : ''}{defaultHint}</small>}
               {configured && <label className="dsh-clear"><input type="checkbox" disabled={disabled} checked={clearing}
                 onChange={event => {
                   const checked = event.currentTarget.checked
@@ -193,16 +221,13 @@ export function Settings({ active, onCatalogChanged }: { active: boolean, onCata
             </div>
           })}
         </div>
-      </>)}
+      )}
     </section>
   }
 
   return <main className="dsh-page dsh-settings-page" hidden={!active}>
     <header className="dsh-settings-head">
-      <div>
-        <h1>设置</h1>
-        <p>SkillNet 默认使用 DSH 提供的模型。</p>
-      </div>
+      <h1>设置</h1>
       {settingsDiagnostics && active && <DiagnosticCheck kind="network" disabled={disabled || isEdited('github_token') || isEdited('skillnet_api_url')} />}
     </header>
     {reading && <p className="dsh-settings-read" role="status">正在读取设置…</p>}
@@ -215,19 +240,22 @@ export function Settings({ active, onCatalogChanged }: { active: boolean, onCata
         <span key={name} data-ready={false}>{dependencies[name] || name} 未安装</span>)}</div>
     </div>}
     <div className="dsh-settings-primary">
-      {renderGroup(primaryGroup, true)}
+      {renderGroup(primaryGroup)}
     </div>
     <details className="dsh-settings-advanced">
       <summary>
         <ChevronRight size={15} strokeWidth={1.9} className="dsh-disclosure-chevron" aria-hidden="true" />
         <span className="dsh-settings-advanced-title">高级设置</span>
-        <span className="dsh-settings-advanced-note">独立模型接口、下载镜像与结构化输出</span>
+        <span className="dsh-settings-advanced-note">模型接口、下载镜像与结构化输出</span>
         {hasCustomAdvanced && <span className="dsh-settings-advanced-tag">已自定义</span>}
       </summary>
       <div className="dsh-settings-advanced-body">
-        <div className="dsh-settings-grid">
-          {advancedGroups.map((group, index) => renderGroup(group, index === advancedGroups.length - 1))}
-        </div>
+        <section className="dsh-settings-models" aria-labelledby={id + '-models'}>
+          <h2 id={id + '-models'}>自定义模型接口</h2>
+          <p className="dsh-settings-help">默认使用 DSH 模型，可按任务单独配置接口。</p>
+          <div className="dsh-settings-grid">{modelGroups.map(renderGroup)}</div>
+        </section>
+        {renderGroup(catalogGroup)}
         <div className="dsh-settings-protocol">
           {renderEditor('结构化输出', ['json_mode'], <label><span className="dsh-settings-protocol-label"><Braces size={14} strokeWidth={1.85} aria-hidden="true" />结构化输出</span><Select aria-label="结构化输出" disabled={disabled} value={values.json_mode ?? savedValue('json_mode')} onValueChange={value => setValue('结构化输出', 'json_mode', value)}>
             <option value="auto">自动</option><option value="on">严格 JSON Schema</option><option value="off">关闭</option>

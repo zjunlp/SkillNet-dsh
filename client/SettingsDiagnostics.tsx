@@ -6,7 +6,7 @@ type Check = 'environment' | 'catalog' | 'github' | 'embedding' | 'llm'
 type Result = { ok: boolean, message?: string, ms?: number, remaining?: number, limit?: number, authenticated?: boolean,
   python?: string, pythonVersion?: string, sdkVersion?: string, venv?: boolean, dimensions?: number }
 type Results = Partial<Record<Check, Result>>
-const names: Record<Check, string> = { environment: 'Python 环境', catalog: '目录服务', github: 'GitHub', embedding: '向量接口', llm: '独立模型接口' }
+const names: Record<Check, string> = { environment: 'Python 环境', catalog: '目录服务', github: 'GitHub', embedding: '向量接口', llm: '分析模型接口' }
 const free: Check[] = ['environment', 'catalog', 'github']
 
 export function DiagnosticResults({ results }: { results: Results }) {

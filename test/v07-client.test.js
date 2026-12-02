@@ -32,7 +32,7 @@ test('embedding setup saves only after successful validation and keeps aborted d
   const markup = renderToStaticMarkup(createElement(EmbeddingSetupDialog, { mode: 'update' }));
   assert.match(markup, /OpenAI Embeddings API/);
   assert.match(markup, /接口地址[\s\S]*模型名称[\s\S]*API 密钥/);
-  assert.doesNotMatch(markup, /硅基流动|Ollama|<details/);
+  assert.doesNotMatch(markup, /硅基流动|Ollama|<details|placeholder=/);
   assert.match(markup, /type="password"/);
   assert.match(markup, /验证并更新图谱/);
   const draft = { embedding_base_url: 'https://fixture.invalid/v1', embedding_model: 'fixture' };
@@ -320,6 +320,7 @@ test('M14 follows DSH locale changes and leaves editor values and source lines i
   assert.equal(translateUI('可更新至 v0.7.1（当前版本 v0.7.0）。'), 'Version v0.7.1 is available. Current version: v0.7.0.');
   assert.equal(translateUI('此技能将从「设置」添加到对话草稿，已有输入将保留。'), 'This skill will be added from “设置” to the conversation draft. Your existing text will be kept.');
   assert.equal(translateUI('任务过程与结果'), 'Task steps and outcome');
+  assert.equal(translateUI('请先在设置中配置：路由模型地址、路由模型名称'), 'Configure these fields in Settings: routing endpoint URL, routing model name.');
   assert.deepEqual(new Set(Object.keys(registered.values.en)), new Set(Object.keys(registered.values.zh)));
   for (const [key, value] of Object.entries(registered.values.en)) {
     assert.deepEqual(new Set(value.match(/\{\d+\}/g)), new Set(key.match(/\{\d+\}/g)), key);

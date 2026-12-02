@@ -57,15 +57,12 @@
   align-items: center;
   gap: 6px;
 }
-.skillnet-shell .dsh-settings-grid .dsh-card.is-wide {
-  grid-column: 1 / -1;
-}
-.skillnet-shell .dsh-settings-grid .dsh-card.is-wide .dsh-settings-fields-grid {
+.skillnet-shell .dsh-settings-advanced .dsh-settings-fields-grid {
   grid-template-columns: repeat(3, minmax(0, 1fr));
 }
-@media (max-width: 720px) {
+@container skillnet-panel (max-width: 720px) {
   .skillnet-shell .dsh-settings-fields-grid,
-  .skillnet-shell .dsh-settings-grid .dsh-card.is-wide .dsh-settings-fields-grid {
+  .skillnet-shell .dsh-settings-advanced .dsh-settings-fields-grid {
     grid-template-columns: 1fr;
   }
 }
@@ -73,6 +70,29 @@
   margin: 0 0 12px;
   color: var(--sn-dialog-secondary);
   font-size: 13px;
+}
+.skillnet-shell .dsh-settings-models > h2 {
+  margin: 0 0 4px;
+  color: var(--sn-dialog-text);
+  font-size: 16px;
+  font-weight: 600;
+}
+.skillnet-shell .dsh-settings-models .dsh-card > header {
+  min-height: 32px;
+}
+.skillnet-shell .dsh-settings-page .dsh-diagnostic button {
+  white-space: nowrap;
+}
+@container skillnet-panel (min-width: 680px) {
+  .skillnet-shell .dsh-settings-models .dsh-card {
+    display: grid;
+    grid-row: span 2;
+    grid-template-rows: subgrid;
+    row-gap: 12px;
+  }
+  .skillnet-shell .dsh-settings-models .dsh-card > header {
+    margin-bottom: 0;
+  }
 }
 .skillnet-shell .dsh-settings-advanced {
   margin-top: 14px;

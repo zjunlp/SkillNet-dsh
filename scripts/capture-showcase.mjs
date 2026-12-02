@@ -926,7 +926,10 @@ try {
   } else assert.equal(await dialog.getByRole('button', { name: '评估草稿', exact: true }).count(), 0);
   await page.keyboard.press('Escape');
   stage = 'settings';
+  const settingsRead = page.waitForResponse(response => new URL(response.url()).pathname.endsWith('/skillnet/settings')
+    && response.request().method() === 'POST' && !response.request().postDataJSON()?.values);
   await nav.getByRole('button', { name: '设置', exact: true }).click();
+  const { data: { fields } } = await (await settingsRead).json();
   const settings = panel.locator('.dsh-settings-page');
   await settings.waitFor();
   if (!off('m4')) {
@@ -937,7 +940,22 @@ try {
   stage = 'save one settings group';
   await settings.locator('.dsh-settings-advanced > summary').click();
   const embeddingForm = settings.getByRole('form', { name: '向量模型', exact: true });
-  const routeForm = settings.getByRole('form', { name: '独立路由 API', exact: true });
+  const modelEndpoints = settings.getByRole('region', { name: '自定义模型接口', exact: true });
+  const analysisForm = modelEndpoints.getByRole('form', { name: '建图、创建与评估', exact: true });
+  const routeForm = modelEndpoints.getByRole('form', { name: '技能路由', exact: true });
+  for (const [form, prefix] of [[embeddingForm, 'embedding_'], [analysisForm, ''], [routeForm, 'explorer_']]) {
+    for (const [name, key] of [['接口地址', 'base_url'], ['模型名称', 'model']]) {
+      const input = form.getByLabel(name, { exact: true });
+      const field = fields[prefix + key];
+      assert.equal(await input.inputValue(), field?.source === 'default' ? '' : field?.value ?? '');
+      assert.equal(await input.getAttribute('placeholder'), null);
+    }
+  }
+  for (const [form, protocol] of [[analysisForm, 'OpenAI Chat Completions'], [routeForm, 'DeepSeek Messages']]) {
+    const description = await form.getByLabel('接口地址', { exact: true }).evaluate(input =>
+      document.getElementById(input.getAttribute('aria-describedby'))?.textContent);
+    assert.ok(description?.startsWith(`兼容 ${protocol} API。`));
+  }
   const embeddingModel = embeddingForm.getByLabel('模型名称', { exact: true });
   const originalModel = await embeddingModel.inputValue();
   await embeddingModel.fill('embedding-draft');

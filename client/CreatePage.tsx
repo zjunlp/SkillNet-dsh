@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState } from 'react'
 import { FileText, FolderGit2, MessageSquare, PenLine, Route, Upload } from 'lucide-react'
 import { api } from './api'
 import { Select } from './Select'
-import { ModelChoice } from './ModelChoice'
+import { customAnalysisModel, ModelChoice } from './ModelChoice'
 import { TaskList } from './TaskList'
 import type { ModelTarget } from './ModelChoice'
 import { useFeatures } from './features'
@@ -36,7 +36,7 @@ export function CreatePage({ active, target, onTarget }: { active: boolean, targ
   const locked = submitting || running || Boolean(pendingTaskId)
   const content = inputs[type]
   const selectedModel = target.sessionId ? contexts?.sessions.find((item: any) => item.sessionId === target.sessionId) : null
-  const modelLabel = target.modelSource === 'sdk' ? '独立模型 API' : selectedModel?.selection?.model || (!target.sessionId && contexts?.default?.model) || (target.sessionId ? '所选 DSH 对话的模型' : 'DSH 默认模型')
+  const modelLabel = target.modelSource === 'sdk' ? customAnalysisModel : selectedModel?.selection?.model || (!target.sessionId && contexts?.default?.model) || (target.sessionId ? '所选 DSH 对话的模型' : 'DSH 默认模型')
   useEffect(() => () => readController.current?.abort(), [])
   useEffect(() => {
     if (!active || !scrollToDraft) return

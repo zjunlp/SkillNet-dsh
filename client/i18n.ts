@@ -51,16 +51,20 @@ const patterns = Object.entries(english).flatMap(([key, value]) => {
     slots.push(Number(part.slice(1, -1)))
     return countOnly ? '([\\d,.]+)' : '([\\s\\S]*?)'
   }).join('') + '$')
-  return [{ regex, slots, value, literalLength: key.replace(/\{\d+\}/g, '').length }]
+  const fieldList = key === '请先在设置中配置：{0}' || key === '建图需要先配置向量模型（缺少：{0}）。'
+  return [{ regex, slots, value, fieldList, literalLength: key.replace(/\{\d+\}/g, '').length }]
 }).sort((a, b) => b.literalLength - a.literalLength)
 
 export function translateUI(text: string): string {
   if (language !== 'en' || !FEATURES.i18nFollowHost || !/[\u3400-\u9fff]/.test(text)) return text
   const key = text.trim()
   if (Object.hasOwn(english, key)) return text.replace(key, () => english[key])
-  for (const { regex, slots, value } of patterns) {
+  for (const { regex, slots, value, fieldList } of patterns) {
     const match = key.match(regex)
-    if (match) return text.replace(key, () => value.replace(/\{(\d+)\}/g, (slot, n) => match[slots.indexOf(Number(n)) + 1] ?? slot))
+    if (match) return text.replace(key, () => value.replace(/\{(\d+)\}/g, (slot, n) => {
+      const argument = match[slots.indexOf(Number(n)) + 1] ?? slot
+      return fieldList ? argument.split('、').map(translateUI).join(', ') : argument
+    }))
   }
   if (key.includes(' · ')) return text.split(' · ').map(translateUI).join(' · ')
   return text

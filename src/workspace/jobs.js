@@ -9,7 +9,14 @@ import { skillSourcePath } from '../cross-library.js';
 import { usagePick } from '../usage-store.js';
 import { requiredText, routeLimit, vectorRouteIssue } from './requests.js';
 
-const settingNames = { api_key: '分析模型 API 密钥', embedding_base_url: '向量模型地址', embedding_model: '向量模型名称', explorer_api_key: 'DSH 探索器 API 密钥', explorer_base_url: 'DeepSeek Messages 地址', explorer_model: '探索器模型名称' };
+const settingNames = {
+  api_key: '分析模型 API 密钥',
+  embedding_base_url: '向量模型地址',
+  embedding_model: '向量模型名称',
+  explorer_api_key: '路由模型 API 密钥',
+  explorer_base_url: '路由模型地址',
+  explorer_model: '路由模型名称',
+};
 const actionNames = { analyze: '建图', route: '任务路由', create: '创建技能', evaluate: '评估技能', 'evaluate-batch': '批量评估' };
 const buildProgressIntervalMs = 1_500;
 const elapsedSeconds = (startedAt, end = Date.now()) => Math.max(0, Math.round((end - Date.parse(startedAt)) / 100) / 10) || 0;
@@ -218,7 +225,7 @@ export function createWorkspaceJobs(ctx, { root, run, library, hostModel, connec
     const sessionId = args.sessionId === undefined ? undefined : requiredText(args.sessionId, 'DSH 对话');
     const modelSource = prior?.modelSource ?? args.modelSource ?? (sessionId ? 'host' : null);
     if (!['host', 'sdk'].includes(modelSource) || !prior && modelSource === 'sdk' && sessionId) {
-      throw new Error('请明确选择用于批量评估的 DSH 对话、默认 DSH 模型或独立模型。');
+      throw new Error('请为批量评估选择 DSH 默认模型、对话模型或自定义分析模型。');
     }
     let host, model;
     if (modelSource === 'host') {
@@ -227,10 +234,10 @@ export function createWorkspaceJobs(ctx, { root, run, library, hostModel, connec
       if (!model?.provider || !model.model) throw new Error('无法确认该批次使用的 DSH 模型。');
     } else {
       const { fields } = await settings({}, signal);
-      if (!fields.api_key?.value || !fields.base_url?.value || !fields.model?.value) throw new Error('请先在设置中配置独立评估模型。');
+      if (!fields.api_key?.value || !fields.base_url?.value || !fields.model?.value) throw new Error('请先在「建图、创建与评估」中配置分析模型。');
       model = { provider: 'sdk', baseUrl: fields.base_url.value, model: fields.model.value };
       if (prior && (prior.model?.model !== model.model || prior.model?.baseUrl !== model.baseUrl)) {
-        throw new Error('独立评估模型配置已改变，请恢复本批次所用的模型配置后再继续。');
+        throw new Error('自定义分析模型配置已改变，请恢复本批次使用的模型名称和接口地址。');
       }
     }
     const data = await configured({ action: 'local-library', sourcePath: item.sourcePath, indexPath: item.indexPath }, signal);

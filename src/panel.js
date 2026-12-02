@@ -154,10 +154,10 @@ var zh_default = {
     点击关系查看场景与证据: "点击关系查看场景与证据",
     点击节点或连线查看详情: "点击节点或连线查看详情",
     独立技能库: "独立技能库",
-    "独立路由 API": "独立路由 API",
-    "独立模型 API": "独立模型 API",
-    独立模型接口: "独立模型接口",
-    "独立模型接口正常（{0} ms）": "独立模型接口正常（{0} ms）",
+    "建图、创建与评估": "建图、创建与评估",
+    自定义分析模型: "自定义分析模型",
+    分析模型接口: "分析模型接口",
+    "分析模型接口正常（{0} ms）": "分析模型接口正常（{0} ms）",
     "读取 GitHub 技能包失败（{0}），请稍后重试。": "读取 GitHub 技能包失败（{0}），请稍后重试。",
     "读取安装记录失败。": "读取安装记录失败。",
     "读取技能包超时或连接失败，请检查网络后重试。": "读取技能包超时或连接失败，请检查网络后重试。",
@@ -305,7 +305,7 @@ var zh_default = {
     列表: "列表",
     浏览技能: "浏览技能",
     浏览技能包: "浏览技能包",
-    留空使用默认目录服务: "留空使用默认目录服务",
+    "留空时使用默认目录服务。": "留空时使用默认目录服务。",
     "没有匹配的本地技能。": "没有匹配的本地技能。",
     "没有匹配的关系。": "没有匹配的关系。",
     "没有匹配的技能。": "没有匹配的技能。",
@@ -606,7 +606,7 @@ var zh_default = {
     "API 密钥": "API 密钥",
     "Claude 探索器": "Claude 探索器",
     "Codex 探索器": "Codex 探索器",
-    "DeepSeek Messages 接口地址": "DeepSeek Messages 接口地址",
+    "兼容 DeepSeek Messages API。": "兼容 DeepSeek Messages API。",
     "DSH 对话": "DSH 对话",
     "DSH 个人技能库": "DSH 个人技能库",
     "DSH 可调用": "DSH 可调用",
@@ -626,7 +626,7 @@ var zh_default = {
     "HTML 注释中包含指令": "HTML 注释中包含指令",
     "Markdown、TXT、Word、PDF": "Markdown、TXT、Word、PDF",
     "Markdown、TXT、Word、PPT、PDF": "Markdown、TXT、Word、PPT、PDF",
-    "OpenAI 兼容接口地址": "OpenAI 兼容接口地址",
+    "兼容 OpenAI Chat Completions API。": "兼容 OpenAI Chat Completions API。",
     "PyPI 官方源": "PyPI 官方源",
     "Python {0} / SkillNet {1}（虚拟环境）": "Python {0} / SkillNet {1}（虚拟环境）",
     "Python 环境": "Python 环境",
@@ -778,7 +778,7 @@ var zh_default = {
     关于技能路由: "关于技能路由",
     "路由设置保存失败，请重试。": "路由设置保存失败，请重试。",
     高级设置: "高级设置",
-    "独立模型接口、下载镜像与结构化输出": "独立模型接口、下载镜像与结构化输出",
+    "模型接口、下载镜像与结构化输出": "模型接口、下载镜像与结构化输出",
     已自定义: "已自定义",
     更多筛选: "更多筛选",
     更多筛选条件: "更多筛选条件",
@@ -862,7 +862,18 @@ var zh_default = {
     "请等待技能库作业结束后重新连接。": "请等待技能库作业结束后重新连接。",
     "该目录属于其他托管技能库。": "该目录属于其他托管技能库。",
     "该托管库已有连接，请在技能库面板重新连接。": "该托管库已有连接，请在技能库面板重新连接。",
-    "SkillNet 默认使用 DSH 提供的模型。": "SkillNet 默认使用 DSH 提供的模型。",
+    "默认使用 DSH 模型，可按任务单独配置接口。": "默认使用 DSH 模型，可按任务单独配置接口。",
+    自定义模型接口: "自定义模型接口",
+    "请先在设置中配置：{0}": "请先在设置中配置：{0}",
+    "分析模型 API 密钥": "分析模型 API 密钥",
+    向量模型地址: "向量模型地址",
+    向量模型名称: "向量模型名称",
+    "路由模型 API 密钥": "路由模型 API 密钥",
+    路由模型地址: "路由模型地址",
+    路由模型名称: "路由模型名称",
+    "请为批量评估选择 DSH 默认模型、对话模型或自定义分析模型。": "请为批量评估选择 DSH 默认模型、对话模型或自定义分析模型。",
+    "请先在「建图、创建与评估」中配置分析模型。": "请先在「建图、创建与评估」中配置分析模型。",
+    "自定义分析模型配置已改变，请恢复本批次使用的模型名称和接口地址。": "自定义分析模型配置已改变，请恢复本批次使用的模型名称和接口地址。",
     "匿名下载失败时，使用此镜像重试。": "匿名下载失败时，使用此镜像重试。",
     "GitHub 访问令牌": "GitHub 访问令牌",
     向已保存的接口发送一次测试请求: "向已保存的接口发送一次测试请求",
@@ -877,8 +888,8 @@ var zh_default = {
     评估所选技能: "评估所选技能",
     "请输入 HTTP 或 HTTPS 地址，去除其中的账号、密码、查询参数和片段标识。": "请输入 HTTP 或 HTTPS 地址，去除其中的账号、密码、查询参数和片段标识。",
     "使用兼容 OpenAI Embeddings API 的服务构建技能关系图。": "使用兼容 OpenAI Embeddings API 的服务构建技能关系图。",
-    "例如 bge-m3": "例如 bge-m3",
-    服务无需认证时可留空: "服务无需认证时可留空",
+    "默认使用 {0}。": "默认使用 {0}。",
+    "服务无需认证时可留空。": "服务无需认证时可留空。",
     "请填写向量模型的接口地址和模型名称。": "请填写向量模型的接口地址和模型名称。",
     留空使用已保存的密钥: "留空使用已保存的密钥",
     取消搜索: "取消搜索",
@@ -952,7 +963,6 @@ var zh_default = {
     "已有技能库和 Python 环境会保留。": "已有技能库和 Python 环境会保留。",
     "安装完成后，重启 DSH 以使用新版本。": "安装完成后，重启 DSH 以使用新版本。",
     "无法连接更新服务。请稍后重试。": "无法连接更新服务。请稍后重试。",
-    留空以保留现有值: "留空以保留现有值",
     查看已安装版本: "查看已安装版本",
     "「{0}」中已安装此技能。": "「{0}」中已安装此技能。",
     "例如，检查 CSV 文件的必填字段，并列出缺失值所在的行。": "例如，检查 CSV 文件的必填字段，并列出缺失值所在的行。",
@@ -1171,10 +1181,10 @@ var en_default = {
     点击关系查看场景与证据: "Select a relationship to see scenarios and evidence.",
     点击节点或连线查看详情: "Select a node or edge for details.",
     独立技能库: "Separate library",
-    "独立路由 API": "Custom routing API",
-    "独立模型 API": "Custom model API",
-    独立模型接口: "Model endpoint",
-    "独立模型接口正常（{0} ms）": "Model endpoint available ({0} ms)",
+    "建图、创建与评估": "Graph building, creation, and evaluation",
+    自定义分析模型: "Custom analysis model",
+    分析模型接口: "Analysis model endpoint",
+    "分析模型接口正常（{0} ms）": "Analysis model endpoint available ({0} ms)",
     "读取 GitHub 技能包失败（{0}），请稍后重试。": "GitHub package read failed ({0}). Try again later.",
     "读取安装记录失败。": "Could not read installation records.",
     "读取技能包超时或连接失败，请检查网络后重试。": "Check your connection and retry reading the package.",
@@ -1322,7 +1332,7 @@ var en_default = {
     列表: "List",
     浏览技能: "Browse skills",
     浏览技能包: "Browse skill package",
-    留空使用默认目录服务: "Leave blank for the default catalog",
+    "留空时使用默认目录服务。": "Leave blank to use the default catalog.",
     "没有匹配的本地技能。": "No matching local skills.",
     "没有匹配的关系。": "No matching relationships.",
     "没有匹配的技能。": "No matching skills.",
@@ -1623,7 +1633,7 @@ var en_default = {
     "API 密钥": "API key",
     "Claude 探索器": "Claude explorer",
     "Codex 探索器": "Codex explorer",
-    "DeepSeek Messages 接口地址": "DeepSeek Messages endpoint",
+    "兼容 DeepSeek Messages API。": "Compatible with the DeepSeek Messages API.",
     "DSH 对话": "DSH conversation",
     "DSH 个人技能库": "DSH personal library",
     "DSH 可调用": "Available in DSH",
@@ -1643,7 +1653,7 @@ var en_default = {
     "HTML 注释中包含指令": "Contains instructions in an HTML comment",
     "Markdown、TXT、Word、PDF": "Markdown, TXT, Word, PDF",
     "Markdown、TXT、Word、PPT、PDF": "Markdown, TXT, Word, PPT, PDF",
-    "OpenAI 兼容接口地址": "OpenAI-compatible endpoint",
+    "兼容 OpenAI Chat Completions API。": "Compatible with the OpenAI Chat Completions API.",
     "PyPI 官方源": "PyPI",
     "Python {0} / SkillNet {1}（虚拟环境）": "Python {0} / SkillNet {1} (virtual environment)",
     "Python 环境": "Python environment",
@@ -1795,7 +1805,7 @@ var en_default = {
     关于技能路由: "About skill routing",
     "路由设置保存失败，请重试。": "Could not save routing setting. Try again.",
     高级设置: "Advanced settings",
-    "独立模型接口、下载镜像与结构化输出": "Custom APIs, download mirrors, and structured output",
+    "模型接口、下载镜像与结构化输出": "Model endpoints, download mirrors, and structured output",
     已自定义: "Customized",
     更多筛选: "More filters",
     更多筛选条件: "Additional filters",
@@ -1879,7 +1889,18 @@ var en_default = {
     "请等待技能库作业结束后重新连接。": "Wait for the library job to finish before reconnecting.",
     "该目录属于其他托管技能库。": "This directory belongs to another managed library.",
     "该托管库已有连接，请在技能库面板重新连接。": "This managed library already has a connection. Reconnect it in My Library.",
-    "SkillNet 默认使用 DSH 提供的模型。": "SkillNet uses a DSH model by default.",
+    "默认使用 DSH 模型，可按任务单独配置接口。": "Tasks use a DSH model by default. You can configure a custom endpoint for each task group.",
+    自定义模型接口: "Custom model endpoints",
+    "请先在设置中配置：{0}": "Configure these fields in Settings: {0}.",
+    "分析模型 API 密钥": "analysis model API key",
+    向量模型地址: "embedding endpoint URL",
+    向量模型名称: "embedding model name",
+    "路由模型 API 密钥": "routing API key",
+    路由模型地址: "routing endpoint URL",
+    路由模型名称: "routing model name",
+    "请为批量评估选择 DSH 默认模型、对话模型或自定义分析模型。": "For batch evaluation, select the DSH default model, a chat model, or the custom analysis model.",
+    "请先在「建图、创建与评估」中配置分析模型。": "Configure the analysis model under Graph building, creation, and evaluation.",
+    "自定义分析模型配置已改变，请恢复本批次使用的模型名称和接口地址。": "The custom analysis model settings have changed. Restore the model name and endpoint URL used for this batch.",
     "匿名下载失败时，使用此镜像重试。": "This mirror is used if an anonymous download fails.",
     "GitHub 访问令牌": "GitHub access token",
     向已保存的接口发送一次测试请求: "Send one test request to the saved endpoint",
@@ -1894,8 +1915,8 @@ var en_default = {
     评估所选技能: "Evaluate the selected skill",
     "请输入 HTTP 或 HTTPS 地址，去除其中的账号、密码、查询参数和片段标识。": "Enter an HTTP or HTTPS URL without credentials, a query string, or a fragment.",
     "使用兼容 OpenAI Embeddings API 的服务构建技能关系图。": "Build skill graphs with a service compatible with the OpenAI Embeddings API.",
-    "例如 bge-m3": "e.g. bge-m3",
-    服务无需认证时可留空: "Leave blank for anonymous access",
+    "默认使用 {0}。": "Defaults to {0}.",
+    "服务无需认证时可留空。": "Leave blank if the service allows anonymous access.",
     "请填写向量模型的接口地址和模型名称。": "Enter the base URL and model name for the embedding service.",
     留空使用已保存的密钥: "Leave blank to use the saved key",
     取消搜索: "Cancel search",
@@ -1969,7 +1990,6 @@ var en_default = {
     "已有技能库和 Python 环境会保留。": "Your existing libraries and Python environment are preserved.",
     "安装完成后，重启 DSH 以使用新版本。": "Restart DSH after installation to use the new version.",
     "无法连接更新服务。请稍后重试。": "Could not connect to the update service. Try again later.",
-    留空以保留现有值: "Leave blank to keep the saved value",
     查看已安装版本: "View installed version",
     "「{0}」中已安装此技能。": "This skill is already installed in “{0}”.",
     "例如，检查 CSV 文件的必填字段，并列出缺失值所在的行。": "For example, check required CSV fields and list the rows with missing values.",
@@ -2191,15 +2211,19 @@ var patterns = Object.entries(english).flatMap(([key, value]) => {
     slots.push(Number(part.slice(1, -1)));
     return countOnly ? "([\\d,.]+)" : "([\\s\\S]*?)";
   }).join("") + "$");
-  return [{ regex, slots, value, literalLength: key.replace(/\{\d+\}/g, "").length }];
+  const fieldList = key === "请先在设置中配置：{0}" || key === "建图需要先配置向量模型（缺少：{0}）。";
+  return [{ regex, slots, value, fieldList, literalLength: key.replace(/\{\d+\}/g, "").length }];
 }).sort((a, b) => b.literalLength - a.literalLength);
 function translateUI(text) {
   if (language !== "en" || !FEATURES.i18nFollowHost || !/[\u3400-\u9fff]/.test(text)) return text;
   const key = text.trim();
   if (Object.hasOwn(english, key)) return text.replace(key, () => english[key]);
-  for (const { regex, slots, value } of patterns) {
+  for (const { regex, slots, value, fieldList } of patterns) {
     const match = key.match(regex);
-    if (match) return text.replace(key, () => value.replace(/\{(\d+)\}/g, (slot, n) => match[slots.indexOf(Number(n)) + 1] ?? slot));
+    if (match) return text.replace(key, () => value.replace(/\{(\d+)\}/g, (slot, n) => {
+      const argument = match[slots.indexOf(Number(n)) + 1] ?? slot;
+      return fieldList ? argument.split("、").map(translateUI).join(", ") : argument;
+    }));
   }
   if (key.includes(" / ")) return text.split(" / ").map(translateUI).join(" / ");
   return text;
@@ -4942,12 +4966,8 @@ var import_react15 = require("react");
 
 // client/embeddingSettings.ts
 var embeddingHelp = "使用兼容 OpenAI Embeddings API 的服务构建技能关系图。";
-var embeddingPlaceholders = {
-  embedding_base_url: "https://example.com/v1",
-  embedding_model: "例如 bge-m3",
-  embedding_api_key: "服务无需认证时可留空"
-};
-var savedEmbeddingKey = "留空使用已保存的密钥";
+var optionalEmbeddingKey = "服务无需认证时可留空。";
+var savedKeyPlaceholder = "留空使用已保存的密钥";
 var settingsUpdated = "skillnet-settings-updated";
 function embeddingSummary(settings) {
   const fields = settings?.fields;
@@ -5067,7 +5087,6 @@ function EmbeddingSetupDialog({ mode, initial, onClose, onSaved }) {
         required: true,
         maxLength: 4096,
         value: baseUrl,
-        placeholder: embeddingPlaceholders.embedding_base_url,
         onChange: (event) => updateEndpoint(event.target.value)
       }
     )), /* @__PURE__ */ skillnetElement("label", { className: "dsh-embedding-field" }, /* @__PURE__ */ skillnetElement("span", null, "模型名称"), /* @__PURE__ */ skillnetElement(
@@ -5077,7 +5096,6 @@ function EmbeddingSetupDialog({ mode, initial, onClose, onSaved }) {
         autoComplete: "off",
         required: true,
         maxLength: 4096,
-        placeholder: embeddingPlaceholders.embedding_model,
         onChange: (event) => {
           setModel(event.target.value);
           setError("");
@@ -5095,7 +5113,8 @@ function EmbeddingSetupDialog({ mode, initial, onClose, onSaved }) {
           setKey(event.target.value);
           setError("");
         },
-        placeholder: reuseKey ? savedEmbeddingKey : embeddingPlaceholders.embedding_api_key
+        "aria-describedby": headingId + "-key-help",
+        placeholder: reuseKey ? savedKeyPlaceholder : void 0
       }
     ), /* @__PURE__ */ skillnetElement(
       "button",
@@ -5107,7 +5126,7 @@ function EmbeddingSetupDialog({ mode, initial, onClose, onSaved }) {
         title: showKey ? "隐藏密钥" : "显示密钥"
       },
       showKey ? /* @__PURE__ */ skillnetElement(EyeOff, { size: 15, strokeWidth: 1.8, "aria-hidden": "true" }) : /* @__PURE__ */ skillnetElement(Eye, { size: 15, strokeWidth: 1.8, "aria-hidden": "true" })
-    )))), /* @__PURE__ */ skillnetElement("footer", { className: "dsh-embedding-footer" }, error && /* @__PURE__ */ skillnetElement("p", { className: "dsh-embedding-feedback is-error", role: "alert" }, /* @__PURE__ */ skillnetElement(CircleAlert, { size: 15, strokeWidth: 1.9, "aria-hidden": "true" }), /* @__PURE__ */ skillnetElement("span", null, error)), result && /* @__PURE__ */ skillnetElement("p", { className: "dsh-embedding-feedback is-success", role: "status" }, /* @__PURE__ */ skillnetElement(Check, { size: 15, strokeWidth: 2.1, "aria-hidden": "true" }), /* @__PURE__ */ skillnetElement("span", null, "已连接（", result.dimensions, " 维，", result.ms, " ms）")), /* @__PURE__ */ skillnetElement("div", { className: "dsh-embedding-actions" }, /* @__PURE__ */ skillnetElement("button", { type: "button", className: "dsh-workbench-action", onClick: dismiss, disabled: !canClose }, "取消"), /* @__PURE__ */ skillnetElement("button", { type: "submit", className: "primary-button", disabled: Boolean(phase), "aria-busy": phase === "checking" || phase === "saving" }, (phase === "checking" || phase === "saving") && /* @__PURE__ */ skillnetElement(LoaderCircle, { size: 15, className: "dsh-progress-icon", "aria-hidden": "true" }), phase === "checking" ? "正在验证连接…" : phase === "saving" ? "正在保存…" : submitLabel[mode]))))
+    )), /* @__PURE__ */ skillnetElement("small", { id: headingId + "-key-help" }, optionalEmbeddingKey))), /* @__PURE__ */ skillnetElement("footer", { className: "dsh-embedding-footer" }, error && /* @__PURE__ */ skillnetElement("p", { className: "dsh-embedding-feedback is-error", role: "alert" }, /* @__PURE__ */ skillnetElement(CircleAlert, { size: 15, strokeWidth: 1.9, "aria-hidden": "true" }), /* @__PURE__ */ skillnetElement("span", null, error)), result && /* @__PURE__ */ skillnetElement("p", { className: "dsh-embedding-feedback is-success", role: "status" }, /* @__PURE__ */ skillnetElement(Check, { size: 15, strokeWidth: 2.1, "aria-hidden": "true" }), /* @__PURE__ */ skillnetElement("span", null, "已连接（", result.dimensions, " 维，", result.ms, " ms）")), /* @__PURE__ */ skillnetElement("div", { className: "dsh-embedding-actions" }, /* @__PURE__ */ skillnetElement("button", { type: "button", className: "dsh-workbench-action", onClick: dismiss, disabled: !canClose }, "取消"), /* @__PURE__ */ skillnetElement("button", { type: "submit", className: "primary-button", disabled: Boolean(phase), "aria-busy": phase === "checking" || phase === "saving" }, (phase === "checking" || phase === "saving") && /* @__PURE__ */ skillnetElement(LoaderCircle, { size: 15, className: "dsh-progress-icon", "aria-hidden": "true" }), phase === "checking" ? "正在验证连接…" : phase === "saving" ? "正在保存…" : submitLabel[mode]))))
   );
 }
 
@@ -5336,6 +5355,7 @@ function UsageDialog({ libraryId, libraryName, onClose, onSkill, onRelation }) {
 
 // client/ModelChoice.tsx
 var import_react18 = require("react");
+var customAnalysisModel = "自定义分析模型";
 function ModelChoice({ value, onChange, onLoad, showRefresh = true }) {
   const [contexts, setContexts] = (0, import_react18.useState)(null);
   const [error, setError] = (0, import_react18.useState)("");
@@ -5353,9 +5373,9 @@ function ModelChoice({ value, onChange, onLoad, showRefresh = true }) {
     void load();
   }, []);
   const model = contexts?.default;
-  const selected = value.modelSource === "sdk" ? "独立模型 API" : value.sessionId ? contexts?.sessions.find((item) => item.sessionId === value.sessionId) : null;
-  const title = typeof selected === "string" ? selected : selected ? `${selected.title}${selected.selection ? ` / ${selected.selection.model}` : ""}` : `DSH 默认模型${model ? ` / ${model.model}` : ""}`;
-  return /* @__PURE__ */ skillnetElement("div", { className: "dsh-model-choice" }, /* @__PURE__ */ skillnetElement("label", { className: "collection-control dsh-model-label" }, /* @__PURE__ */ skillnetElement("span", null, "使用模型"), /* @__PURE__ */ skillnetElement(Select, { "aria-label": "使用模型", title, value: value.modelSource === "sdk" ? "sdk" : value.sessionId || "", onValueChange: (value2) => onChange(value2 === "sdk" ? { modelSource: "sdk" } : { sessionId: value2 || void 0 }) }, /* @__PURE__ */ skillnetElement("option", { value: "" }, "DSH 默认模型", model ? ` / ${model.model}` : ""), contexts?.sessions.map((item) => /* @__PURE__ */ skillnetElement("option", { key: item.sessionId, value: item.sessionId }, item.title, item.selection ? ` / ${item.selection.model}` : "")), /* @__PURE__ */ skillnetElement("option", { value: "sdk" }, "独立模型 API"))), showRefresh && /* @__PURE__ */ skillnetElement("button", { type: "button", onClick: () => void load() }, "刷新对话"), error && /* @__PURE__ */ skillnetElement("span", { role: "alert" }, error));
+  const session = value.sessionId && contexts?.sessions.find((item) => item.sessionId === value.sessionId);
+  const title = value.modelSource === "sdk" ? customAnalysisModel : session ? `${session.title}${session.selection ? ` / ${session.selection.model}` : ""}` : `DSH 默认模型${model ? ` / ${model.model}` : ""}`;
+  return /* @__PURE__ */ skillnetElement("div", { className: "dsh-model-choice" }, /* @__PURE__ */ skillnetElement("label", { className: "collection-control dsh-model-label" }, /* @__PURE__ */ skillnetElement("span", null, "使用模型"), /* @__PURE__ */ skillnetElement(Select, { "aria-label": "使用模型", title, value: value.modelSource === "sdk" ? "sdk" : value.sessionId || "", onValueChange: (value2) => onChange(value2 === "sdk" ? { modelSource: "sdk" } : { sessionId: value2 || void 0 }) }, /* @__PURE__ */ skillnetElement("option", { value: "" }, "DSH 默认模型", model ? ` / ${model.model}` : ""), contexts?.sessions.map((item) => /* @__PURE__ */ skillnetElement("option", { key: item.sessionId, value: item.sessionId }, item.title, item.selection ? ` / ${item.selection.model}` : "")), /* @__PURE__ */ skillnetElement("option", { value: "sdk" }, customAnalysisModel))), showRefresh && /* @__PURE__ */ skillnetElement("button", { type: "button", onClick: () => void load() }, "刷新对话"), error && /* @__PURE__ */ skillnetElement("span", { role: "alert" }, error));
 }
 
 // client/TaskList.tsx
@@ -5839,7 +5859,7 @@ var jobKey = (context, action) => JSON.stringify([context.library?.sourcePath, a
 function ModelOperationDialog({ context, target, disabled, onClose, onConfirm }) {
   const dialog = (0, import_react22.useRef)(null);
   const pending = (0, import_react22.useRef)(false);
-  const [model, setModel] = (0, import_react22.useState)(target.modelSource === "sdk" ? "独立模型 API" : target.sessionId ? "所选 DSH 对话的模型" : "DSH 默认模型");
+  const [model, setModel] = (0, import_react22.useState)(target.modelSource === "sdk" ? customAnalysisModel : target.sessionId ? "所选 DSH 对话的模型" : "DSH 默认模型");
   (0, import_react22.useEffect)(() => {
     const element = dialog.current;
     element?.showModal();
@@ -6284,7 +6304,7 @@ function CreatePage({ active: active2, target, onTarget }) {
   const locked = submitting || running3 || Boolean(pendingTaskId);
   const content = inputs[type];
   const selectedModel = target.sessionId ? contexts?.sessions.find((item) => item.sessionId === target.sessionId) : null;
-  const modelLabel = target.modelSource === "sdk" ? "独立模型 API" : selectedModel?.selection?.model || !target.sessionId && contexts?.default?.model || (target.sessionId ? "所选 DSH 对话的模型" : "DSH 默认模型");
+  const modelLabel = target.modelSource === "sdk" ? customAnalysisModel : selectedModel?.selection?.model || !target.sessionId && contexts?.default?.model || (target.sessionId ? "所选 DSH 对话的模型" : "DSH 默认模型");
   (0, import_react23.useEffect)(() => () => readController.current?.abort(), []);
   (0, import_react23.useEffect)(() => {
     if (!active2 || !scrollToDraft) return;
@@ -7034,7 +7054,7 @@ var import_react30 = require("react");
 
 // client/SettingsDiagnostics.tsx
 var import_react28 = require("react");
-var names2 = { environment: "Python 环境", catalog: "目录服务", github: "GitHub", embedding: "向量接口", llm: "独立模型接口" };
+var names2 = { environment: "Python 环境", catalog: "目录服务", github: "GitHub", embedding: "向量接口", llm: "分析模型接口" };
 var free = ["environment", "catalog", "github"];
 function DiagnosticResults({ results }) {
   const items = Object.entries(results).map(([key, row]) => {
@@ -7347,19 +7367,47 @@ function PluginUpdateCard({ stateOverride } = {}) {
 }
 
 // client/Settings.tsx
-var primaryGroup = ["向量模型", [["embedding_base_url", "接口地址"], ["embedding_model", "模型名称"], ["embedding_api_key", "API 密钥", true]]];
-var advancedGroups = [
-  ["独立模型 API", [["base_url", "OpenAI 兼容接口地址"], ["model", "模型名称"], ["api_key", "API 密钥", true]]],
-  ["独立路由 API", [["explorer_base_url", "DeepSeek Messages 接口地址"], ["explorer_model", "模型名称"], ["explorer_api_key", "API 密钥", true]]],
-  ["GitHub 与目录服务", [["github_token", "GitHub 访问令牌", true], ["github_mirror", "GitHub 下载镜像"], ["skillnet_api_url", "SkillNet 目录服务地址"]]]
-];
-var advancedKeys = [...advancedGroups.flatMap(([, items]) => items.map(([key]) => key)), "json_mode"];
-var groupIcons = {
-  "向量模型": Layers,
-  "独立模型 API": Bot,
-  "独立路由 API": Route,
-  "GitHub 与目录服务": Globe
+var primaryGroup = {
+  label: "向量模型",
+  icon: Layers,
+  diagnostic: "embedding",
+  fields: [
+    { key: "embedding_base_url", label: "接口地址" },
+    { key: "embedding_model", label: "模型名称" },
+    { key: "embedding_api_key", label: "API 密钥", secret: true, hint: optionalEmbeddingKey }
+  ]
 };
+var modelGroups = [
+  {
+    label: "建图、创建与评估",
+    icon: Bot,
+    diagnostic: "llm",
+    fields: [
+      { key: "base_url", label: "接口地址", hint: "兼容 OpenAI Chat Completions API。" },
+      { key: "model", label: "模型名称" },
+      { key: "api_key", label: "API 密钥", secret: true }
+    ]
+  },
+  {
+    label: "技能路由",
+    icon: Route,
+    fields: [
+      { key: "explorer_base_url", label: "接口地址", hint: "兼容 DeepSeek Messages API。" },
+      { key: "explorer_model", label: "模型名称" },
+      { key: "explorer_api_key", label: "API 密钥", secret: true }
+    ]
+  }
+];
+var catalogGroup = {
+  label: "GitHub 与目录服务",
+  icon: Globe,
+  fields: [
+    { key: "github_token", label: "GitHub 访问令牌", secret: true },
+    { key: "github_mirror", label: "GitHub 下载镜像", hint: "匿名下载失败时，使用此镜像重试。" },
+    { key: "skillnet_api_url", label: "SkillNet 目录服务地址", hint: "留空时使用默认目录服务。" }
+  ]
+};
+var advancedKeys = [...modelGroups, catalogGroup].flatMap((group) => group.fields.map((field) => field.key)).concat("json_mode");
 var requiredDependencies = /* @__PURE__ */ new Set(["graph", "dsh"]);
 var dependencies = { graph: "图谱组件", dsh: "DSH 探索器" };
 function Settings({ active: active2, onCatalogChanged }) {
@@ -7427,7 +7475,7 @@ function Settings({ active: active2, onCatalogChanged }) {
   }
   function savedValue(key, secret = false) {
     const field = settings?.fields[key];
-    if (secret || key === "skillnet_api_url" && field?.source === "default") return "";
+    if (secret || field?.source === "default" && key !== "json_mode") return "";
     return String(field?.value ?? (key === "json_mode" ? "auto" : ""));
   }
   const setValue = (group, key, value, secret = false) => {
@@ -7461,51 +7509,58 @@ function Settings({ active: active2, onCatalogChanged }) {
       setFeedback((previous) => ({ ...previous, [group]: void 0 }));
     } }, "取消"), /* @__PURE__ */ skillnetElement("button", { type: "submit", className: "primary-button", disabled }, savingGroup === group ? "正在保存…" : "保存"))));
   }
-  const renderGroup = ([label, items], wide = false) => {
-    const Icon2 = groupIcons[label] || Layers;
-    const isPrimary = label === "向量模型";
-    const keys = items.map(([key]) => key);
-    const requireEmbedding = isPrimary && items.some(([key, , secret]) => (values[key] ?? savedValue(key, secret)).trim());
-    return /* @__PURE__ */ skillnetElement("section", { className: `dsh-card${wide ? " is-wide" : ""}`, key: label }, /* @__PURE__ */ skillnetElement("header", null, /* @__PURE__ */ skillnetElement("div", { className: "dsh-settings-card-title" }, /* @__PURE__ */ skillnetElement("span", { className: "dsh-settings-card-icon", "data-primary": isPrimary ? "true" : void 0, "aria-hidden": "true" }, /* @__PURE__ */ skillnetElement(Icon2, { size: 15, strokeWidth: 1.85 })), /* @__PURE__ */ skillnetElement("h2", null, label)), settingsDiagnostics && active2 && (label === "独立模型 API" || isPrimary) && /* @__PURE__ */ skillnetElement(DiagnosticCheck, { kind: isPrimary ? "embedding" : "llm", disabled: disabled || keys.some(isEdited), compact: true })), isPrimary && /* @__PURE__ */ skillnetElement("p", { className: "dsh-settings-help" }, embeddingHelp), renderEditor(label, keys, /* @__PURE__ */ skillnetElement(React.Fragment, null, /* @__PURE__ */ skillnetElement("div", { className: wide ? "dsh-settings-fields-grid" : "dsh-settings-fields-stack" }, items.map(([key, name, secret]) => {
-      const fieldId = id + "-" + key;
-      const field = settings?.fields[key];
-      const originChanged = key === "embedding_api_key" && isEdited("embedding_base_url") && !sameEmbeddingOrigin(savedValue("embedding_base_url"), values.embedding_base_url);
-      const configured = secret && field?.value === true && !originChanged;
-      const clearing = clearSecrets.includes(key);
-      let placeholder = isPrimary ? embeddingPlaceholders[key] : void 0;
-      if (configured && !clearing) placeholder = isPrimary ? savedEmbeddingKey : "留空以保留现有值";
-      if (key === "skillnet_api_url") placeholder = "留空使用默认目录服务";
-      return /* @__PURE__ */ skillnetElement("div", { className: `dsh-settings-field${wide && secret && label === "向量模型" ? " is-full" : ""}`, key }, /* @__PURE__ */ skillnetElement("label", { htmlFor: fieldId }, name), /* @__PURE__ */ skillnetElement(
-        "input",
-        {
-          id: fieldId,
-          type: secret ? "password" : "text",
-          autoComplete: secret ? "new-password" : "off",
-          inputMode: key === "embedding_base_url" ? "url" : void 0,
-          required: requireEmbedding && !secret,
-          pattern: requireEmbedding && !secret ? ".*\\S.*" : void 0,
-          maxLength: 4096,
-          disabled: disabled || clearing,
-          value: values[key] ?? savedValue(key, secret),
-          placeholder,
-          onChange: (event) => setValue(label, key, event.target.value, secret)
-        }
-      ), key === "github_mirror" && /* @__PURE__ */ skillnetElement("small", null, "匿名下载失败时，使用此镜像重试。"), configured && /* @__PURE__ */ skillnetElement("label", { className: "dsh-clear" }, /* @__PURE__ */ skillnetElement(
-        "input",
-        {
-          type: "checkbox",
-          disabled,
-          checked: clearing,
-          onChange: (event) => {
-            const checked = event.currentTarget.checked;
-            setFeedback((previous) => ({ ...previous, [label]: void 0 }));
-            setClearSecrets((previous) => checked ? [...previous, key] : previous.filter((item) => item !== key));
+  function renderGroup(group) {
+    const { label, fields, icon: Icon2, diagnostic } = group;
+    const isPrimary = group === primaryGroup;
+    const wide = !modelGroups.includes(group);
+    const Heading = wide ? "h2" : "h3";
+    const keys = fields.map((field) => field.key);
+    const requireEmbedding = isPrimary && fields.some(({ key, secret }) => (values[key] ?? savedValue(key, secret)).trim());
+    const usesAnalysisKey = diagnostic === "llm" && !clearSecrets.includes("api_key") && (values.api_key?.trim() || settings?.fields.api_key?.value === true);
+    return /* @__PURE__ */ skillnetElement("section", { className: "dsh-card", key: label }, /* @__PURE__ */ skillnetElement("header", null, /* @__PURE__ */ skillnetElement("div", { className: "dsh-settings-card-title" }, /* @__PURE__ */ skillnetElement("span", { className: "dsh-settings-card-icon", "data-primary": isPrimary ? "true" : void 0, "aria-hidden": "true" }, /* @__PURE__ */ skillnetElement(Icon2, { size: 15, strokeWidth: 1.85 })), /* @__PURE__ */ skillnetElement(Heading, null, label)), settingsDiagnostics && active2 && diagnostic && /* @__PURE__ */ skillnetElement(DiagnosticCheck, { kind: diagnostic, disabled: disabled || keys.some(isEdited), compact: true })), isPrimary && /* @__PURE__ */ skillnetElement("p", { className: "dsh-settings-help" }, embeddingHelp), renderEditor(
+      label,
+      keys,
+      /* @__PURE__ */ skillnetElement("div", { className: wide ? "dsh-settings-fields-grid" : "dsh-settings-fields-stack" }, fields.map(({ key, label: name, secret, hint }) => {
+        const fieldId = id + "-" + key;
+        const field = settings?.fields[key];
+        const originChanged = key === "embedding_api_key" && isEdited("embedding_base_url") && !sameEmbeddingOrigin(savedValue("embedding_base_url"), values.embedding_base_url);
+        const configured = secret && field?.value === true && !originChanged;
+        const clearing = clearSecrets.includes(key);
+        const placeholder = configured && !clearing ? savedKeyPlaceholder : void 0;
+        const defaultHint = usesAnalysisKey && field?.source === "default" && typeof field.value === "string" && field.value && !values[key] ? `默认使用 ${field.value}。` : "";
+        return /* @__PURE__ */ skillnetElement("div", { className: `dsh-settings-field${isPrimary && secret ? " is-full" : ""}`, key }, /* @__PURE__ */ skillnetElement("label", { htmlFor: fieldId }, name), /* @__PURE__ */ skillnetElement(
+          "input",
+          {
+            id: fieldId,
+            type: secret ? "password" : "text",
+            autoComplete: secret ? "new-password" : "off",
+            "aria-describedby": hint || defaultHint ? fieldId + "-hint" : void 0,
+            inputMode: key.endsWith("_url") || key === "github_mirror" ? "url" : void 0,
+            required: requireEmbedding && !secret,
+            pattern: requireEmbedding && !secret ? ".*\\S.*" : void 0,
+            maxLength: 4096,
+            disabled: disabled || clearing,
+            value: values[key] ?? savedValue(key, secret),
+            placeholder,
+            onChange: (event) => setValue(label, key, event.target.value, secret)
           }
-        }
-      ), "清除已保存的密钥"));
-    })))));
-  };
-  return /* @__PURE__ */ skillnetElement("main", { className: "dsh-page dsh-settings-page", hidden: !active2 }, /* @__PURE__ */ skillnetElement("header", { className: "dsh-settings-head" }, /* @__PURE__ */ skillnetElement("div", null, /* @__PURE__ */ skillnetElement("h1", null, "设置"), /* @__PURE__ */ skillnetElement("p", null, "SkillNet 默认使用 DSH 提供的模型。")), settingsDiagnostics && active2 && /* @__PURE__ */ skillnetElement(DiagnosticCheck, { kind: "network", disabled: disabled || isEdited("github_token") || isEdited("skillnet_api_url") })), reading && /* @__PURE__ */ skillnetElement("p", { className: "dsh-settings-read", role: "status" }, "正在读取设置…"), readError && /* @__PURE__ */ skillnetElement("div", { className: "dsh-settings-read" }, /* @__PURE__ */ skillnetElement("span", { role: "alert" }, readError), /* @__PURE__ */ skillnetElement("button", { type: "button", onClick: () => setReadRevision((value) => value + 1) }, "重新读取")), missingDependencies.length > 0 && /* @__PURE__ */ skillnetElement("div", { className: "dsh-settings-toolbar" }, /* @__PURE__ */ skillnetElement("div", { className: "dsh-checks", "aria-label": "依赖状态" }, missingDependencies.map(([name]) => /* @__PURE__ */ skillnetElement("span", { key: name, "data-ready": false }, dependencies[name] || name, " 未安装")))), /* @__PURE__ */ skillnetElement("div", { className: "dsh-settings-primary" }, renderGroup(primaryGroup, true)), /* @__PURE__ */ skillnetElement("details", { className: "dsh-settings-advanced" }, /* @__PURE__ */ skillnetElement("summary", null, /* @__PURE__ */ skillnetElement(ChevronRight, { size: 15, strokeWidth: 1.9, className: "dsh-disclosure-chevron", "aria-hidden": "true" }), /* @__PURE__ */ skillnetElement("span", { className: "dsh-settings-advanced-title" }, "高级设置"), /* @__PURE__ */ skillnetElement("span", { className: "dsh-settings-advanced-note" }, "独立模型接口、下载镜像与结构化输出"), hasCustomAdvanced && /* @__PURE__ */ skillnetElement("span", { className: "dsh-settings-advanced-tag" }, "已自定义")), /* @__PURE__ */ skillnetElement("div", { className: "dsh-settings-advanced-body" }, /* @__PURE__ */ skillnetElement("div", { className: "dsh-settings-grid" }, advancedGroups.map((group, index) => renderGroup(group, index === advancedGroups.length - 1))), /* @__PURE__ */ skillnetElement("div", { className: "dsh-settings-protocol" }, renderEditor("结构化输出", ["json_mode"], /* @__PURE__ */ skillnetElement("label", null, /* @__PURE__ */ skillnetElement("span", { className: "dsh-settings-protocol-label" }, /* @__PURE__ */ skillnetElement(Braces, { size: 14, strokeWidth: 1.85, "aria-hidden": "true" }), "结构化输出"), /* @__PURE__ */ skillnetElement(Select, { "aria-label": "结构化输出", disabled, value: values.json_mode ?? savedValue("json_mode"), onValueChange: (value) => setValue("结构化输出", "json_mode", value) }, /* @__PURE__ */ skillnetElement("option", { value: "auto" }, "自动"), /* @__PURE__ */ skillnetElement("option", { value: "on" }, "严格 JSON Schema"), /* @__PURE__ */ skillnetElement("option", { value: "off" }, "关闭"))))))), /* @__PURE__ */ skillnetElement(PluginUpdateCard, null));
+        ), (hint || defaultHint) && /* @__PURE__ */ skillnetElement("small", { id: fieldId + "-hint" }, hint, hint && defaultHint ? " " : "", defaultHint), configured && /* @__PURE__ */ skillnetElement("label", { className: "dsh-clear" }, /* @__PURE__ */ skillnetElement(
+          "input",
+          {
+            type: "checkbox",
+            disabled,
+            checked: clearing,
+            onChange: (event) => {
+              const checked = event.currentTarget.checked;
+              setFeedback((previous) => ({ ...previous, [label]: void 0 }));
+              setClearSecrets((previous) => checked ? [...previous, key] : previous.filter((item) => item !== key));
+            }
+          }
+        ), "清除已保存的密钥"));
+      }))
+    ));
+  }
+  return /* @__PURE__ */ skillnetElement("main", { className: "dsh-page dsh-settings-page", hidden: !active2 }, /* @__PURE__ */ skillnetElement("header", { className: "dsh-settings-head" }, /* @__PURE__ */ skillnetElement("h1", null, "设置"), settingsDiagnostics && active2 && /* @__PURE__ */ skillnetElement(DiagnosticCheck, { kind: "network", disabled: disabled || isEdited("github_token") || isEdited("skillnet_api_url") })), reading && /* @__PURE__ */ skillnetElement("p", { className: "dsh-settings-read", role: "status" }, "正在读取设置…"), readError && /* @__PURE__ */ skillnetElement("div", { className: "dsh-settings-read" }, /* @__PURE__ */ skillnetElement("span", { role: "alert" }, readError), /* @__PURE__ */ skillnetElement("button", { type: "button", onClick: () => setReadRevision((value) => value + 1) }, "重新读取")), missingDependencies.length > 0 && /* @__PURE__ */ skillnetElement("div", { className: "dsh-settings-toolbar" }, /* @__PURE__ */ skillnetElement("div", { className: "dsh-checks", "aria-label": "依赖状态" }, missingDependencies.map(([name]) => /* @__PURE__ */ skillnetElement("span", { key: name, "data-ready": false }, dependencies[name] || name, " 未安装")))), /* @__PURE__ */ skillnetElement("div", { className: "dsh-settings-primary" }, renderGroup(primaryGroup)), /* @__PURE__ */ skillnetElement("details", { className: "dsh-settings-advanced" }, /* @__PURE__ */ skillnetElement("summary", null, /* @__PURE__ */ skillnetElement(ChevronRight, { size: 15, strokeWidth: 1.9, className: "dsh-disclosure-chevron", "aria-hidden": "true" }), /* @__PURE__ */ skillnetElement("span", { className: "dsh-settings-advanced-title" }, "高级设置"), /* @__PURE__ */ skillnetElement("span", { className: "dsh-settings-advanced-note" }, "模型接口、下载镜像与结构化输出"), hasCustomAdvanced && /* @__PURE__ */ skillnetElement("span", { className: "dsh-settings-advanced-tag" }, "已自定义")), /* @__PURE__ */ skillnetElement("div", { className: "dsh-settings-advanced-body" }, /* @__PURE__ */ skillnetElement("section", { className: "dsh-settings-models", "aria-labelledby": id + "-models" }, /* @__PURE__ */ skillnetElement("h2", { id: id + "-models" }, "自定义模型接口"), /* @__PURE__ */ skillnetElement("p", { className: "dsh-settings-help" }, "默认使用 DSH 模型，可按任务单独配置接口。"), /* @__PURE__ */ skillnetElement("div", { className: "dsh-settings-grid" }, modelGroups.map(renderGroup))), renderGroup(catalogGroup), /* @__PURE__ */ skillnetElement("div", { className: "dsh-settings-protocol" }, renderEditor("结构化输出", ["json_mode"], /* @__PURE__ */ skillnetElement("label", null, /* @__PURE__ */ skillnetElement("span", { className: "dsh-settings-protocol-label" }, /* @__PURE__ */ skillnetElement(Braces, { size: 14, strokeWidth: 1.85, "aria-hidden": "true" }), "结构化输出"), /* @__PURE__ */ skillnetElement(Select, { "aria-label": "结构化输出", disabled, value: values.json_mode ?? savedValue("json_mode"), onValueChange: (value) => setValue("结构化输出", "json_mode", value) }, /* @__PURE__ */ skillnetElement("option", { value: "auto" }, "自动"), /* @__PURE__ */ skillnetElement("option", { value: "on" }, "严格 JSON Schema"), /* @__PURE__ */ skillnetElement("option", { value: "off" }, "关闭"))))))), /* @__PURE__ */ skillnetElement(PluginUpdateCard, null));
 }
 
 // client/chat/QuickSkills.tsx
@@ -12976,6 +13031,7 @@ body[data-ds-dark-theme] .skillnet-shell {
 .skillnet-shell .dsh-embedding-dialog > header p { font-size: 13.5px; line-height: 1.55; margin-top: 6px; }
 .skillnet-shell .dsh-embedding-dialog fieldset { min-width: 0; display: grid; gap: 14px; border: 0; margin: 0; padding: 0; }
 .skillnet-shell .dsh-embedding-field { display: grid; gap: 6px; min-width: 0; }
+.skillnet-shell .dsh-embedding-field > small { color: var(--sn-dialog-secondary); }
 .skillnet-shell .dsh-embedding-field > label,
 .skillnet-shell .dsh-embedding-field > span {
   font-size: 13px; font-weight: 600; color: var(--sn-dialog-text);
@@ -13143,12 +13199,10 @@ body[data-ds-dark-theme] .skillnet-shell {
 .skillnet-shell .dsh-latest-task { margin-top: 8px; }
 
 .skillnet-shell .dsh-settings-page { width: min(100%, 880px); margin: 0 auto; padding: 26px 24px 14px; }
-.skillnet-shell .dsh-settings-page > header h1 { margin: 0 0 6px; }
-.skillnet-shell .dsh-settings-page > header p { margin: 0; color: var(--sn-dialog-secondary); }
 .skillnet-shell .dsh-settings-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin-bottom: 0; }
 .skillnet-shell .dsh-settings-page .dsh-card { margin: 0; padding: 18px 20px; background: var(--sn-dialog-surface); border-color: var(--sn-dialog-border); }
 .skillnet-shell .dsh-settings-page .dsh-card > header { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; }
-.skillnet-shell .dsh-settings-page .dsh-card h2 { margin: 0; font-size: 15.5px; }
+.skillnet-shell .dsh-settings-page .dsh-card :is(h2, h3) { margin: 0; font-size: 15.5px; }
 .skillnet-shell .dsh-settings-page .dsh-card > header span,
 .skillnet-shell .dsh-settings-page .dsh-checks span { border-radius: 5px; padding: 2px 7px; background: var(--sn-dialog-muted); color: var(--sn-dialog-secondary); font-size: 12px; }
 .skillnet-shell .dsh-settings-field { display: grid; gap: 5px; margin-top: 9px; }
@@ -13825,10 +13879,7 @@ body[data-ds-dark-theme] .skillnet-shell .dsh-setup-progress {
 /* Settings page header breathing room & elevated status bar */
 .skillnet-shell .dsh-settings-page > header { margin-bottom: 20px; }
 .skillnet-shell .dsh-settings-page > header h1 {
-  margin: 0 0 8px; font-size: 24px; font-weight: 650; line-height: 1.3;
-}
-.skillnet-shell .dsh-settings-page > header p {
-  margin: 0; font-size: 14px; line-height: 1.6; color: var(--sn-dialog-secondary);
+  margin: 0; font-size: 24px; font-weight: 650; line-height: 1.3;
 }
 .skillnet-shell .dsh-settings-page .dsh-settings-toolbar {
   padding: 12px 16px; margin-bottom: 20px; row-gap: 10px;
@@ -15077,15 +15128,12 @@ body[data-ds-dark-theme] .skillnet-shell .dsh-build-strip {
   align-items: center;
   gap: 6px;
 }
-.skillnet-shell .dsh-settings-grid .dsh-card.is-wide {
-  grid-column: 1 / -1;
-}
-.skillnet-shell .dsh-settings-grid .dsh-card.is-wide .dsh-settings-fields-grid {
+.skillnet-shell .dsh-settings-advanced .dsh-settings-fields-grid {
   grid-template-columns: repeat(3, minmax(0, 1fr));
 }
-@media (max-width: 720px) {
+@container skillnet-panel (max-width: 720px) {
   .skillnet-shell .dsh-settings-fields-grid,
-  .skillnet-shell .dsh-settings-grid .dsh-card.is-wide .dsh-settings-fields-grid {
+  .skillnet-shell .dsh-settings-advanced .dsh-settings-fields-grid {
     grid-template-columns: 1fr;
   }
 }
@@ -15093,6 +15141,29 @@ body[data-ds-dark-theme] .skillnet-shell .dsh-build-strip {
   margin: 0 0 12px;
   color: var(--sn-dialog-secondary);
   font-size: 13px;
+}
+.skillnet-shell .dsh-settings-models > h2 {
+  margin: 0 0 4px;
+  color: var(--sn-dialog-text);
+  font-size: 16px;
+  font-weight: 600;
+}
+.skillnet-shell .dsh-settings-models .dsh-card > header {
+  min-height: 32px;
+}
+.skillnet-shell .dsh-settings-page .dsh-diagnostic button {
+  white-space: nowrap;
+}
+@container skillnet-panel (min-width: 680px) {
+  .skillnet-shell .dsh-settings-models .dsh-card {
+    display: grid;
+    grid-row: span 2;
+    grid-template-rows: subgrid;
+    row-gap: 12px;
+  }
+  .skillnet-shell .dsh-settings-models .dsh-card > header {
+    margin-bottom: 0;
+  }
 }
 .skillnet-shell .dsh-settings-advanced {
   margin-top: 14px;

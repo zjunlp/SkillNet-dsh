@@ -2,7 +2,7 @@ import React, { useEffect, useId, useRef, useState } from 'react'
 import { AlertCircle, Check, Eye, EyeOff, Loader2 } from 'lucide-react'
 import { api } from './api'
 import { DialogHeader } from './DialogHeader'
-import { embeddingHelp, embeddingPlaceholders, embeddingSummary, sameEmbeddingOrigin, savedEmbeddingKey } from './embeddingSettings'
+import { embeddingHelp, embeddingSummary, optionalEmbeddingKey, sameEmbeddingOrigin, savedKeyPlaceholder } from './embeddingSettings'
 import type { EmbeddingSummary } from './embeddingSettings'
 
 export type EmbeddingSetupMode = 'build' | 'update' | 'configure'
@@ -107,10 +107,10 @@ export function EmbeddingSetupDialog({ mode, initial, onClose, onSaved }: {
       <fieldset disabled={Boolean(phase)}>
         <label className="dsh-embedding-field"><span>接口地址</span>
           <input ref={address} type="text" inputMode="url" autoComplete="off" required maxLength={4096}
-            value={baseUrl} placeholder={embeddingPlaceholders.embedding_base_url} onChange={event => updateEndpoint(event.target.value)} />
+            value={baseUrl} onChange={event => updateEndpoint(event.target.value)} />
         </label>
         <label className="dsh-embedding-field"><span>模型名称</span>
-          <input value={model} autoComplete="off" required maxLength={4096} placeholder={embeddingPlaceholders.embedding_model}
+          <input value={model} autoComplete="off" required maxLength={4096}
             onChange={event => { setModel(event.target.value); setError('') }} />
         </label>
         <div className="dsh-embedding-field">
@@ -118,12 +118,13 @@ export function EmbeddingSetupDialog({ mode, initial, onClose, onSaved }: {
           <div className="dsh-embedding-secret-wrap">
             <input id={`${headingId}-key`} type={showKey ? 'text' : 'password'} autoComplete="off" value={key} maxLength={4096}
               onChange={event => { setKey(event.target.value); setError('') }}
-              placeholder={reuseKey ? savedEmbeddingKey : embeddingPlaceholders.embedding_api_key} />
+              aria-describedby={headingId + '-key-help'} placeholder={reuseKey ? savedKeyPlaceholder : undefined} />
             <button type="button" className="dsh-embedding-reveal" onClick={() => setShowKey(value => !value)}
               aria-label={showKey ? '隐藏密钥' : '显示密钥'} title={showKey ? '隐藏密钥' : '显示密钥'}>
               {showKey ? <EyeOff size={15} strokeWidth={1.8} aria-hidden="true" /> : <Eye size={15} strokeWidth={1.8} aria-hidden="true" />}
             </button>
           </div>
+          <small id={headingId + '-key-help'}>{optionalEmbeddingKey}</small>
         </div>
       </fieldset>
       <footer className="dsh-embedding-footer">

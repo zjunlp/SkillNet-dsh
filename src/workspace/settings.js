@@ -71,7 +71,7 @@ export function createWorkspaceSettings(ctx, run, home, { read, save, serial }, 
       if (settings.model !== expected.model || settings.base_url !== expected.baseUrl) {
         const { fields } = await run({ action: 'settings', _settings: settings }, signal);
         if (fields.model?.value !== expected.model || fields.base_url?.value !== expected.baseUrl) {
-          throw new Error('独立评估模型配置已改变，请恢复本批次所用的模型配置后再继续。');
+          throw new Error('自定义分析模型配置已改变，请恢复本批次使用的模型名称和接口地址。');
         }
       }
     }

@@ -1,0 +1,437 @@
+/* Live graph build progress bar in graph panel */
+.skillnet-shell .dsh-build-strip {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 14px;
+  border-bottom: 1px solid color-mix(in srgb, var(--sn-positive) 18%, var(--sn-dialog-border));
+  background: color-mix(in srgb, var(--sn-positive-bg) 52%, var(--sn-dialog-surface));
+}
+body[data-ds-dark-theme] .skillnet-shell .dsh-build-strip {
+  background: color-mix(in srgb, var(--sn-positive-bg) 75%, var(--sn-dialog-surface));
+}
+.skillnet-shell .dsh-build-strip button.dsh-build-strip-main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 9px;
+  min-height: 28px;
+  height: auto;
+  padding: 2px 4px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--sn-dialog-text);
+  font: inherit;
+  font-size: 12.5px;
+  text-align: start;
+  box-shadow: none;
+  cursor: pointer;
+}
+.skillnet-shell .dsh-build-strip button.dsh-build-strip-main:hover {
+  background: color-mix(in srgb, var(--sn-positive-bg) 65%, transparent);
+}
+.skillnet-shell .dsh-build-strip-main .dsh-progress-icon {
+  flex: none;
+  color: var(--sn-positive);
+}
+.skillnet-shell .dsh-build-strip-stage {
+  font-weight: 600;
+  color: var(--sn-dialog-text);
+  white-space: nowrap;
+}
+.skillnet-shell .dsh-build-strip-count,
+.skillnet-shell .dsh-build-strip-pct,
+.skillnet-shell .dsh-build-strip-time {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.skillnet-shell .dsh-build-strip-count {
+  color: var(--sn-positive);
+  font-weight: 600;
+}
+.skillnet-shell .dsh-build-strip-skill {
+  max-width: 150px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  padding: 1px 6px;
+  border-radius: 5px;
+  background: var(--sn-dialog-surface);
+  border: 1px solid var(--sn-dialog-border);
+  color: var(--sn-dialog-secondary);
+  font-size: 11.5px;
+}
+.skillnet-shell .dsh-build-strip-track {
+  flex: 1 1 88px;
+  min-width: 64px;
+  max-width: 180px;
+  height: 6px;
+  border-radius: 99px;
+  background: color-mix(in srgb, var(--sn-positive) 15%, var(--sn-dialog-muted));
+  overflow: hidden;
+}
+.skillnet-shell .dsh-build-strip-track > span {
+  display: block;
+  height: 100%;
+  border-radius: 99px;
+  background: var(--sn-primary);
+  transition: width 260ms ease;
+}
+.skillnet-shell .dsh-build-strip-pct {
+  font-weight: 600;
+  color: var(--sn-dialog-text);
+}
+.skillnet-shell .dsh-build-strip-chip {
+  padding: 1px 7px;
+  border-radius: 99px;
+  background: var(--sn-dialog-surface);
+  border: 1px solid var(--sn-dialog-border);
+  color: var(--sn-dialog-secondary);
+  font-size: 11.5px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.skillnet-shell .dsh-build-strip-warn {
+  padding: 1px 7px;
+  border-radius: 99px;
+  background: var(--sn-amber-bg);
+  color: var(--sn-amber);
+  font-size: 11.5px;
+  font-weight: 550;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.skillnet-shell .dsh-build-strip-time {
+  color: var(--sn-dialog-secondary);
+  font-size: 12px;
+}
+.skillnet-shell .dsh-build-strip-detail {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  margin-inline-start: auto;
+  color: var(--sn-positive);
+  font-weight: 550;
+  white-space: nowrap;
+}
+.skillnet-shell .dsh-build-strip button.dsh-build-strip-cancel {
+  flex: none;
+  height: 26px;
+  min-height: 26px;
+  padding: 0 9px;
+  border: 1px solid var(--sn-dialog-border);
+  border-radius: 6px;
+  background: var(--sn-dialog-surface);
+  color: var(--sn-dialog-secondary);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1;
+  box-shadow: none;
+}
+.skillnet-shell .dsh-build-strip button.dsh-build-strip-cancel:hover:not(:disabled) {
+  border-color: var(--sn-danger-border);
+  background: var(--sn-danger-bg);
+  color: var(--sn-danger);
+}
+.skillnet-shell .compact-workbench .graph-panel-actions button.dsh-graph-action[data-running="true"] {
+  background: var(--sn-positive-bg);
+  border-color: color-mix(in srgb, var(--sn-positive) 36%, var(--sn-dialog-border));
+  color: var(--sn-positive);
+}
+.skillnet-shell .compact-workbench .graph-panel-actions button.dsh-graph-action[data-running="true"]:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--sn-positive-bg) 82%, var(--sn-positive) 18%);
+  border-color: var(--sn-positive);
+}
+
+/* Live graph build monitor dialog */
+.skillnet-shell .dsh-use-dialog.dsh-build-dialog {
+  width: min(540px, calc(100vw - 32px));
+  max-height: min(86vh, 660px);
+  overflow: auto;
+  padding: 22px 24px 20px;
+}
+.skillnet-shell .dsh-use-dialog.dsh-build-dialog[open] {
+  display: grid;
+  gap: 16px;
+}
+.skillnet-shell .dsh-build-steps {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+}
+@media (max-width: 480px) {
+  .skillnet-shell .dsh-build-steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+.skillnet-shell .dsh-build-step {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 9px;
+  border-radius: 8px;
+  border: 1px solid var(--sn-dialog-border);
+  background: var(--sn-dialog-muted);
+  color: var(--sn-dialog-secondary);
+  font-size: 12px;
+  font-weight: 500;
+}
+.skillnet-shell .dsh-build-step-dot {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--sn-dialog-surface);
+  border: 1px solid var(--sn-dialog-border);
+  color: var(--sn-dialog-secondary);
+  font-size: 11px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.skillnet-shell .dsh-build-step[data-state="current"] {
+  border-color: color-mix(in srgb, var(--sn-positive) 42%, var(--sn-dialog-border));
+  background: var(--sn-positive-bg);
+  color: var(--sn-dialog-text);
+  font-weight: 600;
+}
+.skillnet-shell .dsh-build-step[data-state="current"] .dsh-build-step-dot {
+  border-color: var(--sn-primary);
+  background: var(--sn-primary);
+  color: var(--sn-primary-text);
+}
+.skillnet-shell .dsh-build-step[data-state="done"] {
+  background: var(--sn-dialog-surface);
+  color: var(--sn-positive);
+}
+.skillnet-shell .dsh-build-step[data-state="done"] .dsh-build-step-dot {
+  border-color: var(--sn-positive);
+  background: var(--sn-positive-bg);
+  color: var(--sn-positive);
+}
+.skillnet-shell .dsh-build-meter {
+  display: grid;
+  gap: 8px;
+  padding: 14px 16px;
+  border: 1px solid var(--sn-dialog-border);
+  border-radius: 10px;
+  background: var(--sn-dialog-muted);
+}
+.skillnet-shell .dsh-build-meter-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+}
+.skillnet-shell .dsh-build-meter-head strong {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--sn-dialog-text);
+}
+.skillnet-shell .dsh-build-meter-head span {
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--sn-positive);
+  font-variant-numeric: tabular-nums;
+}
+.skillnet-shell .dsh-build-meter-track {
+  height: 8px;
+  border-radius: 99px;
+  background: color-mix(in srgb, var(--sn-dialog-border) 75%, transparent);
+  overflow: hidden;
+}
+.skillnet-shell .dsh-build-meter-track > div {
+  height: 100%;
+  border-radius: 99px;
+  background: var(--sn-primary);
+  transition: width 260ms ease;
+}
+.skillnet-shell .dsh-build-meter-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+  font-size: 12px;
+  color: var(--sn-dialog-secondary);
+  font-variant-numeric: tabular-nums;
+}
+.skillnet-shell .dsh-build-meter-meta code {
+  padding: 1px 6px;
+  border-radius: 4px;
+  background: var(--sn-dialog-surface);
+  color: var(--sn-dialog-text);
+  font-size: 11.5px;
+}
+.skillnet-shell .dsh-build-metrics {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+@media (max-width: 520px) {
+  .skillnet-shell .dsh-build-metrics { grid-template-columns: 1fr; }
+}
+.skillnet-shell .dsh-build-metric {
+  display: grid;
+  align-content: start;
+  gap: 4px;
+  padding: 11px 12px;
+  border: 1px solid var(--sn-dialog-border);
+  border-radius: 10px;
+  background: var(--sn-dialog-surface);
+}
+.skillnet-shell .dsh-build-metric-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12px;
+  color: var(--sn-dialog-secondary);
+}
+.skillnet-shell .dsh-build-metric strong {
+  font-size: 16px;
+  font-weight: 650;
+  color: var(--sn-dialog-text);
+  font-variant-numeric: tabular-nums;
+}
+.skillnet-shell .dsh-build-metric small {
+  font-size: 11.5px;
+  line-height: 1.45;
+  color: var(--sn-dialog-secondary);
+  font-variant-numeric: tabular-nums;
+}
+.skillnet-shell .dsh-build-notice {
+  margin: 0;
+  padding: 10px 12px;
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  border: 1px solid var(--sn-dialog-border);
+  border-radius: 9px;
+  background: var(--sn-dialog-muted);
+  color: var(--sn-dialog-secondary);
+  font-size: 12.5px;
+  line-height: 1.55;
+}
+.skillnet-shell .dsh-build-notice.is-warn {
+  border-color: color-mix(in srgb, var(--sn-amber) 30%, var(--sn-dialog-border));
+  background: var(--sn-amber-bg);
+  color: var(--sn-amber);
+}
+.skillnet-shell .dsh-build-notice > svg { flex: none; margin-top: 2px; }
+.skillnet-shell .dsh-build-cache-hint {
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--sn-dialog-secondary);
+}
+.skillnet-shell .dsh-build-cache-hint > svg { flex: none; color: var(--sn-positive); }
+.skillnet-shell .dsh-build-dialog > footer.dsh-row {
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 2px;
+}
+
+/* Interrupted / failed graph build cache summary & rich history rows */
+.skillnet-shell .dsh-analyze-interrupted {
+  display: grid;
+  gap: 10px;
+  padding: 13px 14px;
+  border: 1px solid var(--sn-dialog-border);
+  border-radius: 9px;
+  background: var(--sn-dialog-muted);
+}
+.skillnet-shell .dsh-analyze-interrupted-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.skillnet-shell .dsh-analyze-interrupted-head strong {
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--sn-dialog-text);
+}
+.skillnet-shell .dsh-analyze-duration {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12px;
+  color: var(--sn-dialog-secondary);
+  font-variant-numeric: tabular-nums;
+}
+.skillnet-shell .dsh-analyze-cache-note {
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 1.55;
+  color: var(--sn-dialog-secondary);
+}
+.skillnet-shell .dsh-analyze-resume-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.skillnet-shell .dsh-use-dialog .dsh-analyze-resume-row button.primary-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 32px;
+  height: 32px;
+  padding: 0 13px;
+  font-size: 12.5px;
+  font-weight: 550;
+}
+.skillnet-shell .dsh-use-dialog .dsh-tasks .dsh-graph-history li button.dsh-history-row {
+  display: grid;
+  gap: 4px;
+  align-items: start;
+  justify-content: stretch;
+  text-align: start;
+  padding: 9px 12px;
+}
+.skillnet-shell .dsh-history-top {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+}
+.skillnet-shell .dsh-task-state {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 7px;
+  border-radius: 99px;
+  font-size: 11.5px;
+  font-weight: 550;
+  background: var(--sn-dialog-muted);
+  color: var(--sn-dialog-secondary);
+}
+.skillnet-shell .dsh-task-state[data-state="completed"] {
+  background: var(--sn-positive-bg);
+  color: var(--sn-positive);
+}
+.skillnet-shell .dsh-task-state[data-state="failed"] {
+  background: var(--sn-danger-bg);
+  color: var(--sn-danger);
+}
+.skillnet-shell .dsh-task-state[data-state="killed"] {
+  background: var(--sn-amber-bg);
+  color: var(--sn-amber);
+}
+.skillnet-shell .dsh-history-duration {
+  margin-inline-start: auto;
+  font-size: 12px;
+  color: var(--sn-dialog-secondary);
+  font-variant-numeric: tabular-nums;
+}
+.skillnet-shell .dsh-history-meta {
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--sn-dialog-secondary);
+  font-variant-numeric: tabular-nums;
+}

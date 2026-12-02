@@ -1,0 +1,78 @@
+{
+  "name": "skillnet-dsh",
+  "version": "0.7.1",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/zjunlp/SkillNet-dsh.git"
+  },
+  "homepage": "https://github.com/zjunlp/SkillNet-dsh#readme",
+  "bugs": {
+    "url": "https://github.com/zjunlp/SkillNet-dsh/issues"
+  },
+  "license": "MIT",
+  "description": "SkillNet discovery, personal library, analysis, routing, creation and evaluation for DeepSeek Harness.",
+  "keywords": ["dsh-plugin", "deepseek-harness", "dsh", "skillnet", "skills"],
+  "type": "module",
+  "main": "src/index.js",
+  "exports": {
+    ".": "./src/index.js",
+    "./client": "./src/panel.js",
+    "./package.json": "./package.json",
+    "./locale/*.json": "./locale/*.json"
+  },
+  "files": [
+    "src",
+    "python/*.py",
+    "locale",
+    "cordis.patch.yml",
+    "requirements.txt",
+    "README.md",
+    "LICENSE",
+    "NOTICE"
+  ],
+  "engines": {
+    "node": ">=22.19",
+    "dsh": ">=0.2.2-rc.1 <0.3.0"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "inject": [
+        "@deepseek-ai/dsh-client-connection",
+        "@deepseek-ai/dsh-client-ui-theme",
+        "@deepseek-ai/dsh-client-ui-sidebar",
+        "@deepseek-ai/dsh-client-ui-layout",
+        "@deepseek-ai/dsh-client-ui-conversation",
+        "@deepseek-ai/dsh-client-ui-tool",
+        "@deepseek-ai/dsh-client-ui-workspace",
+        "@deepseek-ai/dsh-client-ui-skill",
+        "@deepseek-ai/dsh-client-locale"
+      ]
+    }
+  },
+  "scripts": {
+    "check": "node scripts/check.mjs",
+    "test": "node --test test/*.test.js",
+    "build": "node scripts/build.mjs",
+    "typecheck": "tsc -p client/tsconfig.json",
+    "capture:showcase": "npm run build && node scripts/capture-showcase.mjs --showcase"
+  },
+  "devDependencies": {
+    "@types/react": "^19.0.3",
+    "@types/react-dom": "^19.0.2",
+    "esbuild": "^0.25.5",
+    "lucide-react": "^0.468.0",
+    "postcss": "^8.5.32",
+    "postcss-prefix-selector": "^2.1.1",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "typescript": "^5.7.3"
+  },
+  "dependencies": {
+    "semver": "7.7.3",
+    "yaml": "2.9.1"
+  }
+}

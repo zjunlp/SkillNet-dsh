@@ -1,0 +1,130 @@
+import { readFeatures } from '../features.js';
+import { embeddingFields } from '../analysis-embedding.js';
+
+const secrets = ['api_key', 'embedding_api_key', 'explorer_api_key', 'github_token'];
+const fields = ['base_url', 'model', 'embedding_base_url', 'embedding_model', 'explorer_base_url', 'explorer_model', 'json_mode', 'skillnet_api_url', 'github_mirror'];
+const credential = key => `DSH_SKILLNET_${key.toUpperCase()}`;
+const urlFields = new Set(['base_url', 'embedding_base_url', 'explorer_base_url', 'skillnet_api_url', 'github_mirror']);
+function validatedSettings(changes, keys) {
+  if (!changes || typeof changes !== 'object' || Array.isArray(changes)) throw new Error('配置必须是对象。');
+  return Object.fromEntries(Object.entries(changes).map(([key, value]) => {
+    if (!keys.includes(key) || typeof value !== 'string') throw new Error('未知的配置字段。');
+    if (value.length > 4096) throw new Error('配置值过长。');
+    value = value.trim();
+    if (urlFields.has(key) && value) {
+      const url = URL.parse(value);
+      if (!url || !['http:', 'https:'].includes(url.protocol) || url.username || url.password || url.search || url.hash) throw new Error('请填写不含凭据和查询参数的 HTTP(S) 地址。');
+    }
+    if (key === 'json_mode' && !['auto', 'on', 'off', ''].includes(value)) throw new Error('JSON 模式无效。');
+    return [key, value];
+  }));
+}
+
+function checkEmbeddingKeyOrigin(currentUrl, nextUrl) {
+  if (nextUrl && URL.parse(currentUrl || '')?.origin !== URL.parse(nextUrl)?.origin) {
+    throw new Error('接口域名已变更，请填写对应服务的 API 密钥。');
+  }
+}
+
+export function createWorkspaceSettings(ctx, run, home, { read, save, serial }, { onRoutingChanged, onCatalogEndpointChanged }) {
+  async function configured(request, signal, invokeHost, onProgress) {
+    if (['check', 'inspect', 'create', 'evaluate'].includes(request.action)) {
+      const { injectionDetails } = await readFeatures(home);
+      if (!injectionDetails) request = { ...request, injectionDetails };
+    }
+    if (['local-library', 'check', 'validate'].includes(request.action)) return run(request, signal);
+    if (request.action === 'discover') {
+      const skillnet_api_url = Object.hasOwn(request, 'skillnet_api_url') ? request.skillnet_api_url : await catalogEndpoint();
+      return run({ ...request, _settings: { skillnet_api_url } }, signal);
+    }
+    if (request.action === 'source-status') {
+      const found = await ctx.credentials.resolve(credential('github_token'));
+      return run({ ...request, _settings: found ? { github_token: found.value } : {} }, signal);
+    }
+    const settings = { ...await read('settings.json', {}), explorer_backend: 'dsh' };
+    for (const key of secrets) {
+      const found = await ctx.credentials.resolve(credential(key));
+      if (found) settings[key] = found.value;
+    }
+    if (request._host_model || request.action === 'analysis-step' || (request.action === 'analysis-plan' && request.modelSelection)) { delete settings.api_key; delete settings.explorer_api_key; }
+    const { evaluationSdkModel, ...payload } = request;
+    if (evaluationSdkModel) {
+      const expected = evaluationSdkModel;
+      if (settings.model !== expected.model || settings.base_url !== expected.baseUrl) {
+        const { fields } = await run({ action: 'settings', _settings: settings }, signal);
+        if (fields.model?.value !== expected.model || fields.base_url?.value !== expected.baseUrl) {
+          throw new Error('独立评估模型配置已改变，请恢复本批次所用的模型配置后再继续。');
+        }
+      }
+    }
+    return run({ ...payload, _settings: settings }, signal, invokeHost, onProgress);
+  }
+  async function catalogEndpoint() { return (await read('settings.json', {})).skillnet_api_url; }
+  async function routingConfig(args = {}) {
+    if (!Object.hasOwn(args, 'enabled')) return { enabled: (await read('settings.json', {})).routing_enabled !== false };
+    const { enabled } = args;
+    if (typeof enabled !== 'boolean') throw new Error('enabled 必须是布尔值。');
+    return serial(async () => {
+      const settings = await read('settings.json', {});
+      if (settings.routing_enabled !== enabled) {
+        await save('settings.json', { ...settings, routing_enabled: enabled });
+        await onRoutingChanged?.(enabled);
+      }
+      return { enabled };
+    });
+  }
+  async function settings(args = {}, signal) {
+    if (args.values || args.clearSecrets?.length) await serial(async () => {
+      const changes = validatedSettings(args.values ?? {}, [...fields, ...secrets]);
+      const values = await read('settings.json', {});
+      const previousEndpoint = values.skillnet_api_url;
+      if (changes.embedding_base_url && !changes.embedding_api_key && !args.clearSecrets?.includes('embedding_api_key') &&
+          (await ctx.credentials.resolve(credential('embedding_api_key')))?.value) {
+        checkEmbeddingKeyOrigin(values.embedding_base_url, changes.embedding_base_url);
+      }
+      for (const [key, value] of Object.entries(changes)) {
+        if (fields.includes(key)) {
+          if (value) values[key] = value; else delete values[key];
+        }
+      }
+      // Validate the complete non-secret settings before committing credentials.
+      for (const key of secrets) if (changes[key]?.trim()) await ctx.credentials.set(credential(key), changes[key].trim());
+      for (const key of args.clearSecrets || []) if (secrets.includes(key)) await ctx.credentials.unset(credential(key));
+      await save('settings.json', values);
+      if (values.skillnet_api_url !== previousEndpoint) onCatalogEndpointChanged?.();
+    });
+    return configured({ action: 'settings' }, signal);
+  }
+  async function diagnose(args, signal) {
+    const allowed = ['environment', 'catalog', 'github', 'embedding', 'llm'];
+    const checks = args.checks ?? allowed.slice(0, 3);
+    if (!Array.isArray(checks) || checks.length > allowed.length || !checks.every(check => allowed.includes(check))) {
+      throw new Error('所选检查项无效。');
+    }
+    const embeddingOnly = checks.length === 1 && checks[0] === 'embedding';
+    if (args.draft !== undefined && !embeddingOnly) throw new Error('仅向量连接测试支持临时配置。');
+    const draft = args.draft === undefined ? undefined : validatedSettings(args.draft, embeddingFields);
+    if (!draft && !(await readFeatures(home)).settingsDiagnostics) return null;
+    const stored = await read('settings.json', {});
+    const keys = [
+      ...(checks.includes('catalog') ? ['skillnet_api_url'] : []),
+      ...(checks.includes('github') ? ['github_token'] : []),
+      ...(checks.includes('embedding') ? embeddingFields : []),
+      ...(checks.includes('llm') ? ['api_key', 'base_url', 'model'] : []),
+    ];
+    const settings = {};
+    for (const key of keys) {
+      if (draft?.[key]) {
+        settings[key] = draft[key];
+        continue;
+      }
+      const value = secrets.includes(key) ? (await ctx.credentials.resolve(credential(key)))?.value : stored[key];
+      if (value || draft) settings[key] = value || '';
+    }
+    if (draft && !draft.embedding_api_key && settings.embedding_api_key) {
+      checkEmbeddingKeyOrigin(stored.embedding_base_url, settings.embedding_base_url);
+    }
+    return run({ action: 'diagnose', checks: [...new Set(checks)], ...(draft && { useDraft: true }), _settings: settings }, signal);
+  }
+  return { configured, catalogEndpoint, routingConfig, settings, diagnose };
+}

@@ -1,0 +1,14 @@
+.venv/
+.dev/
+__pycache__/
+*.tgz
+node_modules/
+.local/
+.env
+.env.*
+!.env.example
+*.log
+.DS_Store
+Thumbs.db
+
+/design/

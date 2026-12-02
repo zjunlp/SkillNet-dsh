@@ -1,0 +1,109 @@
+/* Build history stable in-place accordion timeline */
+.skillnet-shell .dsh-history-empty {
+  margin: 0;
+  font-size: 13.5px;
+  color: var(--sn-dialog-secondary);
+}
+.skillnet-shell .dsh-build-timeline {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+.skillnet-shell .dsh-build-timeline-item {
+  border: 1px solid var(--sn-dialog-border);
+  border-radius: 10px;
+  background: var(--sn-dialog-surface);
+  overflow: hidden;
+  transition: border-color 140ms ease;
+}
+.skillnet-shell .dsh-build-timeline-item[data-open="true"] {
+  border-color: color-mix(in srgb, var(--sn-positive) 30%, var(--sn-dialog-border));
+}
+.skillnet-shell .dsh-use-dialog button.dsh-build-timeline-head {
+  width: 100%;
+  min-height: 0;
+  height: auto;
+  padding: 11px 14px;
+  display: grid;
+  gap: 4px;
+  align-items: start;
+  justify-content: stretch;
+  text-align: start;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  cursor: pointer;
+}
+.skillnet-shell .dsh-use-dialog button.dsh-build-timeline-head:hover {
+  background: var(--sn-dialog-muted);
+}
+.skillnet-shell .dsh-build-timeline-item[data-open="true"] .dsh-build-timeline-head .dsh-disclosure-chevron {
+  transform: rotate(90deg);
+}
+.skillnet-shell .dsh-history-latest {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 6px;
+  border-radius: 5px;
+  background: var(--sn-dialog-muted);
+  color: var(--sn-dialog-secondary);
+  font-size: 11px;
+  font-weight: 550;
+}
+.skillnet-shell .dsh-history-duration {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.skillnet-shell .dsh-build-timeline-head .dsh-history-meta {
+  padding-inline-start: 22px;
+}
+.skillnet-shell .dsh-build-timeline-body {
+  padding: 14px;
+  border-top: 1px solid var(--sn-dialog-border);
+  background: color-mix(in srgb, var(--sn-dialog-muted) 38%, var(--sn-dialog-surface));
+}
+.skillnet-shell .dsh-analyze-detail {
+  display: grid;
+  gap: 12px;
+}
+.skillnet-shell .dsh-analyze-cancel-note {
+  margin: 0;
+  font-size: 13px;
+  color: var(--sn-dialog-secondary);
+}
+.skillnet-shell .dsh-analyze-cache-tag {
+  font-size: 11.5px;
+  color: var(--sn-positive);
+  font-weight: 500;
+}
+.skillnet-shell .dsh-analyze-pending {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 9px 12px;
+  border-radius: 8px;
+  border: 1px solid var(--sn-dialog-border);
+  background: var(--sn-dialog-surface);
+  font-size: 12.5px;
+  color: var(--sn-dialog-secondary);
+}
+.skillnet-shell .dsh-build-timeline-body .dsh-analyze-timing-body {
+  border-top: 0;
+  border-radius: 8px;
+  border: 1px solid var(--sn-dialog-border);
+  background: var(--sn-dialog-surface);
+}
+.skillnet-shell .dsh-history-loading {
+  margin: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12.5px;
+  color: var(--sn-dialog-secondary);
+}

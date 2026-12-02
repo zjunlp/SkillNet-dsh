@@ -172,6 +172,20 @@ test('M7 bounds repository repetition and formats star counts', async () => {
   assert.equal(starLabel(800), '800');
 });
 
+test('catalog pagination distinguishes exact keyword totals, local candidates and unpaged results', async () => {
+  const { catalogPagination } = await component('catalogPresentation.ts');
+  const first = { mode: 'keyword', limit: 18, page: 1, skills: Array(18).fill({}) };
+  const pages = changes => catalogPagination({ ...first, ...changes });
+  assert.deepEqual(pages({ total: 516993 }), { label: '第 1 / 28,722 页', previous: null, hasNext: true });
+  assert.deepEqual(pages({ total: 36, page: 2 }), { label: '第 2 / 2 页', previous: 1, hasNext: false });
+  for (const total of [0, 2, 18]) assert.equal(pages({ total, skills: Array(total).fill({}) }), undefined);
+  assert.deepEqual(pages({ mode: 'auto', candidates: Array(19).fill({}) }), { label: '第 1 / 2 页', previous: null, hasNext: true });
+  assert.equal(pages({ mode: 'vector', total: 100 }), undefined);
+  assert.deepEqual(pages({}), { label: '第 1 页', previous: null, hasNext: true });
+  assert.deepEqual(pages({ page: 2, skills: [] }), { label: '第 2 页', previous: 1, hasNext: false });
+  assert.deepEqual(pages({ page: 7, total: 19, skills: [] }), { label: '第 7 页', previous: 2, hasNext: false });
+});
+
 test('M8 accepts the native settled tool block, displays route states, and falls back on malformed output', async () => {
   const { ChatToolView, readToolView } = await component('chat/ToolView.tsx');
   const props = { tool: 'skillnet_route', context: {}, css: '', sessionId: 'session-fixture' };
@@ -288,6 +302,7 @@ test('M14 follows DSH locale changes and leaves editor values and source lines i
   assert.equal(translateUI('检测到 2 处需留意的内容'), 'Found 2 items to review');
   assert.equal(translateUI('SkillNet · 示例库 · 推荐 2 项技能'), 'SkillNet · 示例库 · Recommended 2 skills');
   assert.equal(translateUI('8 行'), '8 lines');
+  assert.equal(translateUI('第 1 / 28,722 页'), 'Page 1 of 28,722');
   assert.deepEqual(skillnetElement('button', { 'aria-label': '保存修改' }, '保存修改').props, { 'aria-label': 'Save changes', children: 'Save changes' });
   assert.equal(skillnetElement('span', { translate: 'no' }, '保存修改').props.children, '保存修改');
   assert.equal(skillnetElement('textarea', { value: '创建', placeholder: '描述任务' }).props.value, '创建');

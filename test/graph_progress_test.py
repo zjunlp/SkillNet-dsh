@@ -14,7 +14,7 @@ from openai import APIStatusError
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'python'))
 from graph_build import AdaptivePacer, BuildProgress, direct_inference
 from host_protocol import AnalysisRateLimitError
-from worker import discover, normalize_proxy_bypass
+from worker import keyword_page, normalize_proxy_bypass
 
 
 def limit_error(status=429, retry_after=None):
@@ -111,7 +111,7 @@ class DiscoveryRetryTest(unittest.TestCase):
         result._content = b'{"success":true,"data":[],"meta":{}}'
         args = dict(q='', mode='keyword', sort_by='stars', page=3, category='Development')
         with patch('requests.Session.get', side_effect=[gateway, result]) as get:
-            self.assertEqual(discover('https://fixture.invalid', args, 18), [])
+            self.assertEqual(keyword_page('https://fixture.invalid', args, 18, browsing=True), ([], None))
         self.assertEqual([(call.kwargs['params']['limit'], call.kwargs['timeout']) for call in get.call_args_list],
                          [(18, 12), (18, 15)])
         self.assertTrue(all(call.kwargs['params']['page'] == 3 for call in get.call_args_list))
@@ -119,5 +119,5 @@ class DiscoveryRetryTest(unittest.TestCase):
     def test_double_timeout_is_localized_and_has_no_third_request(self):
         with patch('requests.Session.get', side_effect=requests.Timeout('transport timed out')) as get:
             with self.assertRaisesRegex(RuntimeError, '目录服务响应超时'):
-                discover('https://fixture.invalid', dict(q=''), 18)
+                keyword_page('https://fixture.invalid', dict(q=''), 18, browsing=True)
         self.assertEqual(get.call_count, 2)

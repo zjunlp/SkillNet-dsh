@@ -13,6 +13,14 @@ test('discovery and search return hosted candidates without probing GitHub', asy
   assert.deepEqual(actions, ['discover', 'search', 'search']);
 });
 
+test('a full last keyword page has no next page when the catalog supplies a total', async () => {
+  const catalog = createCatalog(async ({ page }) => ({ ...browseResult('fixture'), page, total: 2 }));
+  for (const action of ['discover', 'search']) {
+    assert.equal((await catalog({ action, page: 1 })).hasMore, true);
+    assert.equal((await catalog({ action, page: 2 })).hasMore, false);
+  }
+});
+
 test('discovery cache keys include URL, page, category and browse mode with five minute expiry', async () => {
   let calls = 0, now = 0;
   const catalog = createCatalog(async () => browseResult('call-' + ++calls), () => now);

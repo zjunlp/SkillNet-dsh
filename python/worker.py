@@ -168,8 +168,9 @@ def execute(request):
         args = dict(q=query.strip(), mode=mode, sort_by="stars" if browsing else request.get("sort_by", "relevance"),
                     threshold=request.get("threshold", 0.8), category=request.get("category") or None,
                     page=request.get("page", 1), min_stars=request.get("min_stars", 0))
-        if browsing:
-            results = discover(client.settings.skillnet_api_url, args, limit)
+        total = None
+        if mode == "keyword":
+            results, total = keyword_page(client.settings.skillnet_api_url, args, limit, browsing=browsing)
         else:
             results = client.search(limit=limit, **args)
         return {
@@ -178,6 +179,7 @@ def execute(request):
             "page": request.get("page", 1),
             "limit": limit,
             "skills": [item.model_dump(mode="json") for item in results],
+            **({"total": total} if total is not None else {}),
             **({"browse": True} if browsing else {}),
         }
     if action == "inspect":
@@ -240,27 +242,43 @@ def describe(root, url=None):
     }
 
 
-def discover(endpoint, args, limit):
+def keyword_page(endpoint, args, limit, *, browsing):
     from requests.exceptions import HTTPError, Timeout
+    from skillnet_ai.core.models import SearchResponse
     from skillnet_ai.searcher import SkillNetSearcher
 
+    if not 1 <= limit <= 50 or args.get("page", 1) < 1 or not 0 <= args.get("threshold", 0.8) <= 1:
+        raise ValueError("Use limit 1–50, page >= 1 and threshold 0–1.")
+    # SDK 0.1.5 search() only returns rows. Decode the same endpoint's full
+    # response with the SDK model so pagination and rows share one snapshot.
     searcher = SkillNetSearcher(skillnet_api_url=endpoint)
+    params = {key: args[key] for key in ("q", "page", "min_stars", "sort_by", "category") if key in args}
+    params.update(mode="keyword", limit=limit)
     with searcher.session as session:
-        # The pinned SDK sets a timeout inside search(). Override it on this session only.
-        get = session.get
-        def get_with_timeout(url, **kwargs):
-            return get(url, **{**kwargs, 'timeout': request_timeout})
-
-        session.get = get_with_timeout
-        for request_timeout in (12, 15):
+        timeouts = (12, 15) if browsing else (15,)
+        for attempt, timeout in enumerate(timeouts, start=1):
             try:
-                return searcher.search(limit=limit, **args)
-            except Timeout:
-                pass
-            except HTTPError as error:
-                if error.response is None or error.response.status_code not in (502, 503, 504):
+                response = session.get(f"{searcher.skillnet_api_url}/v1/search", params=params, timeout=timeout)
+                response.raise_for_status()
+                break
+            except (Timeout, HTTPError) as error:
+                if not browsing or isinstance(error, HTTPError) and (
+                    error.response is None or error.response.status_code not in (502, 503, 504)
+                ):
                     raise
-    raise RuntimeError('SkillNet 目录服务响应超时，请稍后重试。') from None
+                if attempt == len(timeouts):
+                    raise RuntimeError('SkillNet 目录服务响应超时，请稍后重试。') from error
+
+        payload = response.json()
+        # Some custom catalogs omit the count. The SDK model defaults it to zero.
+        meta = payload.get("meta") or {}
+        total = meta.pop("total", None)
+        page = SearchResponse.model_validate({**payload, "meta": meta})
+        if not page.success:
+            raise RuntimeError("Search API returned success=False; this is not an empty result.")
+        # Custom services may also serialize a default zero alongside real rows.
+        minimum = (args.get("page", 1) - 1) * limit + len(page.data) if page.data else 0
+        return page.data, total if type(total) is int and total >= minimum else None
 
 
 def respond(line, local_service=False, route_service=False):

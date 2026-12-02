@@ -19,7 +19,8 @@ export function createCatalog(run, now = Date.now) {
       signal?.throwIfAborted();
       const { skills } = result;
       const data = { ...result, skills, filteredCount: 0,
-        ...(result.mode === 'keyword' ? { hasMore: skills.length >= result.limit } : {}) };
+        ...(result.mode === 'keyword' ? { hasMore: result.total == null
+          ? skills.length >= result.limit : result.page * result.limit < result.total } : {}) };
       if (browse && inFlight.get(key) === requestId) {
         cache.delete(key);
         cache.set(key, { data, expiresAt: now() + cacheTtlMs });

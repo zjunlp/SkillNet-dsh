@@ -1,5 +1,26 @@
 export const categories = ['Development', 'AIGC', 'Productivity', 'Business', 'Research', 'Lifestyle', 'Data']
 
+type CatalogPage = {
+  mode: string, page: number, limit: number, skills: unknown[], candidates?: unknown[], total?: number, hasMore?: boolean
+}
+
+export function catalogPagination(result: CatalogPage) {
+  const { mode, candidates, page, limit } = result
+  if (mode !== 'keyword' && !candidates) return
+  const total = candidates?.length ?? result.total
+  const pages = total == null ? undefined : Math.ceil(total / limit)
+  const hasNext = pages == null ? (result.hasMore ?? result.skills.length >= limit) : page < pages
+  if (page === 1 && !hasNext) return
+
+  const current = page.toLocaleString('en-US')
+  return {
+    label: pages != null && page <= pages ? `第 ${current} / ${pages.toLocaleString('en-US')} 页` : `第 ${current} 页`,
+    // Refreshing a catalog that shrank can leave the requested page past the end.
+    previous: page > 1 ? Math.min(page - 1, Math.max(1, pages ?? page)) : null,
+    hasNext,
+  }
+}
+
 export function starLabel(value: number) {
   if (!Number.isFinite(value) || value < 1000) return String(value ?? 0)
   return `${Math.round(value / (value < 10_000 ? 100 : 1000)) / (value < 10_000 ? 10 : 1)}k`

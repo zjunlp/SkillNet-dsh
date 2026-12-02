@@ -11,7 +11,7 @@ import { EvaluationReport } from './EvaluationReport'
 import { EvaluationLevel } from './WorkbenchPolish'
 import { MarkdownPreview } from './MarkdownPreview'
 import { DraftEditor } from './DraftEditor'
-import { categories, starLabel } from './catalogPresentation'
+import { catalogPagination, categories, starLabel } from './catalogPresentation'
 import type { ModelTarget } from './ModelChoice'
 import { Select } from './Select'
 import type { SkillDraft, SkillDraftTarget } from './chatDraft'
@@ -199,8 +199,9 @@ export function Catalog({ preview, target, clearPreview, onUseSkill, active = tr
       finally { if (searchController.current === controller) searchController.current = null }
     })
   }
-  function searchPage(page: number) {
-    if (result?.mode === 'auto' && Array.isArray(result.candidates)) {
+  function goToPage(page: number) {
+    if (result.browse) void browse(page)
+    else if (result.mode === 'auto' && Array.isArray(result.candidates)) {
       setResult({ ...result, page, skills: result.candidates.slice((page - 1) * result.limit, page * result.limit) })
     } else void search(page)
   }
@@ -238,6 +239,7 @@ export function Catalog({ preview, target, clearPreview, onUseSkill, active = tr
     })
   }
   const visible = result?.skills || []
+  const pagination = result && catalogPagination(result)
   async function copyPackageSource() {
     try {
       await navigator.clipboard.writeText(packageTab === 'files' ? file?.text || detail.source : detail.source)
@@ -337,12 +339,18 @@ export function Catalog({ preview, target, clearPreview, onUseSkill, active = tr
       <div className="dsh-row dsh-catalog-heading">
         <h2>{result.browse ? '浏览技能' : '搜索结果'}</h2>
         {result.browse && browseCategory && <span>{browseCategory}</span>}
-        <span>{Array.isArray(result.candidates)
-          ? `找到 ${result.candidateCount} 项，第 ${result.page} 页（当前 ${visible.length} 项）`
-          : result.mode === 'keyword' ? `第 ${result.page} 页` : `${visible.length} 项`}</span>
+        {pagination && <span>{pagination.label}</span>}
+        {result.mode === 'vector' && <span>{`${visible.length} 项`}</span>}
         {result.browse && <button type="button" className="dsh-catalog-refresh" disabled={busy || browseBusy} title="重新获取目录列表" onClick={() => void browse(result.page || 1, browseCategory, true)}><RefreshCw size={13} strokeWidth={1.9} className={browseBusy ? 'dsh-progress-icon' : undefined} aria-hidden="true" /><span>刷新</span></button>}
-        {!result.browse && <button disabled={busy || browseBusy} onClick={() => { changeFilters({ query: '', category: '', browseCategory: '' }); void browse(1, '') }}>返回浏览</button>}{(result.mode === 'keyword' || Array.isArray(result.candidates)) && <><button disabled={busy || browseBusy || result.page <= 1} onClick={() => result.browse ? void browse(result.page - 1) : searchPage(result.page - 1)}>上一页</button><button disabled={busy || browseBusy || (Array.isArray(result.candidates) ? result.page * result.limit >= result.candidates.length : !(result.hasMore ?? result.skills.length >= result.limit))} onClick={() => result.browse ? void browse(result.page + 1) : searchPage(result.page + 1)}>下一页</button></>}</div>
-      {!result.skills.length && <p role="status">{result.hasMore ? '本页暂无可用技能，可继续查看下一页。' : result.browse ? '暂无可浏览的技能，可输入任务搜索。' : '没有找到匹配的技能，试试调整搜索内容或筛选条件。'}</p>}
+        {!result.browse && <button disabled={busy || browseBusy} onClick={() => { changeFilters({ query: '', category: '', browseCategory: '' }); void browse(1, '') }}>返回浏览</button>}
+        {pagination && <>
+          <button disabled={busy || browseBusy || pagination.previous === null} onClick={() => goToPage(pagination.previous ?? 1)}>上一页</button>
+          <button disabled={busy || browseBusy || !pagination.hasNext} onClick={() => goToPage(result.page + 1)}>下一页</button>
+        </>}
+      </div>
+      {!result.skills.length && <p role="status">{pagination
+        ? (pagination.hasNext ? '本页暂无可用技能，可继续查看下一页。' : '本页暂无技能，可返回上一页。')
+        : (result.browse ? '暂无可浏览的技能，可输入任务搜索。' : '没有找到匹配的技能，试试调整搜索内容或筛选条件。')}</p>}
       <div className="dsh-catalog">{visible.map((skill: any) => {
         const repository = repositoryUrl(skill.skill_url)
         const source = <><FolderGit2 size={15} aria-hidden="true" /><span>{skill.repo_name || '来源仓库'}</span></>

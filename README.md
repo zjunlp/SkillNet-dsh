@@ -125,7 +125,7 @@ npm pack
 
 ### 3. 发现、安装与恢复公开技能
 
-在 **发现** 页可以按分类、星标或语义检索 SkillNet 公开目录中的技能。
+在 **发现** 页可以按分类、星标或语义检索 SkillNet 公开目录中的技能。浏览目录和关键词检索按匹配总数分页，智能检索按本次找到的候选分页。只有一页时隐藏分页控件。
 
 - **先看后装**：点击 **查看** 可在一个窗口内阅读说明、`SKILL.md` 源码、附带文件及目录评估；点击 **下载** 后可自由选择安装到哪个技能库。
 - **恢复技能**：卸载后的技能可在 **管理 → 已移除技能** 中恢复。
@@ -330,7 +330,7 @@ On first launch, SkillNet connects to your DSH personal skill folder (**My Libra
 
 #### 3. Discover, Install & Restore Public Skills
 
-- Browse or search the public SkillNet catalog by category, stars, or semantic query.
+- Browse or search the public SkillNet catalog by category, stars, or semantic query. Browsing and keyword searches show the page count for all matches. Smart search paginates its retrieved candidates. Single-page results hide the pagination controls.
 - Click **View** to inspect formatted instructions, raw `SKILL.md`, bundled scripts, and catalog evaluations before installing. Recover removed packages from **Manage → Removed skills**.
 
 #### 4. Author New Skills & Evaluate Quality

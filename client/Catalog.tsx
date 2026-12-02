@@ -49,7 +49,7 @@ function repositoryUrl(source: string) {
 }
 
 const defaultFilters = { query: '', searchMode: 'auto', category: '', browseCategory: '', sort: 'stars', stars: 0,
-  threshold: 0.8, limit: 20, moreFilters: false }
+  threshold: 0.8, moreFilters: false }
 // The DSH shell can unmount the entire panel when switching to a conversation.
 let lastDiscovery: { filters: typeof defaultFilters, result: any } | undefined
 let initialCatalog: any = null
@@ -101,7 +101,7 @@ export function Catalog({ preview, target, clearPreview, onUseSkill, active = tr
 }) {
   const { injectionDetails, remoteEvaluateAndCreateExtras, discoverAndDialogPolish, draftEditAndDerive } = useFeatures()
   const [filters, setFilters] = useState(() => lastDiscovery?.filters || defaultFilters)
-  const { query, searchMode, category, browseCategory, sort, stars, threshold, limit, moreFilters } = filters
+  const { query, searchMode, category, browseCategory, sort, stars, threshold, moreFilters } = filters
   const changeFilters = (value: Partial<typeof filters>) => setFilters(current => ({ ...current, ...value }))
   const [result, setResult] = useState<any>(() => {
     const saved = lastDiscovery?.result
@@ -192,7 +192,7 @@ export function Catalog({ preview, target, clearPreview, onUseSkill, active = tr
       setBrowseBusy(false); setBrowseError('')
       const controller = new AbortController(); searchController.current = controller
       try {
-        const value = await api('search', { q: query, mode: searchMode, sort_by: sort, min_stars: stars, category, threshold, page, limit, includeCandidates: true, sessionId: target.sessionId }, controller.signal)
+        const value = await api('search', { q: query, mode: searchMode, sort_by: sort, min_stars: stars, category, threshold, page, limit: 18, includeCandidates: true, sessionId: target.sessionId }, controller.signal)
         if (!controller.signal.aborted && version === resultVersion.current) setResult(value)
       }
       catch (e: any) { if (!controller.signal.aborted && version === resultVersion.current) throw new Error(catalogReadFailure(e)) }
@@ -316,7 +316,7 @@ export function Catalog({ preview, target, clearPreview, onUseSkill, active = tr
         }}><option value="">全部</option>{categories.map(item => <option key={item} value={item}>{item}</option>)}</Select></label>
         <label className="dsh-filter-item"><span>排序</span><Select compact aria-label="排序" title={sort === 'stars' ? '按来源仓库星标从高到低排序' : sort === 'recent' ? '按最近更新排序' : '相关性优先，同等匹配优先仓库星标'} value={sort} onValueChange={sort => changeFilters({ sort })}><option value="stars">星标</option><option value="relevance">相关度</option>{searchMode === 'keyword' && <option value="recent">最近</option>}</Select></label>
         {(() => {
-          const activeCount = (searchMode !== 'auto' ? 1 : 0) + (stars > 0 ? 1 : 0) + (limit !== 20 ? 1 : 0) + (searchMode === 'vector' && threshold !== 0.8 ? 1 : 0)
+          const activeCount = (searchMode !== 'auto' ? 1 : 0) + (stars > 0 ? 1 : 0) + (searchMode === 'vector' && threshold !== 0.8 ? 1 : 0)
           return <button type="button" className="dsh-filter-toggle" aria-expanded={moreFilters} onClick={() => changeFilters({ moreFilters: !moreFilters })}>
             <SlidersHorizontal size={13} strokeWidth={1.9} aria-hidden="true" />
             <span>更多筛选</span>
@@ -327,7 +327,6 @@ export function Catalog({ preview, target, clearPreview, onUseSkill, active = tr
       {moreFilters && <div className="dsh-filters-advanced" role="group" aria-label="更多筛选条件">
         <label className="dsh-filter-item"><span>检索方式</span><Select compact aria-label="检索方式" value={searchMode} onValueChange={searchMode => changeFilters({ searchMode, ...(searchMode !== 'keyword' && sort === 'recent' && { sort: 'stars' }) })}><option value="auto">智能检索</option><option value="keyword">关键词</option><option value="vector">语义</option></Select></label>
         <label className="dsh-filter-item dsh-filter-number"><span>最低星标</span><input aria-label="最低星标" type="number" min="0" value={stars} onChange={e => changeFilters({ stars: Number(e.target.value) })} /></label>
-        <label className="dsh-filter-item"><span>每页</span><Select compact aria-label="每页显示" value={limit} onValueChange={value => changeFilters({ limit: Number(value) })}>{[5, 10, 20, 50].map(n => <option key={n} value={n}>{n}</option>)}</Select></label>
         {searchMode === 'vector' && <label className="dsh-filter-item dsh-filter-number"><span>相似度</span><input aria-label="相似度阈值" type="number" min="0" max="1" step="0.05" value={threshold} onChange={e => changeFilters({ threshold: Number(e.target.value) })} /></label>}
       </div>}
     </form>

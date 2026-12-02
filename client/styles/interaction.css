@@ -394,23 +394,6 @@ body[data-ds-dark-theme] .skillnet-shell {
 .skillnet-shell .dsh-settings-page .dsh-checks span { display: inline-flex; align-items: center; gap: 5px; }
 .skillnet-shell .dsh-checks span::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; opacity: .7; }
 .skillnet-shell .dsh-checks span[data-ready="true"]::before { background: var(--sn-positive); opacity: 1; }
-.skillnet-shell .dsh-settings-footer {
-  display: flex; gap: 10px; align-items: center; flex-wrap: wrap;
-  padding: 2px 0; border: 0; border-radius: 0; background: transparent; box-shadow: none;
-}
-.skillnet-shell .dsh-settings-footer[data-dirty="true"] {
-  position: sticky; bottom: 12px; z-index: 2;
-  padding: 10px 14px; border: 1px solid var(--sn-dialog-border); border-radius: 10px;
-  background: var(--sn-dialog-surface);
-  box-shadow: 0 6px 20px color-mix(in srgb, var(--sn-dialog-text) 10%, transparent);
-}
-.skillnet-shell .dsh-settings-footer label { display: flex; align-items: center; gap: 8px; }
-.skillnet-shell .dsh-settings-status { flex: 1 1 130px; min-width: 0; overflow-wrap: anywhere; }
-.skillnet-shell .dsh-settings-status > span { display: flex; align-items: center; gap: 6px; color: var(--sn-dialog-secondary); }
-.skillnet-shell .dsh-settings-status > [role="alert"] { color: var(--sn-danger); }
-.skillnet-shell .dsh-settings-status > span svg { flex: none; }
-.skillnet-shell .dsh-settings-status > [role="status"] svg:not(.dsh-progress-icon) { color: var(--sn-positive); }
-.skillnet-shell .dsh-settings-footer > .primary-button { margin-inline-start: auto; }
 
 .skillnet-shell .dsh-create-sources { width: fit-content; padding: 4px; background: var(--sn-dialog-muted); border: 1px solid var(--sn-dialog-border); border-radius: 8px; }
 .skillnet-shell .dsh-create-sources span { display: inline-flex; gap: 6px; align-items: center; }
@@ -440,8 +423,6 @@ body[data-ds-dark-theme] .skillnet-shell {
   white-space: normal; overflow-wrap: anywhere;
 }
 .skillnet-shell .dsh-file-list button[aria-pressed="true"] { background: var(--sn-positive-bg); color: var(--sn-positive); border-color: var(--sn-positive); }
-
-.skillnet-shell:has(> .dsh-settings-page:not([hidden])) { scroll-padding-block-end: 100px; }
 
 @container skillnet-panel (width < 680px) {
   .skillnet-shell .dsh-settings-grid { grid-template-columns: 1fr; }

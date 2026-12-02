@@ -156,7 +156,7 @@ npm pack
 ### 5. 使用情况与设置
 
 - **使用情况**：打开 **使用情况** 可查看近 30 天的技能活动和各技能的活动次数。每次推荐、加载或加入对话草稿均计入活动。此页还列出建图覆盖率、评估覆盖率和长期无活动记录的技能。
-- **设置**：**设置** 页将建图所需的 **向量模型** 放在主卡片（内置硅基流动、OpenAI、Ollama 预设与连接测试）；独立 API、GitHub 镜像等高级项收在折叠区，顶部提供网络与配额检查。
+- **设置**。**向量模型** 卡片提供硅基流动、OpenAI 和 Ollama 预设与连接测试。独立 API 和 GitHub 镜像位于 **高级设置**，页面顶部可检查网络与配额。在当前字段组下方选择 **保存** 或 **取消**，其他组的草稿会保留。
 
 <table>
   <tr>
@@ -341,7 +341,7 @@ On first launch, SkillNet connects to your DSH personal skill folder (**My Libra
 #### 5. Usage & Settings
 
 - **Usage**: View skill activity over the last 30 days, including recommendations, loads, and additions to conversation drafts. The report also shows graph and evaluation coverage and skills with no recorded activity.
-- **Settings**: Keeps **Embedding Model** configuration (SiliconFlow, OpenAI, and Ollama presets with connection testing) on the main card, with independent APIs and GitHub mirrors tucked under **Advanced settings**.
+- **Settings**. The **Embedding model** card provides SiliconFlow, OpenAI, and Ollama presets and a connection test. Independent APIs and GitHub mirrors are under **Advanced settings**. Choose **Save** or **Cancel** below the fields you edited. Drafts in other groups are kept.
 
 ---
 

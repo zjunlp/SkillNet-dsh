@@ -97,7 +97,7 @@ var zh_default = {
     包含不可见控制字符: "包含不可见控制字符",
     包含仿造的对话角色标记: "包含仿造的对话角色标记",
     包含仿造的评估区段标记: "包含仿造的评估区段标记",
-    保存设置: "保存设置",
+    保存: "保存",
     保存修改: "保存修改",
     本次仅复核: "本次仅复核",
     本地技能: "本地技能",
@@ -176,7 +176,6 @@ var zh_default = {
     放大: "放大",
     放大阅读: "放大阅读",
     "放大阅读 SKILL.md 源码": "放大阅读 SKILL.md 源码",
-    放弃修改: "放弃修改",
     分类: "分类",
     分析结果不可用: "分析结果不可用",
     "分析快照格式不正确。": "分析快照格式不正确。",
@@ -520,7 +519,6 @@ var zh_default = {
     已导入图谱: "已导入图谱",
     已读取: "已读取",
     "已断开当前连接，但未能保存更改，重新打开后可能仍会显示。": "已断开当前连接，但未能保存更改，重新打开后可能仍会显示。",
-    "已放弃修改。": "已放弃修改。",
     已复制: "已复制",
     已复制路径: "已复制路径",
     "已恢复 {0}。": "已恢复 {0}。",
@@ -538,7 +536,6 @@ var zh_default = {
     "已移除当前快照，但未能保存更改，重新打开后可能仍会显示。": "已移除当前快照，但未能保存更改，重新打开后可能仍会显示。",
     已移除技能: "已移除技能",
     "已有图谱保留：": "已有图谱保留：",
-    有未保存的修改: "有未保存的修改",
     有文件未能检查: "有文件未能检查",
     语义: "语义",
     预览并安装到个人技能库: "预览并安装到个人技能库",
@@ -872,7 +869,6 @@ var zh_default = {
     "该目录属于其他托管技能库。": "该目录属于其他托管技能库。",
     "该托管库已有连接，请在技能库面板重新连接。": "该托管库已有连接，请在技能库面板重新连接。",
     "SkillNet 默认使用 DSH 提供的模型。": "SkillNet 默认使用 DSH 提供的模型。",
-    "设置已保存。": "设置已保存。",
     "匿名下载失败时，使用此镜像重试。": "匿名下载失败时，使用此镜像重试。",
     "GitHub 访问令牌": "GitHub 访问令牌",
     "输入新服务的 API 密钥": "输入新服务的 API 密钥",
@@ -1135,7 +1131,7 @@ var en_default = {
     包含不可见控制字符: "Contains invisible control characters",
     包含仿造的对话角色标记: "Contains a forged conversation role",
     包含仿造的评估区段标记: "Contains a forged evaluation section marker",
-    保存设置: "Save settings",
+    保存: "Save",
     保存修改: "Save changes",
     本次仅复核: "Reviewed only",
     本地技能: "Local skills",
@@ -1214,7 +1210,6 @@ var en_default = {
     放大: "Zoom in",
     放大阅读: "Expand source",
     "放大阅读 SKILL.md 源码": "Expand SKILL.md source",
-    放弃修改: "Discard changes",
     分类: "Category",
     分析结果不可用: "Analysis unavailable",
     "分析快照格式不正确。": "Invalid snapshot format.",
@@ -1558,7 +1553,6 @@ var en_default = {
     已导入图谱: "Imported graph",
     已读取: "Read",
     "已断开当前连接，但未能保存更改，重新打开后可能仍会显示。": "Disconnected for this session. The library may reappear because the change could not be saved.",
-    "已放弃修改。": "Changes discarded.",
     已复制: "Copied",
     已复制路径: "Path copied",
     "已恢复 {0}。": "Restored {0}.",
@@ -1576,7 +1570,6 @@ var en_default = {
     "已移除当前快照，但未能保存更改，重新打开后可能仍会显示。": "Snapshot removed for this session. It may reappear because the change could not be saved.",
     已移除技能: "Removed skills",
     "已有图谱保留：": "Existing graph kept",
-    有未保存的修改: "Unsaved changes",
     有文件未能检查: "Some files could not be checked",
     语义: "Semantic",
     预览并安装到个人技能库: "Preview and install in personal library",
@@ -1910,7 +1903,6 @@ var en_default = {
     "该目录属于其他托管技能库。": "This directory belongs to another managed library.",
     "该托管库已有连接，请在技能库面板重新连接。": "This managed library already has a connection. Reconnect it in My Library.",
     "SkillNet 默认使用 DSH 提供的模型。": "SkillNet uses a DSH model by default.",
-    "设置已保存。": "Settings saved.",
     "匿名下载失败时，使用此镜像重试。": "This mirror is used if an anonymous download fails.",
     "GitHub 访问令牌": "GitHub access token",
     "输入新服务的 API 密钥": "Enter the API key for the new provider",
@@ -7501,64 +7493,82 @@ function Settings({ active: active2, onCatalogChanged }) {
   const [settings, setSettings] = (0, import_react30.useState)(null);
   const [values, setValues] = (0, import_react30.useState)({});
   const [clearSecrets, setClearSecrets] = (0, import_react30.useState)([]);
-  const [message, setMessage] = (0, import_react30.useState)(null);
+  const [feedback, setFeedback] = (0, import_react30.useState)({});
+  const [readError, setReadError] = (0, import_react30.useState)("");
   const [readRevision, setReadRevision] = (0, import_react30.useState)(0);
   const [reading, setReading] = (0, import_react30.useState)(true);
-  const [busy, setBusy] = (0, import_react30.useState)(false);
+  const [savingGroup, setSavingGroup] = (0, import_react30.useState)(null);
   const saving = (0, import_react30.useRef)(false);
-  const saveButton = (0, import_react30.useRef)(null);
   const dirty = Object.keys(values).length > 0 || clearSecrets.length > 0;
   (0, import_react30.useEffect)(() => {
     if (!active2 || dirty || saving.current) return;
     const controller = new AbortController();
     setReading(true);
-    setMessage(null);
+    setFeedback({});
+    setReadError("");
     void api("settings", {}, controller.signal).then((data) => {
       if (!controller.signal.aborted) setSettings(data);
     }).catch((error) => {
-      if (!controller.signal.aborted) setMessage({ error: true, text: error.message });
+      if (!controller.signal.aborted) setReadError(error.message);
     }).finally(() => {
       if (!controller.signal.aborted) setReading(false);
     });
     return () => controller.abort();
   }, [active2, readRevision]);
-  async function save(event) {
+  const disabled = savingGroup !== null || reading || !!readError || !settings;
+  const isEdited = (key) => Object.hasOwn(values, key) || clearSecrets.includes(key);
+  function resetFields(keys) {
+    setValues((previous) => {
+      const next = { ...previous };
+      for (const key of keys) delete next[key];
+      return next;
+    });
+    setClearSecrets((previous) => previous.filter((key) => !keys.includes(key)));
+  }
+  async function save(event, group, keys) {
     event.preventDefault();
-    if (saving.current || reading || !settings) return;
+    if (saving.current || disabled || !settings || !keys.some(isEdited)) return;
+    event.currentTarget.focus({ preventScroll: true });
     saving.current = true;
-    setBusy(true);
-    setMessage(null);
+    setSavingGroup(group);
+    setFeedback((previous) => ({ ...previous, [group]: void 0 }));
     try {
-      const submitted = Object.fromEntries(Object.entries(values).filter(([key]) => !clearSecrets.includes(key)));
-      const updated = await api("settings", { values: submitted, clearSecrets });
+      const submitted = Object.fromEntries(Object.entries(values).filter(([key]) => keys.includes(key) && !clearSecrets.includes(key)));
+      const updated = await api("settings", { values: submitted, clearSecrets: clearSecrets.filter((key) => keys.includes(key)) });
       if (updated.fields.skillnet_api_url?.value !== settings.fields.skillnet_api_url?.value) {
         resetCatalog();
         onCatalogChanged();
       }
       setSettings(updated);
-      setValues({});
-      setClearSecrets([]);
-      setMessage({ error: false, text: "设置已保存。" });
+      resetFields(keys);
+      setFeedback((previous) => ({ ...previous, [group]: { text: "已保存。" } }));
       window.dispatchEvent(new CustomEvent(settingsUpdated));
     } catch (error) {
-      setMessage({ error: true, text: error.message });
+      setFeedback((previous) => ({ ...previous, [group]: { error: true, text: error.message } }));
     } finally {
       saving.current = false;
-      setBusy(false);
+      setSavingGroup(null);
     }
   }
-  const disabled = busy || reading || !settings;
-  const setValue = (key, value) => {
+  function savedValue(key, secret = false) {
+    const field = settings?.fields[key];
+    if (secret || key === "skillnet_api_url" && field?.source === "default") return "";
+    return String(field?.value ?? (key === "json_mode" ? "auto" : ""));
+  }
+  const setValue = (group, key, value, secret = false) => {
     setValues((previous) => {
-      if (key !== "embedding_base_url") return { ...previous, [key]: value };
-      const current = previous[key] ?? String(settings?.fields[key]?.value ?? "");
-      return { ...previous, [key]: value, ...!sameEmbeddingOrigin(current, value) && { embedding_api_key: "" } };
+      const next = { ...previous };
+      const saved = savedValue(key, secret);
+      if (key === "embedding_base_url" && !sameEmbeddingOrigin(previous[key] ?? saved, value)) delete next.embedding_api_key;
+      if (value === saved) delete next[key];
+      else next[key] = value;
+      return next;
     });
-    setMessage(null);
+    setFeedback((previous) => ({ ...previous, [group]: void 0 }));
   };
   function fillPreset(preset) {
-    setValue("embedding_base_url", preset.baseUrl);
-    setValue("embedding_model", preset.model);
+    setValue(primaryGroup[0], "embedding_base_url", preset.baseUrl);
+    setValue(primaryGroup[0], "embedding_model", preset.model);
   }
   const currentEmbeddingUrl = values.embedding_base_url ?? String(settings?.fields.embedding_base_url?.value ?? "");
   const currentEmbeddingModel = values.embedding_model ?? String(settings?.fields.embedding_model?.value ?? "");
@@ -7571,10 +7581,20 @@ function Settings({ active: active2, onCatalogChanged }) {
     if (key === "json_mode") return field.value && field.value !== "auto";
     return Boolean(field.value);
   }));
+  function renderEditor(group, keys, children) {
+    const edited = keys.some(isEdited);
+    const message = feedback[group];
+    return /* @__PURE__ */ skillnetElement("form", { "aria-label": group, tabIndex: -1, onSubmit: (event) => void save(event, group, keys) }, children, (edited || message) && /* @__PURE__ */ skillnetElement("div", { className: "dsh-settings-actions" }, message && /* @__PURE__ */ skillnetElement("span", { role: message.error ? "alert" : "status" }, message.error ? /* @__PURE__ */ skillnetElement(CircleAlert, { size: 14, "aria-hidden": "true" }) : /* @__PURE__ */ skillnetElement(Check, { size: 14, "aria-hidden": "true" }), message.text), edited && /* @__PURE__ */ skillnetElement("div", { className: "dsh-settings-buttons" }, /* @__PURE__ */ skillnetElement("button", { type: "button", className: "dsh-settings-cancel", disabled, onClick: (event) => {
+      event.currentTarget.form?.focus({ preventScroll: true });
+      resetFields(keys);
+      setFeedback((previous) => ({ ...previous, [group]: void 0 }));
+    } }, "取消"), /* @__PURE__ */ skillnetElement("button", { type: "submit", className: "primary-button", disabled }, savingGroup === group ? "正在保存…" : "保存"))));
+  }
   const renderGroup = ([label, items], wide = false) => {
     const Icon2 = groupIcons[label] || Layers;
     const isPrimary = label === "向量模型";
-    return /* @__PURE__ */ skillnetElement("section", { className: `dsh-card${wide ? " is-wide" : ""}`, key: label }, /* @__PURE__ */ skillnetElement("header", null, /* @__PURE__ */ skillnetElement("div", { className: "dsh-settings-card-title" }, /* @__PURE__ */ skillnetElement("span", { className: "dsh-settings-card-icon", "data-primary": isPrimary ? "true" : void 0, "aria-hidden": "true" }, /* @__PURE__ */ skillnetElement(Icon2, { size: 15, strokeWidth: 1.85 })), /* @__PURE__ */ skillnetElement("h2", null, label)), settingsDiagnostics && active2 && (label === "独立模型 API" || isPrimary) && /* @__PURE__ */ skillnetElement(DiagnosticCheck, { kind: isPrimary ? "embedding" : "llm", disabled: disabled || dirty, compact: true })), isPrimary && /* @__PURE__ */ skillnetElement("p", { className: "dsh-settings-help" }, "构建技能关系图需要配置向量模型。"), isPrimary && /* @__PURE__ */ skillnetElement("div", { className: "dsh-settings-preset-row" }, /* @__PURE__ */ skillnetElement("div", { className: "dsh-settings-presets", role: "group", "aria-label": "向量服务预设" }, embeddingPresets.filter((preset) => preset.id !== "custom").map((preset) => /* @__PURE__ */ skillnetElement(
+    const keys = items.map(([key]) => key);
+    return /* @__PURE__ */ skillnetElement("section", { className: `dsh-card${wide ? " is-wide" : ""}`, key: label }, /* @__PURE__ */ skillnetElement("header", null, /* @__PURE__ */ skillnetElement("div", { className: "dsh-settings-card-title" }, /* @__PURE__ */ skillnetElement("span", { className: "dsh-settings-card-icon", "data-primary": isPrimary ? "true" : void 0, "aria-hidden": "true" }, /* @__PURE__ */ skillnetElement(Icon2, { size: 15, strokeWidth: 1.85 })), /* @__PURE__ */ skillnetElement("h2", null, label)), settingsDiagnostics && active2 && (label === "独立模型 API" || isPrimary) && /* @__PURE__ */ skillnetElement(DiagnosticCheck, { kind: isPrimary ? "embedding" : "llm", disabled: disabled || keys.some(isEdited), compact: true })), isPrimary && /* @__PURE__ */ skillnetElement("p", { className: "dsh-settings-help" }, "构建技能关系图需要配置向量模型。"), renderEditor(label, keys, /* @__PURE__ */ skillnetElement(React.Fragment, null, isPrimary && /* @__PURE__ */ skillnetElement("div", { className: "dsh-settings-preset-row" }, /* @__PURE__ */ skillnetElement("div", { className: "dsh-settings-presets", role: "group", "aria-label": "向量服务预设" }, embeddingPresets.filter((preset) => preset.id !== "custom").map((preset) => /* @__PURE__ */ skillnetElement(
       "button",
       {
         type: "button",
@@ -7598,7 +7618,6 @@ function Settings({ active: active2, onCatalogChanged }) {
     )), /* @__PURE__ */ skillnetElement("div", { className: wide ? "dsh-settings-fields-grid" : "dsh-settings-fields-stack" }, items.map(([key, name, secret]) => {
       const fieldId = id + "-" + key;
       const field = settings?.fields[key];
-      const defaultCatalog = key === "skillnet_api_url" && field?.source === "default";
       const configured = secret && field?.value === true;
       const clearing = clearSecrets.includes(key);
       const originChanged = key === "embedding_api_key" && !!values.embedding_base_url && !sameEmbeddingOrigin(String(settings?.fields.embedding_base_url?.value ?? ""), values.embedding_base_url);
@@ -7610,9 +7629,9 @@ function Settings({ active: active2, onCatalogChanged }) {
           type: secret ? "password" : "text",
           autoComplete: secret ? "new-password" : "off",
           disabled: disabled || clearing,
-          value: values[key] ?? (secret || defaultCatalog ? "" : String(field?.value ?? "")),
+          value: values[key] ?? savedValue(key, secret),
           placeholder,
-          onChange: (event) => setValue(key, event.target.value)
+          onChange: (event) => setValue(label, key, event.target.value, secret)
         }
       ), key === "github_mirror" && /* @__PURE__ */ skillnetElement("small", null, "匿名下载失败时，使用此镜像重试。"), configured && /* @__PURE__ */ skillnetElement("label", { className: "dsh-clear" }, /* @__PURE__ */ skillnetElement(
         "input",
@@ -7621,19 +7640,15 @@ function Settings({ active: active2, onCatalogChanged }) {
           disabled,
           checked: clearing,
           onChange: (event) => {
-            setMessage(null);
-            setClearSecrets((previous) => event.target.checked ? [...previous, key] : previous.filter((item) => item !== key));
+            const checked = event.currentTarget.checked;
+            setFeedback((previous) => ({ ...previous, [label]: void 0 }));
+            setClearSecrets((previous) => checked ? [...previous, key] : previous.filter((item) => item !== key));
           }
         }
       ), "清除已保存的密钥"));
-    })));
+    })))));
   };
-  return /* @__PURE__ */ skillnetElement("main", { className: "dsh-page dsh-settings-page", hidden: !active2 }, /* @__PURE__ */ skillnetElement("header", { className: "dsh-settings-head" }, /* @__PURE__ */ skillnetElement("div", null, /* @__PURE__ */ skillnetElement("h1", null, "设置"), /* @__PURE__ */ skillnetElement("p", null, "SkillNet 默认使用 DSH 提供的模型。")), settingsDiagnostics && active2 && /* @__PURE__ */ skillnetElement(DiagnosticCheck, { kind: "network", disabled: disabled || dirty })), missingDependencies.length > 0 && /* @__PURE__ */ skillnetElement("div", { className: "dsh-settings-toolbar" }, /* @__PURE__ */ skillnetElement("div", { className: "dsh-checks", "aria-label": "依赖状态" }, missingDependencies.map(([name]) => /* @__PURE__ */ skillnetElement("span", { key: name, "data-ready": false }, dependencies[name] || name, " 未安装")))), /* @__PURE__ */ skillnetElement("form", { onSubmit: save }, /* @__PURE__ */ skillnetElement("div", { className: "dsh-settings-primary" }, renderGroup(primaryGroup, true)), /* @__PURE__ */ skillnetElement("details", { className: "dsh-settings-advanced" }, /* @__PURE__ */ skillnetElement("summary", null, /* @__PURE__ */ skillnetElement(ChevronRight, { size: 15, strokeWidth: 1.9, className: "dsh-disclosure-chevron", "aria-hidden": "true" }), /* @__PURE__ */ skillnetElement("span", { className: "dsh-settings-advanced-title" }, "高级设置"), /* @__PURE__ */ skillnetElement("span", { className: "dsh-settings-advanced-note" }, "独立模型接口、下载镜像与结构化输出"), hasCustomAdvanced && /* @__PURE__ */ skillnetElement("span", { className: "dsh-settings-advanced-tag" }, "已自定义")), /* @__PURE__ */ skillnetElement("div", { className: "dsh-settings-advanced-body" }, /* @__PURE__ */ skillnetElement("div", { className: "dsh-settings-grid" }, advancedGroups.map((group, index) => renderGroup(group, index === advancedGroups.length - 1))), /* @__PURE__ */ skillnetElement("div", { className: "dsh-settings-protocol" }, /* @__PURE__ */ skillnetElement("label", null, /* @__PURE__ */ skillnetElement("span", { className: "dsh-settings-protocol-label" }, /* @__PURE__ */ skillnetElement(Braces, { size: 14, strokeWidth: 1.85, "aria-hidden": "true" }), "结构化输出"), /* @__PURE__ */ skillnetElement(Select, { "aria-label": "结构化输出", disabled, value: values.json_mode ?? String(settings?.fields.json_mode?.value ?? "auto"), onValueChange: (value) => setValue("json_mode", value) }, /* @__PURE__ */ skillnetElement("option", { value: "auto" }, "自动"), /* @__PURE__ */ skillnetElement("option", { value: "on" }, "严格 JSON Schema"), /* @__PURE__ */ skillnetElement("option", { value: "off" }, "关闭")))))), /* @__PURE__ */ skillnetElement("footer", { className: "dsh-settings-footer", "data-dirty": dirty ? "true" : void 0 }, /* @__PURE__ */ skillnetElement("div", { className: "dsh-settings-status" }, message?.error ? /* @__PURE__ */ skillnetElement("span", { role: "alert" }, /* @__PURE__ */ skillnetElement(CircleAlert, { size: 15, "aria-hidden": "true" }), message.text) : /* @__PURE__ */ skillnetElement("span", { role: "status" }, busy ? /* @__PURE__ */ skillnetElement(React.Fragment, null, /* @__PURE__ */ skillnetElement(LoaderCircle, { size: 15, className: "dsh-progress-icon", "aria-hidden": "true" }), "正在保存…") : message ? /* @__PURE__ */ skillnetElement(React.Fragment, null, /* @__PURE__ */ skillnetElement(Check, { size: 15, "aria-hidden": "true" }), message.text) : reading ? "正在读取设置…" : dirty ? "有未保存的修改" : "")), !dirty && message?.error && /* @__PURE__ */ skillnetElement("button", { type: "button", onClick: () => setReadRevision((value) => value + 1) }, "重新读取"), dirty && /* @__PURE__ */ skillnetElement("button", { type: "button", disabled, onClick: () => {
-    setValues({});
-    setClearSecrets([]);
-    setMessage({ error: false, text: "已放弃修改。" });
-    saveButton.current?.focus();
-  } }, "放弃修改"), /* @__PURE__ */ skillnetElement("button", { ref: saveButton, type: "submit", className: "primary-button", disabled }, "保存设置"))), /* @__PURE__ */ skillnetElement(PluginUpdateCard, null), workbenchPolish && /* @__PURE__ */ skillnetElement("p", { className: "dsh-settings-source" }, /* @__PURE__ */ skillnetElement("a", { href: upstreamGitHub, target: "_blank", rel: "noreferrer" }, "SkillNet GitHub")));
+  return /* @__PURE__ */ skillnetElement("main", { className: "dsh-page dsh-settings-page", hidden: !active2 }, /* @__PURE__ */ skillnetElement("header", { className: "dsh-settings-head" }, /* @__PURE__ */ skillnetElement("div", null, /* @__PURE__ */ skillnetElement("h1", null, "设置"), /* @__PURE__ */ skillnetElement("p", null, "SkillNet 默认使用 DSH 提供的模型。")), settingsDiagnostics && active2 && /* @__PURE__ */ skillnetElement(DiagnosticCheck, { kind: "network", disabled: disabled || isEdited("github_token") || isEdited("skillnet_api_url") })), reading && /* @__PURE__ */ skillnetElement("p", { className: "dsh-settings-read", role: "status" }, "正在读取设置…"), readError && /* @__PURE__ */ skillnetElement("div", { className: "dsh-settings-read" }, /* @__PURE__ */ skillnetElement("span", { role: "alert" }, readError), /* @__PURE__ */ skillnetElement("button", { type: "button", onClick: () => setReadRevision((value) => value + 1) }, "重新读取")), missingDependencies.length > 0 && /* @__PURE__ */ skillnetElement("div", { className: "dsh-settings-toolbar" }, /* @__PURE__ */ skillnetElement("div", { className: "dsh-checks", "aria-label": "依赖状态" }, missingDependencies.map(([name]) => /* @__PURE__ */ skillnetElement("span", { key: name, "data-ready": false }, dependencies[name] || name, " 未安装")))), /* @__PURE__ */ skillnetElement("div", { className: "dsh-settings-primary" }, renderGroup(primaryGroup, true)), /* @__PURE__ */ skillnetElement("details", { className: "dsh-settings-advanced" }, /* @__PURE__ */ skillnetElement("summary", null, /* @__PURE__ */ skillnetElement(ChevronRight, { size: 15, strokeWidth: 1.9, className: "dsh-disclosure-chevron", "aria-hidden": "true" }), /* @__PURE__ */ skillnetElement("span", { className: "dsh-settings-advanced-title" }, "高级设置"), /* @__PURE__ */ skillnetElement("span", { className: "dsh-settings-advanced-note" }, "独立模型接口、下载镜像与结构化输出"), hasCustomAdvanced && /* @__PURE__ */ skillnetElement("span", { className: "dsh-settings-advanced-tag" }, "已自定义")), /* @__PURE__ */ skillnetElement("div", { className: "dsh-settings-advanced-body" }, /* @__PURE__ */ skillnetElement("div", { className: "dsh-settings-grid" }, advancedGroups.map((group, index) => renderGroup(group, index === advancedGroups.length - 1))), /* @__PURE__ */ skillnetElement("div", { className: "dsh-settings-protocol" }, renderEditor("结构化输出", ["json_mode"], /* @__PURE__ */ skillnetElement("label", null, /* @__PURE__ */ skillnetElement("span", { className: "dsh-settings-protocol-label" }, /* @__PURE__ */ skillnetElement(Braces, { size: 14, strokeWidth: 1.85, "aria-hidden": "true" }), "结构化输出"), /* @__PURE__ */ skillnetElement(Select, { "aria-label": "结构化输出", disabled, value: values.json_mode ?? savedValue("json_mode"), onValueChange: (value) => setValue("结构化输出", "json_mode", value) }, /* @__PURE__ */ skillnetElement("option", { value: "auto" }, "自动"), /* @__PURE__ */ skillnetElement("option", { value: "on" }, "严格 JSON Schema"), /* @__PURE__ */ skillnetElement("option", { value: "off" }, "关闭"))))))), /* @__PURE__ */ skillnetElement(PluginUpdateCard, null), workbenchPolish && /* @__PURE__ */ skillnetElement("p", { className: "dsh-settings-source" }, /* @__PURE__ */ skillnetElement("a", { href: upstreamGitHub, target: "_blank", rel: "noreferrer" }, "SkillNet GitHub")));
 }
 
 // client/chat/QuickSkills.tsx
@@ -13436,23 +13451,6 @@ body[data-ds-dark-theme] .skillnet-shell {
 .skillnet-shell .dsh-settings-page .dsh-checks span { display: inline-flex; align-items: center; gap: 5px; }
 .skillnet-shell .dsh-checks span::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; opacity: .7; }
 .skillnet-shell .dsh-checks span[data-ready="true"]::before { background: var(--sn-positive); opacity: 1; }
-.skillnet-shell .dsh-settings-footer {
-  display: flex; gap: 10px; align-items: center; flex-wrap: wrap;
-  padding: 2px 0; border: 0; border-radius: 0; background: transparent; box-shadow: none;
-}
-.skillnet-shell .dsh-settings-footer[data-dirty="true"] {
-  position: sticky; bottom: 12px; z-index: 2;
-  padding: 10px 14px; border: 1px solid var(--sn-dialog-border); border-radius: 10px;
-  background: var(--sn-dialog-surface);
-  box-shadow: 0 6px 20px color-mix(in srgb, var(--sn-dialog-text) 10%, transparent);
-}
-.skillnet-shell .dsh-settings-footer label { display: flex; align-items: center; gap: 8px; }
-.skillnet-shell .dsh-settings-status { flex: 1 1 130px; min-width: 0; overflow-wrap: anywhere; }
-.skillnet-shell .dsh-settings-status > span { display: flex; align-items: center; gap: 6px; color: var(--sn-dialog-secondary); }
-.skillnet-shell .dsh-settings-status > [role="alert"] { color: var(--sn-danger); }
-.skillnet-shell .dsh-settings-status > span svg { flex: none; }
-.skillnet-shell .dsh-settings-status > [role="status"] svg:not(.dsh-progress-icon) { color: var(--sn-positive); }
-.skillnet-shell .dsh-settings-footer > .primary-button { margin-inline-start: auto; }
 
 .skillnet-shell .dsh-create-sources { width: fit-content; padding: 4px; background: var(--sn-dialog-muted); border: 1px solid var(--sn-dialog-border); border-radius: 8px; }
 .skillnet-shell .dsh-create-sources span { display: inline-flex; gap: 6px; align-items: center; }
@@ -13482,8 +13480,6 @@ body[data-ds-dark-theme] .skillnet-shell {
   white-space: normal; overflow-wrap: anywhere;
 }
 .skillnet-shell .dsh-file-list button[aria-pressed="true"] { background: var(--sn-positive-bg); color: var(--sn-positive); border-color: var(--sn-positive); }
-
-.skillnet-shell:has(> .dsh-settings-page:not([hidden])) { scroll-padding-block-end: 100px; }
 
 @container skillnet-panel (width < 680px) {
   .skillnet-shell .dsh-settings-grid { grid-template-columns: 1fr; }
@@ -15396,8 +15392,53 @@ body[data-ds-dark-theme] .skillnet-shell .dsh-build-strip {
   background: var(--sn-dialog-surface);
   overflow: hidden;
 }
-.skillnet-shell .dsh-settings-page .dsh-settings-footer {
-  margin-top: 16px;
+.skillnet-shell .dsh-settings-actions,
+.skillnet-shell .dsh-settings-read {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  color: var(--sn-dialog-secondary);
+  font-size: 13px;
+}
+.skillnet-shell .dsh-settings-actions {
+  justify-content: flex-end;
+  margin-block-start: 12px;
+}
+.skillnet-shell .dsh-settings-actions > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  overflow-wrap: anywhere;
+}
+.skillnet-shell .dsh-settings-actions > [role="status"] svg { color: var(--sn-positive); }
+.skillnet-shell .dsh-settings-actions > [role="alert"] { margin-inline-end: auto; }
+.skillnet-shell :is(.dsh-settings-actions, .dsh-settings-read) > [role="alert"] { color: var(--sn-danger); }
+.skillnet-shell .dsh-settings-actions svg { flex: none; }
+.skillnet-shell .dsh-settings-buttons {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-inline-start: auto;
+}
+.skillnet-shell .dsh-settings-page .dsh-settings-buttons button {
+  min-height: 32px;
+  height: 32px;
+  padding: 0 12px;
+  font-size: 13px;
+  line-height: 1.4;
+}
+.skillnet-shell .dsh-settings-page .dsh-settings-buttons .dsh-settings-cancel {
+  color: var(--sn-dialog-secondary);
+  background: transparent;
+  border-color: transparent;
+}
+.skillnet-shell .dsh-settings-page .dsh-settings-buttons .dsh-settings-cancel:hover:not(:disabled) {
+  color: var(--sn-dialog-text);
+  background: var(--sn-dialog-muted);
+}
+.skillnet-shell .dsh-settings-read {
+  margin: 0 0 12px;
 }
 .skillnet-shell .dsh-settings-advanced > summary {
   display: flex;
@@ -15438,11 +15479,16 @@ body[data-ds-dark-theme] .skillnet-shell .dsh-build-strip {
   background: color-mix(in srgb, var(--sn-dialog-muted) 45%, var(--sn-dialog-surface));
 }
 .skillnet-shell .dsh-settings-protocol {
-  display: flex;
-  align-items: center;
   padding-top: 4px;
 }
-.skillnet-shell .dsh-settings-protocol > label {
+.skillnet-shell .dsh-settings-protocol form {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+}
+.skillnet-shell .dsh-settings-protocol .dsh-settings-actions { margin: 0; }
+.skillnet-shell .dsh-settings-protocol label {
   display: inline-flex;
   align-items: center;
   gap: 10px;

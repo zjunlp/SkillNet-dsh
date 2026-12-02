@@ -81,8 +81,53 @@
   background: var(--sn-dialog-surface);
   overflow: hidden;
 }
-.skillnet-shell .dsh-settings-page .dsh-settings-footer {
-  margin-top: 16px;
+.skillnet-shell .dsh-settings-actions,
+.skillnet-shell .dsh-settings-read {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  color: var(--sn-dialog-secondary);
+  font-size: 13px;
+}
+.skillnet-shell .dsh-settings-actions {
+  justify-content: flex-end;
+  margin-block-start: 12px;
+}
+.skillnet-shell .dsh-settings-actions > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  overflow-wrap: anywhere;
+}
+.skillnet-shell .dsh-settings-actions > [role="status"] svg { color: var(--sn-positive); }
+.skillnet-shell .dsh-settings-actions > [role="alert"] { margin-inline-end: auto; }
+.skillnet-shell :is(.dsh-settings-actions, .dsh-settings-read) > [role="alert"] { color: var(--sn-danger); }
+.skillnet-shell .dsh-settings-actions svg { flex: none; }
+.skillnet-shell .dsh-settings-buttons {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-inline-start: auto;
+}
+.skillnet-shell .dsh-settings-page .dsh-settings-buttons button {
+  min-height: 32px;
+  height: 32px;
+  padding: 0 12px;
+  font-size: 13px;
+  line-height: 1.4;
+}
+.skillnet-shell .dsh-settings-page .dsh-settings-buttons .dsh-settings-cancel {
+  color: var(--sn-dialog-secondary);
+  background: transparent;
+  border-color: transparent;
+}
+.skillnet-shell .dsh-settings-page .dsh-settings-buttons .dsh-settings-cancel:hover:not(:disabled) {
+  color: var(--sn-dialog-text);
+  background: var(--sn-dialog-muted);
+}
+.skillnet-shell .dsh-settings-read {
+  margin: 0 0 12px;
 }
 .skillnet-shell .dsh-settings-advanced > summary {
   display: flex;
@@ -123,11 +168,16 @@
   background: color-mix(in srgb, var(--sn-dialog-muted) 45%, var(--sn-dialog-surface));
 }
 .skillnet-shell .dsh-settings-protocol {
-  display: flex;
-  align-items: center;
   padding-top: 4px;
 }
-.skillnet-shell .dsh-settings-protocol > label {
+.skillnet-shell .dsh-settings-protocol form {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+}
+.skillnet-shell .dsh-settings-protocol .dsh-settings-actions { margin: 0; }
+.skillnet-shell .dsh-settings-protocol label {
   display: inline-flex;
   align-items: center;
   gap: 10px;

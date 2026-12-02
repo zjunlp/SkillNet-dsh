@@ -943,6 +943,23 @@ try {
     await settings.getByText(/GitHub 匿名请求剩余配额 43/).waitFor();
     await variants('m4-settings', settings);
   } else assert.equal(await settings.getByRole('button', { name: '检查网络与配额', exact: true }).count(), 0);
+  stage = 'save one settings group';
+  await settings.locator('.dsh-settings-advanced > summary').click();
+  const embeddingForm = settings.getByRole('form', { name: '向量模型', exact: true });
+  const routeForm = settings.getByRole('form', { name: '独立路由 API', exact: true });
+  const embeddingModel = embeddingForm.getByLabel('模型名称', { exact: true });
+  const originalModel = await embeddingModel.inputValue();
+  await embeddingModel.fill('embedding-draft');
+  await routeForm.getByLabel('模型名称', { exact: true }).fill('review-route-model');
+  const write = page.waitForRequest(request => new URL(request.url()).pathname.endsWith('/skillnet/settings')
+    && request.method() === 'POST' && request.postDataJSON()?.values);
+  await routeForm.getByRole('button', { name: '保存', exact: true }).click();
+  assert.deepEqual((await write).postDataJSON(), { values: { explorer_model: 'review-route-model' }, clearSecrets: [] });
+  await routeForm.getByRole('status').filter({ hasText: '已保存。' }).waitFor();
+  assert.equal(await embeddingModel.inputValue(), 'embedding-draft');
+  await embeddingForm.getByRole('button', { name: '取消', exact: true }).click();
+  assert.equal(await embeddingModel.inputValue(), originalModel);
+  assert.equal(await embeddingForm.getByRole('button', { name: '保存', exact: true }).count(), 0);
   assert.deepEqual(failures, []);
   }
 } catch (error) {

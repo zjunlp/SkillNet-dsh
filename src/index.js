@@ -20,7 +20,8 @@ export const inject = ['connection', 'tools', 'commands', 'subprocess', 'skills'
 const searchProperties = {
   q: { type: 'string', minLength: 1, description: 'Keyword or a task description.' },
   mode: { type: 'string', enum: ['keyword', 'vector'], default: searchDefaults.mode, description: 'Use keyword for terms or skill names and vector for semantic similarity to a task description.' },
-  limit: { type: 'integer', minimum: 1, maximum: searchDefaults.max_limit, default: searchDefaults.limit },
+  limit: { type: 'integer', minimum: 1, maximum: searchDefaults.max_limit.vector, default: searchDefaults.limit,
+    description: 'Up to 50 keyword results per page or 100 semantic matches.' },
   sort_by: { type: 'string', enum: ['relevance', 'stars', 'recent'], default: searchDefaults.sort_by, description: 'Keyword result order. Vector results follow similarity order.' },
   threshold: { type: 'number', minimum: 0, maximum: 1, default: searchDefaults.threshold, description: 'Minimum similarity for vector search.' },
   category: { type: 'string', description: 'SkillNet category filter.' },

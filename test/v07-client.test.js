@@ -187,12 +187,12 @@ test('keyword pagination keeps server pages intact and uses exact totals when av
 
 test('semantic pagination splits one ranked response into 18-item pages using the returned matches', async () => {
   const { catalogPage } = await component('catalogPresentation.ts');
-  for (const count of [0, 1, 18, 19, 36, 50]) {
+  for (const count of [0, 1, 18, 19, 36, 51, 100]) {
     const skills = Array.from({ length: count }, (_, index) => `skill-${index + 1}`);
     const pages = Math.max(1, Math.ceil(count / 18));
     const seen = [];
     for (let page = 1; page <= pages; page++) {
-      const view = catalogPage({ mode: 'vector', skills, page, limit: 50 });
+      const view = catalogPage({ mode: 'vector', skills, page, limit: 100 });
       assert.equal(view.skills.length, Math.min(18, count - seen.length));
       seen.push(...view.skills);
       assert.deepEqual(view.pagination, pages === 1 ? undefined : {

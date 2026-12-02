@@ -6623,7 +6623,7 @@ var search_defaults_default = {
   sort_by: "relevance",
   threshold: 0.7,
   limit: 5,
-  max_limit: 50
+  max_limit: { keyword: 50, vector: 100 }
 };
 
 // client/Catalog.tsx
@@ -6838,7 +6838,7 @@ function Catalog({ preview, target, clearPreview, onUseSkill, active: active2 = 
       const controller = new AbortController();
       searchController.current = controller;
       try {
-        const paging = searchParams.mode === "vector" ? { limit: search_defaults_default.max_limit } : { page, limit: catalogPageSize };
+        const paging = searchParams.mode === "vector" ? { limit: search_defaults_default.max_limit.vector } : { page, limit: catalogPageSize };
         const value = await api("search", { ...searchParams, ...paging }, controller.signal);
         if (!controller.signal.aborted && version === resultVersion.current) setResult({ ...value, searchParams });
       } catch (e) {

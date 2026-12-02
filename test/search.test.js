@@ -36,6 +36,14 @@ test('explicit semantic star filters preserve order and unsupported search modes
   assert.equal(calls, 1);
 });
 
+test('semantic and keyword requests respect their respective catalog limits', async () => {
+  const search = createSearch(async request => request);
+  for (const [mode, maximum] of [['keyword', 50], ['vector', 100]]) {
+    assert.equal((await search({ q: 'PDF', mode, limit: 101 })).limit, maximum);
+    assert.equal((await search({ q: 'PDF', mode })).limit, 5);
+  }
+});
+
 test('explicit search distinguishes access and rate failures while keeping raw details out of the public message', async () => {
   for (const [code, expected] of [[403, /访问权限/], [429, /频繁/], [504, /响应超时/]]) {
     const failure = new Error(`${code} Server Error for url: https://example.test/search?q=private-fixture`);

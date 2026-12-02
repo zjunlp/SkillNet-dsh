@@ -198,7 +198,7 @@ export function Catalog({ preview, target, clearPreview, onUseSkill, active = tr
       const controller = new AbortController(); searchController.current = controller
       try {
         // The public vector API returns one ranked list and ignores page numbers.
-        const paging = searchParams.mode === 'vector' ? { limit: searchDefaults.max_limit } : { page, limit: catalogPageSize }
+        const paging = searchParams.mode === 'vector' ? { limit: searchDefaults.max_limit.vector } : { page, limit: catalogPageSize }
         const value = await api('search', { ...searchParams, ...paging }, controller.signal)
         if (!controller.signal.aborted && version === resultVersion.current) setResult({ ...value, searchParams })
       }

@@ -165,23 +165,15 @@ def execute(request):
             raise ValueError("请输入搜索内容。")
         mode = "keyword" if browsing else request.get("mode", "keyword")
         limit = (18 if request.get("diverseBrowse") else 12) if browsing else request.get("limit", 5)
-        args = dict(q=query.strip(), mode=mode, sort_by="stars" if browsing else request.get("sort_by", "relevance"),
-                    threshold=request.get("threshold", 0.8), category=request.get("category") or None,
-                    page=request.get("page", 1), min_stars=request.get("min_stars", 0))
-        total = None
+        params = dict(q=query.strip(), mode=mode, limit=limit, category=request.get("category") or None)
         if mode == "keyword":
-            results, total = keyword_page(client.settings.skillnet_api_url, args, limit, browsing=browsing)
+            params.update(sort_by="stars" if browsing else request.get("sort_by", "relevance"),
+                          page=request.get("page", 1), min_stars=request.get("min_stars", 0))
+        elif mode == "vector":
+            params["threshold"] = request.get("threshold", 0.8)
         else:
-            results = client.search(limit=limit, **args)
-        return {
-            "query": query.strip(),
-            "mode": mode,
-            "page": request.get("page", 1),
-            "limit": limit,
-            "skills": [item.model_dump(mode="json") for item in results],
-            **({"total": total} if total is not None else {}),
-            **({"browse": True} if browsing else {}),
-        }
+            raise ValueError("请选择关键词或语义检索方式。")
+        return search_catalog(client.settings.skillnet_api_url, params, browsing=browsing)
     if action == "inspect":
         from github_download import download_skill
 
@@ -242,23 +234,44 @@ def describe(root, url=None):
     }
 
 
-def keyword_page(endpoint, args, limit, *, browsing):
+def rejects_legacy_limit(response):
+    # Older catalog servers identify the field that failed validation.
+    from requests.exceptions import JSONDecodeError
+
+    try:
+        error = response.json()
+    except JSONDecodeError:
+        return False
+    return (
+        isinstance(error, dict)
+        and error.get("code") == "invalid_request"
+        and error.get("detail") == "Invalid search parameters: query.limit"
+    )
+
+
+def search_catalog(endpoint, params, *, browsing):
     from requests.exceptions import HTTPError, Timeout
     from skillnet_ai.core.models import SearchResponse
     from skillnet_ai.searcher import SkillNetSearcher
 
-    if not 1 <= limit <= 50 or args.get("page", 1) < 1 or not 0 <= args.get("threshold", 0.8) <= 1:
-        raise ValueError("Use limit 1–50, page >= 1 and threshold 0–1.")
-    # SDK 0.1.5 search() only returns rows. Decode the same endpoint's full
-    # response with the SDK model so pagination and rows share one snapshot.
+    # SDK 0.1.5 search() caps vector requests at 50 and discards keyword totals.
+    # Reuse its HTTP session and response model for both catalog modes.
+    keyword = params["mode"] == "keyword"
+    limit = params["limit"]
+    page = params.get("page", 1)
+    maximum = 50 if keyword else 100
+    if not 1 <= limit <= maximum or page < 1 or not 0 <= params.get("threshold", 0.8) <= 1:
+        raise ValueError(f"Use limit 1–{maximum}, page >= 1 and threshold 0–1.")
     searcher = SkillNetSearcher(skillnet_api_url=endpoint)
-    params = {key: args[key] for key in ("q", "page", "min_stars", "sort_by", "category") if key in args}
-    params.update(mode="keyword", limit=limit)
+    url = f"{searcher.skillnet_api_url}/v1/search"
     with searcher.session as session:
         timeouts = (12, 15) if browsing else (15,)
         for attempt, timeout in enumerate(timeouts, start=1):
             try:
-                response = session.get(f"{searcher.skillnet_api_url}/v1/search", params=params, timeout=timeout)
+                response = session.get(url, params=params, timeout=timeout)
+                if not keyword and limit > 50 and response.status_code == 422 and rejects_legacy_limit(response):
+                    limit = 50
+                    response = session.get(url, params={**params, "limit": limit}, timeout=timeout)
                 response.raise_for_status()
                 break
             except (Timeout, HTTPError) as error:
@@ -270,15 +283,22 @@ def keyword_page(endpoint, args, limit, *, browsing):
                     raise RuntimeError('SkillNet 目录服务响应超时，请稍后重试。') from error
 
         payload = response.json()
-        # Some custom catalogs omit the count. The SDK model defaults it to zero.
+    # Some custom catalogs omit the keyword count or serialize a default zero.
+    total = None
+    if keyword:
         meta = payload.get("meta") or {}
         total = meta.pop("total", None)
-        page = SearchResponse.model_validate({**payload, "meta": meta})
-        if not page.success:
-            raise RuntimeError("Search API returned success=False; this is not an empty result.")
-        # Custom services may also serialize a default zero alongside real rows.
-        minimum = (args.get("page", 1) - 1) * limit + len(page.data) if page.data else 0
-        return page.data, total if type(total) is int and total >= minimum else None
+        payload["meta"] = meta
+    result = SearchResponse.model_validate(payload)
+    if not result.success:
+        raise RuntimeError("Search API returned success=False; this is not an empty result.")
+    minimum = (page - 1) * limit + len(result.data) if result.data else 0
+    return {
+        "query": params["q"], "mode": params["mode"], "page": page, "limit": limit,
+        "skills": [item.model_dump(mode="json") for item in result.data],
+        **({"total": total} if type(total) is int and total >= minimum else {}),
+        **({"browse": True} if browsing else {}),
+    }
 
 
 def respond(line, local_service=False, route_service=False):

@@ -9,6 +9,7 @@ from pathlib import Path
 
 root = Path(__file__).resolve().parents[1]
 calls = []
+evaluation_formats = []
 
 class Handler(BaseHTTPRequestHandler):
     def log_message(self, *args):
@@ -30,6 +31,14 @@ class Handler(BaseHTTPRequestHandler):
                 pair = json.loads(messages[-1]['content'])['skills']
                 content = {'decision': {'outcome': 'related', 'relations': [{'source': pair[0]['skill_id'], 'target': pair[1]['skill_id'], 'type': 'compose_with', 'contexts': [{'scenario': 'Data processing', 'explanation': 'Pass output to the next skill.', 'conditions': [], 'source_evidence': [{'line': 6}], 'target_evidence': [{'line': 6}]}]}]}}
             elif 'expert evaluator' in str(messages[0].get('content', '')):
+                fmt = request.get('response_format', {}).get('type')
+                evaluation_formats.append(fmt)
+                if fmt == 'json_object':
+                    self.send_response(400)
+                    self.send_header('Content-Type', 'application/json')
+                    self.end_headers()
+                    self.wfile.write(b'{"error":{"code":"unsupported_parameter","param":"response_format","message":"Unsupported response_format"}}')
+                    return
                 content = {name: {'level': 'Good', 'reason': 'Local fixture evidence.'} for name in ('safety', 'completeness', 'executability', 'cost_awareness', 'maintainability')}
             elif 'expert Technical Writer' in str(messages[0].get('content', '')):
                 content = '## FILE: generated-fixture/SKILL.md\n```markdown\n---\nname: generated-fixture\ndescription: Reuse fixture data processing\n---\n# Fixture\nProcess data carefully.\n```\n'
@@ -96,8 +105,10 @@ try:
         assert routed['skills'][0]['skill_id'] == 'fixture-one'
         created = worker('create', input_type='prompt', prompt='Build a reusable fixture skill', output_dir=str(Path(temporary) / 'drafts'))
         assert created['drafts'][0]['validation']['valid']
-        evaluated = worker('evaluate', path=str(library / 'fixture-one'), cache_dir=str(Path(temporary) / 'evaluation'))
+        evaluated = worker('evaluate', path=str(library / 'fixture-one'), cache_dir=str(Path(temporary) / 'evaluation'),
+                           _settings={**settings, 'json_mode': 'on'})
         assert evaluated['safety']['level'] == 'Good'
+        assert evaluation_formats == ['json_object', None]
         # An unbuilt library can still be routed through the chat model alone.
         independent = {key: value for key, value in settings.items() if not key.startswith('embedding_')}
         model_index = Path(temporary) / 'model-index'

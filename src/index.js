@@ -112,7 +112,7 @@ export function apply(ctx, config = {}) {
       catch (error) { setRouting(false); throw error; }
     }
   }
-  workspace = createWorkspace(ctx, backend, library, hostModel, { onRoutingChanged: setRouting, onCatalogEndpointChanged: catalog.clear });
+  workspace = createWorkspace(ctx, backend, library, hostModel, { onRoutingChanged: setRouting });
   let routingEnabled = true;
   try { routingEnabled = JSON.parse(readFileSync(join(library.home, 'skillnet/settings.json'), 'utf8')).routing_enabled !== false; }
   catch (error) { if (error.code !== 'ENOENT') ctx.logger?.warn('SkillNet 无法读取自动路由设置。'); }
@@ -168,7 +168,7 @@ export function apply(ctx, config = {}) {
       const { discoverAndDialogPolish } = await readFeatures(library.home);
       const category = discoverAndDialogPolish && typeof args.category === 'string' ? args.category.trim().slice(0, 100) : undefined;
       return catalog({ action: 'discover', page: args.page ?? 1, refresh: args.refresh === true,
-        skillnet_api_url: await workspace.catalogEndpoint(), ...(discoverAndDialogPolish && { diverseBrowse: true, category }) }, signal);
+        ...(discoverAndDialogPolish && { diverseBrowse: true, category }) }, signal);
     },
     inspect: (args, signal) => library.prepare(args, signal),
     'preview-local': (args, signal) => workspace.previewLocal(args, signal),

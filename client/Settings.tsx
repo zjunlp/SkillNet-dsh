@@ -1,8 +1,6 @@
 import { useEffect, useId, useRef, useState } from 'react'
-import { AlertCircle, Bot, Braces, Check, ChevronRight, Globe, Layers, Route } from 'lucide-react'
+import { AlertCircle, Bot, Check, ChevronRight, Github, Layers, Route } from 'lucide-react'
 import { api } from './api'
-import { resetCatalog } from './Catalog'
-import { Select } from './Select'
 import { useFeatures } from './features'
 import { DiagnosticCheck } from './SettingsDiagnostics'
 import { PluginUpdateCard } from './PluginUpdate'
@@ -36,22 +34,21 @@ const modelGroups: SettingGroup[] = [
     ],
   },
 ]
-const catalogGroup: SettingGroup = {
-  label: 'GitHub 与目录服务', icon: Globe,
+const githubGroup: SettingGroup = {
+  label: 'GitHub', icon: Github,
   fields: [
     { key: 'github_token', label: 'GitHub 访问令牌', secret: true },
     { key: 'github_mirror', label: 'GitHub 下载镜像', hint: '匿名下载失败时，使用此镜像重试。' },
-    { key: 'skillnet_api_url', label: 'SkillNet 目录服务地址', hint: '留空时使用默认目录服务。' },
   ],
 }
-const advancedKeys = [...modelGroups, catalogGroup].flatMap(group => group.fields.map(field => field.key)).concat('json_mode')
+const advancedKeys = [...modelGroups, githubGroup].flatMap(group => group.fields.map(field => field.key))
 const requiredDependencies = new Set(['graph', 'dsh'])
 const dependencies: Record<string, string> = { graph: '图谱组件', dsh: 'DSH 探索器' }
 type Fields = Record<string, { value: string | boolean | null, source: string }>
 type SettingsData = { fields: Fields, checks: { dependencies: Record<string, boolean> } }
 type Feedback = { error?: boolean, text: string }
 
-export function Settings({ active, onCatalogChanged }: { active: boolean, onCatalogChanged: () => void }) {
+export function Settings({ active }: { active: boolean }) {
   const { settingsDiagnostics } = useFeatures()
   const id = useId()
   const [settings, setSettings] = useState<SettingsData | null>(null)
@@ -103,10 +100,6 @@ export function Settings({ active, onCatalogChanged }: { active: boolean, onCata
     try {
       const submitted = Object.fromEntries(Object.entries(values).filter(([key]) => keys.includes(key) && !clearSecrets.includes(key)))
       const updated: SettingsData = await api('settings', { values: submitted, clearSecrets: clearSecrets.filter(key => keys.includes(key)) })
-      if (updated.fields.skillnet_api_url?.value !== settings.fields.skillnet_api_url?.value) {
-        resetCatalog()
-        onCatalogChanged()
-      }
       setSettings(updated)
       resetFields(keys)
       setFeedback(previous => ({ ...previous, [group]: { text: '已保存。' } }))
@@ -117,8 +110,8 @@ export function Settings({ active, onCatalogChanged }: { active: boolean, onCata
 
   function savedValue(key: string, secret = false) {
     const field = settings?.fields[key]
-    if (secret || (field?.source === 'default' && key !== 'json_mode')) return ''
-    return String(field?.value ?? (key === 'json_mode' ? 'auto' : ''))
+    if (secret || field?.source === 'default') return ''
+    return String(field?.value ?? '')
   }
 
   const setValue = (group: string, key: string, value: string, secret = false) => {
@@ -142,7 +135,6 @@ export function Settings({ active, onCatalogChanged }: { active: boolean, onCata
   const hasCustomAdvanced = Boolean(settings && advancedKeys.some(key => {
     const field = settings.fields[key]
     if (!field || field.source === 'default') return false
-    if (key === 'json_mode') return field.value && field.value !== 'auto'
     return Boolean(field.value)
   }))
 
@@ -228,7 +220,7 @@ export function Settings({ active, onCatalogChanged }: { active: boolean, onCata
   return <main className="dsh-page dsh-settings-page" hidden={!active}>
     <header className="dsh-settings-head">
       <h1>设置</h1>
-      {settingsDiagnostics && active && <DiagnosticCheck kind="network" disabled={disabled || isEdited('github_token') || isEdited('skillnet_api_url')} />}
+      {settingsDiagnostics && active && <DiagnosticCheck kind="network" disabled={disabled || isEdited('github_token')} />}
     </header>
     {reading && <p className="dsh-settings-read" role="status">正在读取设置…</p>}
     {readError && <div className="dsh-settings-read">
@@ -246,7 +238,7 @@ export function Settings({ active, onCatalogChanged }: { active: boolean, onCata
       <summary>
         <ChevronRight size={15} strokeWidth={1.9} className="dsh-disclosure-chevron" aria-hidden="true" />
         <span className="dsh-settings-advanced-title">高级设置</span>
-        <span className="dsh-settings-advanced-note">模型接口、下载镜像与结构化输出</span>
+        <span className="dsh-settings-advanced-note">自定义模型接口与 GitHub 设置</span>
         {hasCustomAdvanced && <span className="dsh-settings-advanced-tag">已自定义</span>}
       </summary>
       <div className="dsh-settings-advanced-body">
@@ -255,12 +247,7 @@ export function Settings({ active, onCatalogChanged }: { active: boolean, onCata
           <p className="dsh-settings-help">默认使用 DSH 模型，可按任务单独配置接口。</p>
           <div className="dsh-settings-grid">{modelGroups.map(renderGroup)}</div>
         </section>
-        {renderGroup(catalogGroup)}
-        <div className="dsh-settings-protocol">
-          {renderEditor('结构化输出', ['json_mode'], <label><span className="dsh-settings-protocol-label"><Braces size={14} strokeWidth={1.85} aria-hidden="true" />结构化输出</span><Select aria-label="结构化输出" disabled={disabled} value={values.json_mode ?? savedValue('json_mode')} onValueChange={value => setValue('结构化输出', 'json_mode', value)}>
-            <option value="auto">自动</option><option value="on">严格 JSON Schema</option><option value="off">关闭</option>
-          </Select></label>)}
-        </div>
+        {renderGroup(githubGroup)}
       </div>
     </details>
     <PluginUpdateCard />

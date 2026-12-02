@@ -3,9 +3,9 @@ import { requiredEmbeddingFields } from '../analysis-embedding.js';
 
 const embeddingFields = [...requiredEmbeddingFields, 'embedding_api_key'];
 const secrets = ['api_key', 'embedding_api_key', 'explorer_api_key', 'github_token'];
-const fields = ['base_url', 'model', 'embedding_base_url', 'embedding_model', 'explorer_base_url', 'explorer_model', 'json_mode', 'skillnet_api_url', 'github_mirror'];
+const fields = ['base_url', 'model', 'embedding_base_url', 'embedding_model', 'explorer_base_url', 'explorer_model', 'github_mirror'];
 const credential = key => `DSH_SKILLNET_${key.toUpperCase()}`;
-const urlFields = new Set(['base_url', 'embedding_base_url', 'explorer_base_url', 'skillnet_api_url', 'github_mirror']);
+const urlFields = new Set(['base_url', 'embedding_base_url', 'explorer_base_url', 'github_mirror']);
 function validatedSettings(changes, keys) {
   if (!changes || typeof changes !== 'object' || Array.isArray(changes)) throw new Error('配置必须是对象。');
   return Object.fromEntries(Object.entries(changes).map(([key, value]) => {
@@ -16,12 +16,11 @@ function validatedSettings(changes, keys) {
       const url = URL.parse(value);
       if (!url || !['http:', 'https:'].includes(url.protocol) || url.username || url.password || url.search || url.hash) throw new Error('请填写不含凭据和查询参数的 HTTP(S) 地址。');
     }
-    if (key === 'json_mode' && !['auto', 'on', 'off', ''].includes(value)) throw new Error('JSON 模式无效。');
     return [key, value];
   }).filter(([key, value]) => !secrets.includes(key) || value));
 }
 
-export function createWorkspaceSettings(ctx, run, home, { read, save, serial }, { onRoutingChanged, onCatalogEndpointChanged }) {
+export function createWorkspaceSettings(ctx, run, home, { read, save, serial }, { onRoutingChanged }) {
   async function changesOrigin(stored, changes, signal) {
     if (!changes || !Object.hasOwn(changes, 'embedding_base_url')) return false;
     let current = stored.embedding_base_url;
@@ -54,11 +53,7 @@ export function createWorkspaceSettings(ctx, run, home, { read, save, serial }, 
       const { injectionDetails } = await readFeatures(home);
       if (!injectionDetails) request = { ...request, injectionDetails };
     }
-    if (['local-library', 'check', 'validate'].includes(request.action)) return run(request, signal);
-    if (request.action === 'discover' || request.action === 'search') {
-      const skillnet_api_url = Object.hasOwn(request, 'skillnet_api_url') ? request.skillnet_api_url : await catalogEndpoint();
-      return run({ ...request, _settings: { skillnet_api_url } }, signal);
-    }
+    if (['local-library', 'check', 'validate', 'discover', 'search'].includes(request.action)) return run(request, signal);
     if (request.action === 'source-status') {
       const found = await ctx.credentials.resolve(credential('github_token'));
       return run({ ...request, _settings: found ? { github_token: found.value } : {} }, signal);
@@ -77,7 +72,6 @@ export function createWorkspaceSettings(ctx, run, home, { read, save, serial }, 
     }
     return run({ ...payload, _settings: settings }, signal, invokeHost, onProgress);
   }
-  async function catalogEndpoint() { return (await read('settings.json', {})).skillnet_api_url; }
   async function routingConfig(args = {}) {
     if (!Object.hasOwn(args, 'enabled')) return { enabled: (await read('settings.json', {})).routing_enabled !== false };
     const { enabled } = args;
@@ -95,7 +89,6 @@ export function createWorkspaceSettings(ctx, run, home, { read, save, serial }, 
     if (args.values || args.clearSecrets?.length) await serial(async () => {
       const changes = validatedSettings(args.values ?? {}, [...fields, ...secrets]);
       const values = await read('settings.json', {});
-      const previousEndpoint = values.skillnet_api_url;
       const switched = await changesOrigin(values, changes, signal);
       const clear = new Set(args.clearSecrets || []);
       if (switched && !changes.embedding_api_key) clear.add('embedding_api_key');
@@ -114,7 +107,6 @@ export function createWorkspaceSettings(ctx, run, home, { read, save, serial }, 
       for (const key of secrets) if (changes[key] && !clear.has(key)) await ctx.credentials.set(credential(key), changes[key]);
       await save('settings.json', values);
       for (const key of clear) if (secrets.includes(key)) await ctx.credentials.unset(credential(key));
-      if (values.skillnet_api_url !== previousEndpoint) onCatalogEndpointChanged?.();
     });
     return configured({ action: 'settings' }, signal);
   }
@@ -129,7 +121,6 @@ export function createWorkspaceSettings(ctx, run, home, { read, save, serial }, 
     const draft = args.draft === undefined ? undefined : validatedSettings(args.draft, embeddingFields);
     if (!draft && !(await readFeatures(home)).settingsDiagnostics) return null;
     const keys = [
-      ...(checks.includes('catalog') ? ['skillnet_api_url'] : []),
       ...(checks.includes('github') ? ['github_token'] : []),
       ...(checks.includes('embedding') ? embeddingFields : []),
       ...(checks.includes('llm') ? ['api_key', 'base_url', 'model'] : []),
@@ -137,5 +128,5 @@ export function createWorkspaceSettings(ctx, run, home, { read, save, serial }, 
     const settings = await snapshot(keys, draft, signal);
     return run({ action: 'diagnose', checks: [...new Set(checks)], _settings: settings }, signal);
   }
-  return { configured, catalogEndpoint, routingConfig, settings, diagnose };
+  return { configured, routingConfig, settings, diagnose };
 }

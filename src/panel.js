@@ -265,7 +265,6 @@ var zh_default = {
     接口地址: "接口地址",
     "接口未返回文本。": "接口未返回文本。",
     "接口未返回向量。": "接口未返回向量。",
-    结构化输出: "结构化输出",
     "结构提示（": "结构提示（",
     结构校验未通过: "结构校验未通过",
     仅使用模型: "仅使用模型",
@@ -305,7 +304,6 @@ var zh_default = {
     列表: "列表",
     浏览技能: "浏览技能",
     浏览技能包: "浏览技能包",
-    "留空时使用默认目录服务。": "留空时使用默认目录服务。",
     "没有匹配的本地技能。": "没有匹配的本地技能。",
     "没有匹配的关系。": "没有匹配的关系。",
     "没有匹配的技能。": "没有匹配的技能。",
@@ -502,7 +500,6 @@ var zh_default = {
     选择技能目录: "选择技能目录",
     选择文档: "选择文档",
     选择文件: "选择文件",
-    "严格 JSON Schema": "严格 JSON Schema",
     要求向用户隐瞒信息: "要求向用户隐瞒信息",
     一般: "一般",
     一起添加到对话: "一起添加到对话",
@@ -621,7 +618,6 @@ var zh_default = {
     "GitHub 配额 {0} / {1}": "GitHub 配额 {0} / {1}",
     "GitHub 请求过于频繁，请稍后重试。": "GitHub 请求过于频繁，请稍后重试。",
     "GitHub 下载镜像": "GitHub 下载镜像",
-    "GitHub 与目录服务": "GitHub 与目录服务",
     "GitHub 暂时拒绝读取技能包（403）。请稍后重试；若持续失败，请检查仓库访问权限或 GitHub 请求额度。": "GitHub 暂时拒绝读取技能包（403）。请稍后重试；若持续失败，请检查仓库访问权限或 GitHub 请求额度。",
     "HTML 注释中包含指令": "HTML 注释中包含指令",
     "Markdown、TXT、Word、PDF": "Markdown、TXT、Word、PDF",
@@ -641,7 +637,6 @@ var zh_default = {
     "SKILL.md 源码": "SKILL.md 源码",
     "SkillNet / 无法读取结果": "SkillNet / 无法读取结果",
     "SkillNet 官网": "SkillNet 官网",
-    "SkillNet 目录服务地址": "SkillNet 目录服务地址",
     "SkillNet 请求失败。": "SkillNet 请求失败。",
     "SkillNet 正在匹配技能…": "SkillNet 正在匹配技能…",
     "SkillNet 正在搜索技能…": "SkillNet 正在搜索技能…",
@@ -778,7 +773,7 @@ var zh_default = {
     关于技能路由: "关于技能路由",
     "路由设置保存失败，请重试。": "路由设置保存失败，请重试。",
     高级设置: "高级设置",
-    "模型接口、下载镜像与结构化输出": "模型接口、下载镜像与结构化输出",
+    "自定义模型接口与 GitHub 设置": "自定义模型接口与 GitHub 设置",
     已自定义: "已自定义",
     更多筛选: "更多筛选",
     更多筛选条件: "更多筛选条件",
@@ -1292,7 +1287,6 @@ var en_default = {
     接口地址: "Endpoint URL",
     "接口未返回文本。": "The endpoint returned no text.",
     "接口未返回向量。": "The endpoint returned no embedding.",
-    结构化输出: "Structured output",
     "结构提示（": "Validation notes (",
     结构校验未通过: "Validation failed",
     仅使用模型: "Model only",
@@ -1332,7 +1326,6 @@ var en_default = {
     列表: "List",
     浏览技能: "Browse skills",
     浏览技能包: "Browse skill package",
-    "留空时使用默认目录服务。": "Leave blank to use the default catalog.",
     "没有匹配的本地技能。": "No matching local skills.",
     "没有匹配的关系。": "No matching relationships.",
     "没有匹配的技能。": "No matching skills.",
@@ -1529,7 +1522,6 @@ var en_default = {
     选择技能目录: "Choose skill directory",
     选择文档: "Choose document",
     选择文件: "Choose file",
-    "严格 JSON Schema": "Strict JSON Schema",
     要求向用户隐瞒信息: "Asks to conceal information",
     一般: "Average",
     一起添加到对话: "Add both to chat",
@@ -1648,7 +1640,6 @@ var en_default = {
     "GitHub 配额 {0} / {1}": "GitHub quota {0} / {1}",
     "GitHub 请求过于频繁，请稍后重试。": "Too many GitHub requests. Try again later.",
     "GitHub 下载镜像": "GitHub download mirror",
-    "GitHub 与目录服务": "GitHub and catalog",
     "GitHub 暂时拒绝读取技能包（403）。请稍后重试；若持续失败，请检查仓库访问权限或 GitHub 请求额度。": "GitHub denied access (403). Retry or check repository access and API quota.",
     "HTML 注释中包含指令": "Contains instructions in an HTML comment",
     "Markdown、TXT、Word、PDF": "Markdown, TXT, Word, PDF",
@@ -1668,7 +1659,6 @@ var en_default = {
     "SKILL.md 源码": "SKILL.md source",
     "SkillNet / 无法读取结果": "SkillNet / Could not read the result",
     "SkillNet 官网": "SkillNet website",
-    "SkillNet 目录服务地址": "SkillNet catalog URL",
     "SkillNet 请求失败。": "SkillNet request failed.",
     "SkillNet 正在匹配技能…": "SkillNet is matching skills…",
     "SkillNet 正在搜索技能…": "SkillNet is searching…",
@@ -1805,7 +1795,7 @@ var en_default = {
     关于技能路由: "About skill routing",
     "路由设置保存失败，请重试。": "Could not save routing setting. Try again.",
     高级设置: "Advanced settings",
-    "模型接口、下载镜像与结构化输出": "Model endpoints, download mirrors, and structured output",
+    "自定义模型接口与 GitHub 设置": "Custom model endpoints and GitHub settings",
     已自定义: "Customized",
     更多筛选: "More filters",
     更多筛选条件: "Additional filters",
@@ -2369,21 +2359,6 @@ var Bot = createLucideIcon("Bot", [
   ["path", { d: "M9 13v2", key: "rq6x2g" }]
 ]);
 
-// node_modules/lucide-react/dist/esm/icons/braces.js
-var Braces = createLucideIcon("Braces", [
-  [
-    "path",
-    { d: "M8 3H7a2 2 0 0 0-2 2v5a2 2 0 0 1-2 2 2 2 0 0 1 2 2v5c0 1.1.9 2 2 2h1", key: "ezmyqa" }
-  ],
-  [
-    "path",
-    {
-      d: "M16 21h1a2 2 0 0 0 2-2v-5c0-1.1.9-2 2-2a2 2 0 0 1-2-2V5a2 2 0 0 0-2-2h-1",
-      key: "e1hn23"
-    }
-  ]
-]);
-
 // node_modules/lucide-react/dist/esm/icons/chart-column.js
 var ChartColumn = createLucideIcon("ChartColumn", [
   ["path", { d: "M3 3v16a2 2 0 0 0 2 2h16", key: "c24i48" }],
@@ -2544,11 +2519,16 @@ var GitBranch = createLucideIcon("GitBranch", [
   ["path", { d: "M18 9a9 9 0 0 1-9 9", key: "n2h4wq" }]
 ]);
 
-// node_modules/lucide-react/dist/esm/icons/globe.js
-var Globe = createLucideIcon("Globe", [
-  ["circle", { cx: "12", cy: "12", r: "10", key: "1mglay" }],
-  ["path", { d: "M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20", key: "13o1zl" }],
-  ["path", { d: "M2 12h20", key: "9i4pu4" }]
+// node_modules/lucide-react/dist/esm/icons/github.js
+var Github = createLucideIcon("Github", [
+  [
+    "path",
+    {
+      d: "M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4",
+      key: "tonef"
+    }
+  ],
+  ["path", { d: "M9 18c-4.51 2-5-2-7-2", key: "9comsn" }]
 ]);
 
 // node_modules/lucide-react/dist/esm/icons/history.js
@@ -6709,10 +6689,6 @@ var lastDiscovery;
 var initialCatalog = null;
 var initialCatalogExpiresAt = 0;
 var initialCatalogRequest = null;
-function resetCatalog() {
-  lastDiscovery = void 0;
-  invalidateInitialCatalog();
-}
 function invalidateInitialCatalog() {
   initialCatalog = null;
   initialCatalogExpiresAt = 0;
@@ -7398,19 +7374,18 @@ var modelGroups = [
     ]
   }
 ];
-var catalogGroup = {
-  label: "GitHub 与目录服务",
-  icon: Globe,
+var githubGroup = {
+  label: "GitHub",
+  icon: Github,
   fields: [
     { key: "github_token", label: "GitHub 访问令牌", secret: true },
-    { key: "github_mirror", label: "GitHub 下载镜像", hint: "匿名下载失败时，使用此镜像重试。" },
-    { key: "skillnet_api_url", label: "SkillNet 目录服务地址", hint: "留空时使用默认目录服务。" }
+    { key: "github_mirror", label: "GitHub 下载镜像", hint: "匿名下载失败时，使用此镜像重试。" }
   ]
 };
-var advancedKeys = [...modelGroups, catalogGroup].flatMap((group) => group.fields.map((field) => field.key)).concat("json_mode");
+var advancedKeys = [...modelGroups, githubGroup].flatMap((group) => group.fields.map((field) => field.key));
 var requiredDependencies = /* @__PURE__ */ new Set(["graph", "dsh"]);
 var dependencies = { graph: "图谱组件", dsh: "DSH 探索器" };
-function Settings({ active: active2, onCatalogChanged }) {
+function Settings({ active: active2 }) {
   const { settingsDiagnostics } = useFeatures();
   const id = (0, import_react30.useId)();
   const [settings, setSettings] = (0, import_react30.useState)(null);
@@ -7458,10 +7433,6 @@ function Settings({ active: active2, onCatalogChanged }) {
     try {
       const submitted = Object.fromEntries(Object.entries(values).filter(([key]) => keys.includes(key) && !clearSecrets.includes(key)));
       const updated = await api("settings", { values: submitted, clearSecrets: clearSecrets.filter((key) => keys.includes(key)) });
-      if (updated.fields.skillnet_api_url?.value !== settings.fields.skillnet_api_url?.value) {
-        resetCatalog();
-        onCatalogChanged();
-      }
       setSettings(updated);
       resetFields(keys);
       setFeedback((previous) => ({ ...previous, [group]: { text: "已保存。" } }));
@@ -7475,8 +7446,8 @@ function Settings({ active: active2, onCatalogChanged }) {
   }
   function savedValue(key, secret = false) {
     const field = settings?.fields[key];
-    if (secret || field?.source === "default" && key !== "json_mode") return "";
-    return String(field?.value ?? (key === "json_mode" ? "auto" : ""));
+    if (secret || field?.source === "default") return "";
+    return String(field?.value ?? "");
   }
   const setValue = (group, key, value, secret = false) => {
     const saved = savedValue(key, secret);
@@ -7497,7 +7468,6 @@ function Settings({ active: active2, onCatalogChanged }) {
   const hasCustomAdvanced = Boolean(settings && advancedKeys.some((key) => {
     const field = settings.fields[key];
     if (!field || field.source === "default") return false;
-    if (key === "json_mode") return field.value && field.value !== "auto";
     return Boolean(field.value);
   }));
   function renderEditor(group, keys, children) {
@@ -7560,7 +7530,7 @@ function Settings({ active: active2, onCatalogChanged }) {
       }))
     ));
   }
-  return /* @__PURE__ */ skillnetElement("main", { className: "dsh-page dsh-settings-page", hidden: !active2 }, /* @__PURE__ */ skillnetElement("header", { className: "dsh-settings-head" }, /* @__PURE__ */ skillnetElement("h1", null, "设置"), settingsDiagnostics && active2 && /* @__PURE__ */ skillnetElement(DiagnosticCheck, { kind: "network", disabled: disabled || isEdited("github_token") || isEdited("skillnet_api_url") })), reading && /* @__PURE__ */ skillnetElement("p", { className: "dsh-settings-read", role: "status" }, "正在读取设置…"), readError && /* @__PURE__ */ skillnetElement("div", { className: "dsh-settings-read" }, /* @__PURE__ */ skillnetElement("span", { role: "alert" }, readError), /* @__PURE__ */ skillnetElement("button", { type: "button", onClick: () => setReadRevision((value) => value + 1) }, "重新读取")), missingDependencies.length > 0 && /* @__PURE__ */ skillnetElement("div", { className: "dsh-settings-toolbar" }, /* @__PURE__ */ skillnetElement("div", { className: "dsh-checks", "aria-label": "依赖状态" }, missingDependencies.map(([name]) => /* @__PURE__ */ skillnetElement("span", { key: name, "data-ready": false }, dependencies[name] || name, " 未安装")))), /* @__PURE__ */ skillnetElement("div", { className: "dsh-settings-primary" }, renderGroup(primaryGroup)), /* @__PURE__ */ skillnetElement("details", { className: "dsh-settings-advanced" }, /* @__PURE__ */ skillnetElement("summary", null, /* @__PURE__ */ skillnetElement(ChevronRight, { size: 15, strokeWidth: 1.9, className: "dsh-disclosure-chevron", "aria-hidden": "true" }), /* @__PURE__ */ skillnetElement("span", { className: "dsh-settings-advanced-title" }, "高级设置"), /* @__PURE__ */ skillnetElement("span", { className: "dsh-settings-advanced-note" }, "模型接口、下载镜像与结构化输出"), hasCustomAdvanced && /* @__PURE__ */ skillnetElement("span", { className: "dsh-settings-advanced-tag" }, "已自定义")), /* @__PURE__ */ skillnetElement("div", { className: "dsh-settings-advanced-body" }, /* @__PURE__ */ skillnetElement("section", { className: "dsh-settings-models", "aria-labelledby": id + "-models" }, /* @__PURE__ */ skillnetElement("h2", { id: id + "-models" }, "自定义模型接口"), /* @__PURE__ */ skillnetElement("p", { className: "dsh-settings-help" }, "默认使用 DSH 模型，可按任务单独配置接口。"), /* @__PURE__ */ skillnetElement("div", { className: "dsh-settings-grid" }, modelGroups.map(renderGroup))), renderGroup(catalogGroup), /* @__PURE__ */ skillnetElement("div", { className: "dsh-settings-protocol" }, renderEditor("结构化输出", ["json_mode"], /* @__PURE__ */ skillnetElement("label", null, /* @__PURE__ */ skillnetElement("span", { className: "dsh-settings-protocol-label" }, /* @__PURE__ */ skillnetElement(Braces, { size: 14, strokeWidth: 1.85, "aria-hidden": "true" }), "结构化输出"), /* @__PURE__ */ skillnetElement(Select, { "aria-label": "结构化输出", disabled, value: values.json_mode ?? savedValue("json_mode"), onValueChange: (value) => setValue("结构化输出", "json_mode", value) }, /* @__PURE__ */ skillnetElement("option", { value: "auto" }, "自动"), /* @__PURE__ */ skillnetElement("option", { value: "on" }, "严格 JSON Schema"), /* @__PURE__ */ skillnetElement("option", { value: "off" }, "关闭"))))))), /* @__PURE__ */ skillnetElement(PluginUpdateCard, null));
+  return /* @__PURE__ */ skillnetElement("main", { className: "dsh-page dsh-settings-page", hidden: !active2 }, /* @__PURE__ */ skillnetElement("header", { className: "dsh-settings-head" }, /* @__PURE__ */ skillnetElement("h1", null, "设置"), settingsDiagnostics && active2 && /* @__PURE__ */ skillnetElement(DiagnosticCheck, { kind: "network", disabled: disabled || isEdited("github_token") })), reading && /* @__PURE__ */ skillnetElement("p", { className: "dsh-settings-read", role: "status" }, "正在读取设置…"), readError && /* @__PURE__ */ skillnetElement("div", { className: "dsh-settings-read" }, /* @__PURE__ */ skillnetElement("span", { role: "alert" }, readError), /* @__PURE__ */ skillnetElement("button", { type: "button", onClick: () => setReadRevision((value) => value + 1) }, "重新读取")), missingDependencies.length > 0 && /* @__PURE__ */ skillnetElement("div", { className: "dsh-settings-toolbar" }, /* @__PURE__ */ skillnetElement("div", { className: "dsh-checks", "aria-label": "依赖状态" }, missingDependencies.map(([name]) => /* @__PURE__ */ skillnetElement("span", { key: name, "data-ready": false }, dependencies[name] || name, " 未安装")))), /* @__PURE__ */ skillnetElement("div", { className: "dsh-settings-primary" }, renderGroup(primaryGroup)), /* @__PURE__ */ skillnetElement("details", { className: "dsh-settings-advanced" }, /* @__PURE__ */ skillnetElement("summary", null, /* @__PURE__ */ skillnetElement(ChevronRight, { size: 15, strokeWidth: 1.9, className: "dsh-disclosure-chevron", "aria-hidden": "true" }), /* @__PURE__ */ skillnetElement("span", { className: "dsh-settings-advanced-title" }, "高级设置"), /* @__PURE__ */ skillnetElement("span", { className: "dsh-settings-advanced-note" }, "自定义模型接口与 GitHub 设置"), hasCustomAdvanced && /* @__PURE__ */ skillnetElement("span", { className: "dsh-settings-advanced-tag" }, "已自定义")), /* @__PURE__ */ skillnetElement("div", { className: "dsh-settings-advanced-body" }, /* @__PURE__ */ skillnetElement("section", { className: "dsh-settings-models", "aria-labelledby": id + "-models" }, /* @__PURE__ */ skillnetElement("h2", { id: id + "-models" }, "自定义模型接口"), /* @__PURE__ */ skillnetElement("p", { className: "dsh-settings-help" }, "默认使用 DSH 模型，可按任务单独配置接口。"), /* @__PURE__ */ skillnetElement("div", { className: "dsh-settings-grid" }, modelGroups.map(renderGroup))), renderGroup(githubGroup))), /* @__PURE__ */ skillnetElement(PluginUpdateCard, null));
 }
 
 // client/chat/QuickSkills.tsx
@@ -15123,17 +15093,8 @@ body[data-ds-dark-theme] .skillnet-shell .dsh-build-strip {
   background: var(--sn-positive-bg);
   color: var(--sn-positive);
 }
-.skillnet-shell .dsh-settings-protocol-label {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-}
-.skillnet-shell .dsh-settings-advanced .dsh-settings-fields-grid {
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-}
 @container skillnet-panel (max-width: 720px) {
-  .skillnet-shell .dsh-settings-fields-grid,
-  .skillnet-shell .dsh-settings-advanced .dsh-settings-fields-grid {
+  .skillnet-shell .dsh-settings-fields-grid {
     grid-template-columns: 1fr;
   }
 }
@@ -15257,35 +15218,6 @@ body[data-ds-dark-theme] .skillnet-shell .dsh-build-strip {
   padding: 16px;
   border-top: 1px solid var(--sn-dialog-border);
   background: color-mix(in srgb, var(--sn-dialog-muted) 45%, var(--sn-dialog-surface));
-}
-.skillnet-shell .dsh-settings-protocol {
-  padding-top: 4px;
-}
-.skillnet-shell .dsh-settings-protocol form {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 8px 16px;
-}
-.skillnet-shell .dsh-settings-protocol .dsh-settings-actions { margin: 0; }
-.skillnet-shell .dsh-settings-protocol label {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  margin: 0;
-  font-size: 13px;
-  font-weight: 500;
-  color: var(--sn-dialog-secondary);
-}
-.skillnet-shell .dsh-settings-protocol button.sn-select {
-  width: auto;
-  min-width: 150px;
-  height: 34px;
-  min-height: 34px;
-  padding: 0 12px;
-  font-size: 13px;
-  border-radius: 8px;
-  background: var(--sn-dialog-surface);
 }
 
 /* Discover progressive disclosure: secondary filter toggle & drawer */
@@ -15797,7 +15729,6 @@ function Panel({ onUseSkill, onRouteDraft, pickDirectory }) {
   const [tab, setTab] = (0, import_react35.useState)("workbench");
   const [preview, setPreview] = (0, import_react35.useState)(null);
   const [visitedDiscover, setVisitedDiscover] = (0, import_react35.useState)(false);
-  const [catalogRevision, setCatalogRevision] = (0, import_react35.useState)(0);
   const [visitedCreate, setVisitedCreate] = (0, import_react35.useState)(false);
   const [visitedSettings, setVisitedSettings] = (0, import_react35.useState)(false);
   const openDiscover = () => {
@@ -15853,7 +15784,7 @@ function Panel({ onUseSkill, onRouteDraft, pickDirectory }) {
       onDiscover: openDiscover,
       onCreate: openCreate
     }
-  ), visitedDiscover && /* @__PURE__ */ skillnetElement(Catalog, { key: catalogRevision, active: tab === "discover", preview: tab === "discover" ? preview : null, ...previewProps }), tab !== "discover" && preview && /* @__PURE__ */ skillnetElement(Catalog, { previewOnly: true, preview, ...previewProps }), visitedCreate && /* @__PURE__ */ skillnetElement(CreatePage, { key: "create", active: tab === "create", target, onTarget: setTarget }), visitedSettings && /* @__PURE__ */ skillnetElement(Settings, { key: "settings", active: tab === "settings", onCatalogChanged: () => setCatalogRevision((value) => value + 1) })));
+  ), visitedDiscover && /* @__PURE__ */ skillnetElement(Catalog, { active: tab === "discover", preview: tab === "discover" ? preview : null, ...previewProps }), tab !== "discover" && preview && /* @__PURE__ */ skillnetElement(Catalog, { previewOnly: true, preview, ...previewProps }), visitedCreate && /* @__PURE__ */ skillnetElement(CreatePage, { key: "create", active: tab === "create", target, onTarget: setTarget }), visitedSettings && /* @__PURE__ */ skillnetElement(Settings, { active: tab === "settings" })));
 }
 var inject = ["slots", "connection", "sessions", "conversation", "uiWorkspace", "layout", "locale"];
 var isPlugin = true;
@@ -15919,7 +15850,6 @@ lucide-react/dist/esm/icons/arrow-down-right.js:
 lucide-react/dist/esm/icons/arrow-right.js:
 lucide-react/dist/esm/icons/arrow-up-right.js:
 lucide-react/dist/esm/icons/bot.js:
-lucide-react/dist/esm/icons/braces.js:
 lucide-react/dist/esm/icons/chart-column.js:
 lucide-react/dist/esm/icons/check.js:
 lucide-react/dist/esm/icons/chevron-down.js:
@@ -15939,7 +15869,7 @@ lucide-react/dist/esm/icons/folder-open.js:
 lucide-react/dist/esm/icons/folder-plus.js:
 lucide-react/dist/esm/icons/gauge.js:
 lucide-react/dist/esm/icons/git-branch.js:
-lucide-react/dist/esm/icons/globe.js:
+lucide-react/dist/esm/icons/github.js:
 lucide-react/dist/esm/icons/history.js:
 lucide-react/dist/esm/icons/info.js:
 lucide-react/dist/esm/icons/layers.js:

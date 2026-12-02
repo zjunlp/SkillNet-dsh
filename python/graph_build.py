@@ -23,7 +23,7 @@ from skillnet_ai.router.index import build_bm25
 from skillnet_ai.router.wiki import materialize_wiki, numbered
 
 from analysis_state import (OUTPUT_LANGUAGE_GUIDE, configuration, pointer, profile_cache_key,
-                            relation_cache_key, save)
+                            relation_cache_key, resume_model_key, save)
 from embedding import batch_vectors
 from host_protocol import ANALYSIS_HOST_TIMEOUT_MS, AnalysisRateLimitError, host_result, progress_frame
 from model_response import RejectedOutput, structured_host_response
@@ -166,8 +166,8 @@ class AdaptivePacer:
                     self.condition.notify_all()
 
 
-def direct_inference(client, endpoint, json_mode, pacer=None):
-    formats = {'auto': ['json_schema', 'json_object', None], 'on': ['json_schema'], 'off': [None]}[json_mode]
+def direct_inference(client, endpoint, pacer=None):
+    formats = ('json_schema', 'json_object', None)
     lock = Lock()
     level = 0
 
@@ -274,7 +274,7 @@ def pending_review(index, expected, sources, model_key, stage):
     if snapshot.name != expected:
         raise ValueError('图谱已有更新，请查看最新建图结果。')
     config = json.loads((snapshot / 'analysis-config.json').read_text(encoding='utf-8'))
-    if config['model_key'] != model_key:
+    if config['model_key'] != resume_model_key(config['model_key'], model_key):
         raise ValueError('分析模型配置已改变，请恢复原模型配置后重试。')
     pending_profiles = config.pop('pending_profiles', {})
     hashes = {**pending_profiles, **{s.skill_id: s.content_hash for s in graph.skills}}
@@ -323,8 +323,7 @@ def analyze(request, client, options):
                         wait = state['rateLimitWaitSec']
                         progress.update(**state, note=f'模型限流，等待 {wait} 秒后重试。' if wait else '')
 
-                send = direct_inference(connection, endpoint, client.settings.json_mode,
-                                        AdaptivePacer(options.max_workers, on_state=paced_state))
+                send = direct_inference(connection, endpoint, AdaptivePacer(options.max_workers, on_state=paced_state))
 
             calls = Counter()
             count_lock = Lock()
@@ -336,6 +335,7 @@ def analyze(request, client, options):
 
             if retry_snapshot:
                 graph, config, pending_profiles, pairs = pending_review(index, retry_snapshot, sources, model_key, stage)
+                model_key = config['model_key']
                 skills = graph.skills
                 edges = list(graph.relations)
                 profile_hits = embedding_hits = 0

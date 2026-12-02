@@ -4,11 +4,10 @@ const maxCachedPages = 60;
 export function createCatalog(run, now = Date.now) {
   const cache = new Map();
   const inFlight = new Map();
-  async function catalog(request, signal) {
+  return async function catalog(request, signal) {
     signal?.throwIfAborted();
     const browse = request.action === 'discover';
-    const key = browse && JSON.stringify([request.skillnet_api_url ?? '', request.page ?? 1,
-      request.category ?? '', request.diverseBrowse === true]);
+    const key = browse && JSON.stringify([request.page ?? 1, request.category ?? '', request.diverseBrowse === true]);
     const cached = browse && cache.get(key);
     if (cached && request.refresh !== true && cached.expiresAt > now()) return cached.data;
 
@@ -31,6 +30,4 @@ export function createCatalog(run, now = Date.now) {
       if (browse && inFlight.get(key) === requestId) inFlight.delete(key);
     }
   }
-  catalog.clear = () => { cache.clear(); inFlight.clear(); };
-  return catalog;
 }

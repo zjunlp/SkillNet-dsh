@@ -34,7 +34,6 @@ function Panel({ onUseSkill, onRouteDraft, pickDirectory }: PanelProps) {
   const [tab, setTab] = useState<'workbench' | 'discover' | 'create' | 'settings'>('workbench')
   const [preview, setPreview] = useState<any>(null)
   const [visitedDiscover, setVisitedDiscover] = useState(false)
-  const [catalogRevision, setCatalogRevision] = useState(0)
   const [visitedCreate, setVisitedCreate] = useState(false)
   const [visitedSettings, setVisitedSettings] = useState(false)
   const openDiscover = () => { setVisitedDiscover(true); setTab('discover') }
@@ -64,10 +63,10 @@ function Panel({ onUseSkill, onRouteDraft, pickDirectory }: PanelProps) {
     <RuntimeGate>
       <LibraryWorkbench pickDirectory={pickDirectory} logo={logo} headerActions={navigation} active={tab === 'workbench'} target={target} onTarget={setTarget} onUseSkill={onUseSkill} onRouteDraft={onRouteDraft}
         onDiscover={openDiscover} onCreate={openCreate} />
-      {visitedDiscover && <Catalog key={catalogRevision} active={tab === 'discover'} preview={tab === 'discover' ? preview : null} {...previewProps} />}
+      {visitedDiscover && <Catalog active={tab === 'discover'} preview={tab === 'discover' ? preview : null} {...previewProps} />}
       {tab !== 'discover' && preview && <Catalog previewOnly preview={preview} {...previewProps} />}
       {visitedCreate && <CreatePage key="create" active={tab === 'create'} target={target} onTarget={setTarget} />}
-      {visitedSettings && <Settings key="settings" active={tab === 'settings'} onCatalogChanged={() => setCatalogRevision(value => value + 1)} />}
+      {visitedSettings && <Settings active={tab === 'settings'} />}
     </RuntimeGate>
   </div>
 }

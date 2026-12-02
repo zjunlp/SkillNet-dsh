@@ -9,7 +9,7 @@ import sys
 import requests
 from openai import APIConnectionError, APIStatusError, APITimeoutError, OpenAI
 from skillnet_ai import SkillNetClient
-from skillnet_ai.core.config import model_endpoint, resolve_settings
+from skillnet_ai.core.config import DEFAULT_SEARCH_URL, model_endpoint, resolve_settings
 
 from embedding import EmbeddingEndpoint
 
@@ -82,7 +82,7 @@ def diagnose(request, settings=None):
             if check == "environment":
                 data = environment()
             elif check == "catalog":
-                SkillNetClient().search("pdf", mode="keyword", limit=1)
+                SkillNetClient(skillnet_api_url=DEFAULT_SEARCH_URL).search("pdf", mode="keyword", limit=1)
                 data = {}
             elif check == "github":
                 data = github(settings)

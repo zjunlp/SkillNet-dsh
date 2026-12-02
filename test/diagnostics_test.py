@@ -45,6 +45,7 @@ class DiagnosticsTest(unittest.TestCase):
             self.assertEqual(set(result), {"environment", "catalog", "github"})
             self.assertTrue(result["environment"]["ok"])
             self.assertEqual(result["github"]["remaining"], 42)
+            client.assert_called_once_with(skillnet_api_url=diagnostics.DEFAULT_SEARCH_URL)
             client.return_value.search.assert_called_once_with("pdf", mode="keyword", limit=1)
             model.assert_not_called()
 

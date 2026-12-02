@@ -125,7 +125,7 @@ npm pack
 
 ### 3. 发现、安装与恢复公开技能
 
-**发现** 页默认按仓库星标浏览。输入技能名或术语可用**关键词**检索，结果默认按相关度排序，也可选星标或最近更新。用一句话描述任务时可切换到**语义**检索，按相似度排序，默认阈值为 0.70。浏览和两种检索都按每页 18 项展示。语义检索一次最多返回 100 项，翻页时直接展示本次检索的结果。旧版自定义目录若只接受 50 项，面板按它实际返回的结果分页。
+**发现** 页从 SkillNet 官方目录加载技能，默认按仓库星标浏览。输入技能名或术语可用**关键词**检索，结果默认按相关度排序，也可选星标或最近更新。用一句话描述任务时可切换到**语义**检索，按相似度排序，默认阈值为 0.70。浏览和两种检索都按每页 18 项展示。语义检索一次最多返回 100 项，翻页时直接展示本次检索的结果。
 
 - **预览与安装**。选择 **查看** 可阅读技能说明、`SKILL.md` 源码、附带文件和已有的质量评估。选择 **安装**，再选择目标技能库并 **确认安装**。
 - **恢复技能**：卸载后的技能可在 **管理 → 已移除技能** 中恢复。
@@ -332,7 +332,7 @@ On first launch, SkillNet connects to your DSH personal skill folder (**My Libra
 
 #### 3. Discover, Install & Restore Public Skills
 
-- Browse by repository stars or use **Keyword** to search for a skill name or term. Keyword results default to relevance and can also be sorted by stars or recent updates. Choose **Semantic** for a task description to see results in similarity order with a default threshold of 0.70. Browsing and both search modes show 18 results per page. Semantic search retrieves up to 100 matches and pages through them locally. Older custom catalogs that enforce a 50-result limit retain that limit.
+- Browse the official SkillNet catalog by repository stars or use **Keyword** to search for a skill name or term. Keyword results default to relevance and can also be sorted by stars or recent updates. Choose **Semantic** for a task description to see results in similarity order with a default threshold of 0.70. Browsing and both search modes show 18 results per page. Semantic search retrieves up to 100 matches and pages through them locally.
 - Click **View** to inspect formatted instructions, raw `SKILL.md`, bundled scripts, and catalog evaluations before installing. Select **Install**, choose a library, and select **Confirm installation**. Recover removed packages from **Manage → Removed skills**.
 
 #### 4. Author New Skills & Evaluate Quality

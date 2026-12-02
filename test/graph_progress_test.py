@@ -65,8 +65,8 @@ class GraphProgressTest(unittest.TestCase):
         reply = SimpleNamespace(choices=[SimpleNamespace(finish_reason='stop', message=SimpleNamespace(content='OK'))])
         create = Mock(side_effect=[limit_error(retry_after=2), reply])
         client = SimpleNamespace(chat=SimpleNamespace(completions=SimpleNamespace(create=create)))
-        infer = direct_inference(client, SimpleNamespace(model='fixture'), 'off', pacer)
-        self.assertEqual(infer({'system': 'fixture', 'prompt': 'test'})['content'], 'OK')
+        infer = direct_inference(client, SimpleNamespace(model='fixture'), pacer)
+        self.assertEqual(infer({'system': 'JSON output\nJSON schema:\n{}', 'prompt': 'test'})['content'], 'OK')
         self.assertEqual(create.call_count, 2)
         self.assertIn({'concurrency': 6, 'maxConcurrency': 12, 'softCeiling': 11, 'rateLimitWaitSec': 2}, states)
         self.assertAlmostEqual(clock.delays[-1], 2)
@@ -111,7 +111,7 @@ class DiscoveryRetryTest(unittest.TestCase):
         result._content = b'{"success":true,"data":[],"meta":{}}'
         args = dict(q='', mode='keyword', sort_by='stars', page=3, limit=18, category='Development')
         with patch('requests.Session.get', side_effect=[gateway, result]) as get:
-            self.assertEqual(search_catalog('https://fixture.invalid', args, browsing=True),
+            self.assertEqual(search_catalog(args, browsing=True),
                              dict(query='', mode='keyword', page=3, limit=18, skills=[], browse=True))
         self.assertEqual([(call.kwargs['params']['limit'], call.kwargs['timeout']) for call in get.call_args_list],
                          [(18, 12), (18, 15)])
@@ -120,33 +120,24 @@ class DiscoveryRetryTest(unittest.TestCase):
     def test_double_timeout_is_localized_and_has_no_third_request(self):
         with patch('requests.Session.get', side_effect=requests.Timeout('transport timed out')) as get:
             with self.assertRaisesRegex(RuntimeError, '目录服务响应超时'):
-                search_catalog('https://fixture.invalid', dict(q='', mode='keyword', limit=18), browsing=True)
+                search_catalog(dict(q='', mode='keyword', limit=18), browsing=True)
         self.assertEqual(get.call_count, 2)
 
-    def test_vector_uses_one_ranked_list_and_recognizes_only_the_legacy_limit_error(self):
+    def test_vector_requests_up_to_100_matches_and_propagates_validation_errors(self):
         params = dict(q='financial reports', mode='vector', limit=100, threshold=0.7, category='Business')
-        for detail, count in [(None, 100), ('Invalid search parameters: query.limit', 50),
-                              ('Invalid search parameters: query.threshold', None)]:
-            with self.subTest(detail=detail):
-                replies = []
-                if detail:
-                    rejected = requests.Response()
-                    rejected.status_code = 422
-                    rejected._content = json.dumps(dict(code='invalid_request', detail=detail)).encode()
-                    replies.append(rejected)
-                if count:
-                    valid = requests.Response()
-                    valid.status_code = 200
-                    rows = [dict(skill_name=str(i)) for i in range(count)]
-                    valid._content = json.dumps(dict(success=True, data=rows, meta={})).encode()
-                    replies.append(valid)
-                with patch('requests.Session.get', side_effect=replies) as get:
-                    if count is None:
-                        with self.assertRaises(requests.HTTPError):
-                            search_catalog('https://fixture.invalid', params, browsing=False)
-                    else:
-                        result = search_catalog('https://fixture.invalid', params, browsing=False)
-                        self.assertEqual(result['limit'], count)
-                        self.assertEqual([s['skill_name'] for s in result['skills']], [str(i) for i in range(count)])
-                expected = [params, {**params, 'limit': 50}] if count == 50 else [params]
-                self.assertEqual([call.kwargs['params'] for call in get.call_args_list], expected)
+        reply = requests.Response()
+        reply.status_code = 200
+        rows = [dict(skill_name=str(i)) for i in range(100)]
+        reply._content = json.dumps(dict(success=True, data=rows, meta={})).encode()
+        with patch('requests.Session.get', return_value=reply) as get:
+            result = search_catalog(params, browsing=False)
+            self.assertEqual(result['limit'], 100)
+            self.assertEqual([row['skill_name'] for row in result['skills']], [str(i) for i in range(100)])
+            self.assertEqual(get.call_count, 1)
+            self.assertEqual(get.call_args.kwargs['params'], params)
+        reply.status_code = 422
+        reply._content = b'{"code":"invalid_request","detail":"Invalid search parameters: query.limit"}'
+        with patch('requests.Session.get', return_value=reply) as get:
+            with self.assertRaises(requests.HTTPError):
+                search_catalog(params, browsing=False)
+            self.assertEqual(get.call_count, 1)

@@ -13,7 +13,7 @@ from skillnet_ai.router.wiki import materialize_wiki, numbered
 
 from embedding import sdk_embeddings
 from analysis_state import (OUTPUT_LANGUAGE_GUIDE, configuration, pointer, profile_cache_key,
-                            relation_cache_key, save)
+                            relation_cache_key, resume_model_key, save)
 
 
 def plan(request, client):
@@ -115,6 +115,7 @@ def execute(request, client):
     current = sdk.read_skills(source_path)
     if state_path.exists():
         state = json.loads(state_path.read_text(encoding='utf-8'))
+        config['model_key'] = model_key = resume_model_key(state['model_key'], model_key)
         if state['model_key'] != model_key or state['mode'] != mode or state.get('embedding_key') != embedding_key:
             raise ValueError('模型或建图模式已改变。请恢复原设置继续，或新开建图对话。')
         if state['status'] == 'completed':

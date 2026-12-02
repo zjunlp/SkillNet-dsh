@@ -56,10 +56,6 @@ let lastDiscovery: { filters: typeof defaultFilters, result: any } | undefined
 let initialCatalog: any = null
 let initialCatalogExpiresAt = 0
 let initialCatalogRequest: Promise<any> | null = null
-export function resetCatalog() {
-  lastDiscovery = undefined
-  invalidateInitialCatalog()
-}
 function invalidateInitialCatalog() {
   initialCatalog = null
   initialCatalogExpiresAt = 0

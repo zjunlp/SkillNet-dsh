@@ -594,7 +594,7 @@ test('direct API builds through the common pipeline and falls back on explicit u
   await new Promise(resolve => api.listen(0, '127.0.0.1', resolve));
   t.after(() => { api.closeAllConnections(); api.close(); });
   const request = { ...f.request, _host_model: undefined,
-    _settings: { ...f.request._settings, api_key: 'fixture', model: 'fixture', base_url: `http://127.0.0.1:${api.address().port}/v1`, json_mode: 'auto' } };
+    _settings: { ...f.request._settings, api_key: 'fixture', model: 'fixture', base_url: `http://127.0.0.1:${api.address().port}/v1`, json_mode: 'on' } };
   const progress = [];
   const result = await f.backend(request, AbortSignal.timeout(20_000), undefined, (message, detail) => progress.push({ message, detail }));
   assert.ok(progress.some(frame => frame.message === '正在复核剩余 1 对候选'));
@@ -824,7 +824,7 @@ test('direct strict schemas accept single and mapped batch decisions without bri
   await new Promise(resolve => api.listen(0, '127.0.0.1', resolve));
   t.after(() => { api.closeAllConnections(); api.close(); });
   const request = { ...f.request, _host_model: undefined,
-    _settings: { ...f.request._settings, api_key: 'fixture', model: 'fixture', base_url: `http://127.0.0.1:${api.address().port}/v1`, json_mode: 'on' } };
+    _settings: { ...f.request._settings, api_key: 'fixture', model: 'fixture', base_url: `http://127.0.0.1:${api.address().port}/v1`, json_mode: 'off' } };
   const result = await f.backend(request, AbortSignal.timeout(20_000));
   assert.equal(result.relation_counts.similar_to, 3);
   assert.deepEqual(seen.map(([mode]) => mode).sort(), ['batch', 'batch', 'single']);

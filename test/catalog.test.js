@@ -21,13 +21,13 @@ test('a full last keyword page has no next page when the catalog supplies a tota
   }
 });
 
-test('discovery cache keys include URL, page, category and browse mode with five minute expiry', async () => {
+test('discovery cache keys include page, category and browse mode with five minute expiry', async () => {
   let calls = 0, now = 0;
   const catalog = createCatalog(async () => browseResult('call-' + ++calls), () => now);
-  const base = { action: 'discover', skillnet_api_url: 'https://a.example', page: 1, category: 'A', diverseBrowse: true };
+  const base = { action: 'discover', page: 1, category: 'A', diverseBrowse: true };
   const first = await catalog(base);
   assert.deepEqual(await catalog(base), first);
-  for (const change of [{ skillnet_api_url: 'https://b.example' }, { page: 2 }, { category: 'B' }, { diverseBrowse: false }]) {
+  for (const change of [{ page: 2 }, { category: 'B' }, { diverseBrowse: false }]) {
     assert.notDeepEqual(await catalog({ ...base, ...change }), first);
   }
   now = 299_999;
@@ -36,22 +36,22 @@ test('discovery cache keys include URL, page, category and browse mode with five
   assert.notDeepEqual(await catalog(base), first);
   const refreshed = await catalog({ ...base, refresh: true });
   assert.deepEqual(await catalog(base), refreshed);
-  assert.equal(calls, 7);
+  assert.equal(calls, 6);
 });
 
-test('discovery caps the cache, clears it on configuration invalidation and ignores stale replies', async () => {
+test('discovery caps the cache and retains the newest refresh when requests overlap', async () => {
   let calls = 0;
   const pending = Promise.withResolvers();
-  const catalog = createCatalog(async ({ page }) => page === 100 ? pending.promise : browseResult('call-' + ++calls));
+  const catalog = createCatalog(async ({ page, refresh }) => page === 100 && !refresh ? pending.promise : browseResult('call-' + ++calls));
   const request = page => ({ action: 'discover', page });
   for (let i = 1; i <= 61; i++) await catalog(request(i));
   await catalog(request(1));
   assert.equal(calls, 62);
   const previous = catalog(request(100));
-  catalog.clear();
+  const refreshed = await catalog({ ...request(100), refresh: true });
   pending.resolve(browseResult('stale'));
   await previous;
-  await catalog(request(1));
+  assert.deepEqual(await catalog(request(100)), refreshed);
   assert.equal(calls, 63);
 });
 

@@ -37,7 +37,7 @@ def configuration(request, client, options=None, *, reuse_index=False):
     if not reuse_index and request.get('retrievalMode', 'vector') not in ('auto', 'vector'):
         raise ValueError('建图仅支持自动或向量检索模式。')
     if options is None:
-        options = AnalysisOptions(timeout=120, json_mode=client.settings.json_mode if client.settings.json_mode != 'auto' else 'on')
+        options = AnalysisOptions(timeout=120)
     embedding = None if reuse_index else EmbeddingEndpoint.from_settings(client.settings)
     selection = request.get('modelSelection')
     settings = host_client({'_host_model': selection}).settings if selection else client.settings
@@ -47,6 +47,13 @@ def configuration(request, client, options=None, *, reuse_index=False):
               'profile_version': PROFILE_VERSION, 'relation_version': RELATION_VERSION,
               'candidate_limit': options.candidate_limit, 'output_locale': OUTPUT_LOCALE}
     return options, embedding, config
+
+
+def resume_model_key(saved, current):
+    # Keep an unfinished run in its original cache namespace. Older builds could store 'off' at index 2.
+    if saved == [*current[:2], 'off', *current[3:]]:
+        return saved
+    return current
 
 
 def profile_cache_key(model_key, source):

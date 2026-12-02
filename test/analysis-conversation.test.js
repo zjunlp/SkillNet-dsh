@@ -132,6 +132,11 @@ test('malformed shape, bad source evidence and invented endpoints remain pending
 
 test('source/model changes, stale steps and missing explicit vector configuration do not silently change analysis', async t => {
   const f = await fixture(t); const first = await f.step();
+  const statePath = join(f.request.runPath, 'analysis.json');
+  const legacy = JSON.parse(await readFile(statePath, 'utf8'));
+  legacy.model_key[2] = legacy.analysis_config.model_key[2] = 'off';
+  await writeFile(statePath, JSON.stringify(legacy));
+  assert.equal((await f.step()).task.stepId, first.task.stepId);
   await assert.rejects(f.step({ modelSelection: { provider: 'other', model: 'current' } }), /模型或建图模式已改变/);
   await assert.rejects(f.step({ stepId: 'profile:unknown', result: {} }), /步骤已过期/);
   await assert.rejects(f.step({ retrievalMode: 'vector', _settings: {}, runPath: join(f.root, 'vector') }), /请填写向量模型的接口地址和模型名称/);

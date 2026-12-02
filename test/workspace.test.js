@@ -592,13 +592,13 @@ test('local library browsing does not resolve model credentials or load model se
   assert.equal(result.connection.sourcePath, sourcePath);
 });
 
-test('catalog browsing and searches use only the configured directory endpoint', async t => {
+test('catalog browsing and searches ignore obsolete settings and never resolve credentials', async t => {
   const home = await mkdtemp(join(tmpdir(), 'skillnet-discover-settings-'));
   t.after(() => rm(home, { recursive: true, force: true }));
   await mkdir(join(home, 'skillnet'));
   await writeFile(join(home, 'skillnet/settings.json'), JSON.stringify({ skillnet_api_url: 'http://127.0.0.1:1234', api_key: 'fixture-private', model: 'unused' }));
   const workspace = createWorkspace({ credentials: { resolve() { throw new Error('Unexpected credential lookup'); } } }, async request => {
-    assert.deepEqual(request._settings, { skillnet_api_url: 'http://127.0.0.1:1234' });
+    assert.equal(request._settings, undefined);
     return request.action;
   }, { home });
   for (const action of ['discover', 'search']) assert.equal(await workspace.configured({ action }), action);
@@ -669,10 +669,12 @@ test('native personal libraries are named clearly and reopening preserves an exp
 
 test('settings use credential references and never write keys into plugin metadata', async t => {
   const f = await fixture(t);
-  const value = await f.workspace.settings({ values: { github_token: 'fixture-github-secret', github_mirror: 'https://mirror.example', skillnet_api_url: 'https://catalog.example' } });
+  const value = await f.workspace.settings({ values: { github_token: 'fixture-github-secret', github_mirror: 'https://mirror.example' } });
   assert.equal(value.fields.api_key.value, true);
   assert.equal(value.fields.github_mirror.value, 'https://mirror.example');
-  assert.equal(value.fields.skillnet_api_url.value, 'https://catalog.example');
+  for (const [key, value] of [['skillnet_api_url', 'https://catalog.example'], ['json_mode', 'off']]) {
+    await assert.rejects(f.workspace.settings({ values: { [key]: value } }), /未知的配置字段/);
+  }
   assert.equal((await f.workspace.settings({ values: { github_token: '' } })).fields.github_token.value, true);
   assert.equal((await f.workspace.settings({ clearSecrets: ['github_token'] })).fields.github_token, undefined);
   const json = await readFile(join(f.home, 'skillnet/settings.json'), 'utf8');

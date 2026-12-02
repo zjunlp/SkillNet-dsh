@@ -1,6 +1,7 @@
 import { useEffect, useId, useRef, useState } from 'react'
 import { AlertTriangle, Check, ChevronRight, Gauge, Loader2, PauseCircle } from 'lucide-react'
 import { DialogHeader } from './DialogHeader'
+import { translateUI } from './i18n'
 
 export interface BuildProgressDetail {
   stage: 'planning' | 'profiles' | 'vectors' | 'relations' | 'publishing' | 'completed' | 'failed' | 'killed'
@@ -28,18 +29,18 @@ export interface BuildProgressDetail {
 
 const stageLabels: Record<string, string> = {
   planning: '检查变更',
-  profiles: '理解技能',
-  vectors: '分析关联',
+  profiles: '分析技能',
+  vectors: '检索候选关系',
   relations: '复核关系',
   publishing: '发布图谱',
   completed: '已完成',
-  failed: '已中止',
+  failed: '失败',
   killed: '已取消',
 }
 
 const stepOrder = [
-  ['profiles', '理解技能'],
-  ['vectors', '分析关联'],
+  ['profiles', '分析技能'],
+  ['vectors', '检索候选关系'],
   ['relations', '复核关系'],
   ['publishing', '发布图谱'],
 ] as const
@@ -47,13 +48,13 @@ const stepOrder = [
 export function formatBuildDuration(seconds?: number): string {
   if (typeof seconds !== 'number' || !Number.isFinite(seconds) || seconds < 0) return ''
   const total = Math.round(seconds)
-  if (total < 60) return `${total} 秒`
+  if (total < 60) return translateUI(`${total} 秒`)
   const minutes = Math.floor(total / 60)
   const rest = total % 60
-  if (minutes < 60) return rest ? `${minutes} 分 ${rest} 秒` : `${minutes} 分钟`
+  if (minutes < 60) return translateUI(rest ? `${minutes} 分 ${rest} 秒` : `${minutes} 分钟`)
   const hours = Math.floor(minutes / 60)
   const remMin = minutes % 60
-  return remMin ? `${hours} 小时 ${remMin} 分` : `${hours} 小时`
+  return translateUI(remMin ? `${hours} 小时 ${remMin} 分` : `${hours} 小时`)
 }
 
 export function resolveTaskDurationSeconds(task: any): number | undefined {
@@ -117,10 +118,10 @@ export function summarizeBuildTask(task: any): { durationText: string, progressT
   const cachedRelations = detail ? (detail.relationsCached || 0) + (detail.relationsJudged || 0) : 0
   if (detail) {
     const parts: string[] = []
-    if (detail.totalSkills > 0) parts.push(`已理解 ${detail.profilesDone}/${detail.totalSkills}`)
+    if (detail.totalSkills > 0) parts.push(`已分析 ${detail.profilesDone}/${detail.totalSkills}`)
     if ((detail.relationsTotal || 0) > 0) parts.push(`关系 ${detail.relationsDone || 0}/${detail.relationsTotal}`)
     if (cachedProfiles > 0 || cachedRelations > 0) parts.push('进度已保存')
-    return { durationText, progressText: parts.join('，') || detail.note || '', cachedProfiles, cachedRelations }
+    return { durationText, progressText: parts.map(translateUI).join(' · ') || detail.note || '', cachedProfiles, cachedRelations }
   }
   return { durationText, progressText: task?.progress || '', cachedProfiles: 0, cachedRelations: 0 }
 }
@@ -170,7 +171,7 @@ export function BuildProgressBar({ task, stopping, onExpand, onCancel }: {
       <span className="dsh-build-strip-track" aria-hidden="true"><span style={{ width: `${percent}%` }} /></span>
       <span className="dsh-build-strip-pct">{percent}%</span>
       {detail?.concurrency && <span className="dsh-build-strip-chip">{detail.concurrency} 并发</span>}
-      {rateWait > 0 && <span className="dsh-build-strip-warn">稍候继续 {rateWait}s</span>}
+      {rateWait > 0 && <span className="dsh-build-strip-warn">{rateWait} 秒后重试</span>}
       <span className="dsh-build-strip-time">{formatBuildDuration(elapsed)}</span>
       <span className="dsh-build-strip-detail">详情<ChevronRight size={13} strokeWidth={1.8} aria-hidden="true" /></span>
     </button>
@@ -213,7 +214,7 @@ export function BuildProgressDialog({ open, libraryName, task, stopping, onClose
     </div>
     <div className="dsh-build-meter">
       <div className="dsh-build-meter-head">
-        <strong>{cancelling ? '正在安全取消，已完成的进度会自动保留' : (detail ? stageLabels[detail.stage] : task.progress || '正在准备建图')}</strong>
+        <strong>{cancelling ? '正在取消建图并保留已完成的进度…' : (detail ? stageLabels[detail.stage] : task.progress || '正在准备建图')}</strong>
         <span>{percent}%</span>
       </div>
       <div className="dsh-build-meter-track" role="progressbar" aria-valuenow={percent} aria-valuemin={0} aria-valuemax={100}>
@@ -226,29 +227,29 @@ export function BuildProgressDialog({ open, libraryName, task, stopping, onClose
     </div>
     <div className="dsh-build-metrics">
       <div className="dsh-build-metric">
-        <span className="dsh-build-metric-label">技能理解</span>
+        <span className="dsh-build-metric-label">技能分析</span>
         <strong>{detail ? `${detail.profilesDone}/${detail.totalSkills || 0}` : '准备中'}</strong>
-        <small>{detail ? `复用已保存 ${detail.profilesCached}，新分析 ${detail.profilesGenerated}${detail.profilesFailed ? `，待补 ${detail.profilesFailed}` : ''}` : '等待开始'}</small>
+        <small>{detail ? `已复用 ${detail.profilesCached}，本次分析 ${detail.profilesGenerated}${detail.profilesFailed ? `，待重试 ${detail.profilesFailed}` : ''}` : '等待开始'}</small>
       </div>
       <div className="dsh-build-metric">
         <span className="dsh-build-metric-label">关系复核</span>
         <strong>{detail?.relationsTotal ? `${detail.relationsDone || 0}/${detail.relationsTotal}` : detail?.candidatePairs !== undefined ? `0/${detail.candidatePairs}` : '待分析'}</strong>
-        <small>{detail?.relationsTotal ? `已保存 ${detail.relationsCached || 0}，新判断 ${detail.relationsJudged || 0}` : '关联分析完成后进入'}</small>
+        <small>{detail?.relationsTotal ? `已复用 ${detail.relationsCached || 0}，本次复核 ${detail.relationsJudged || 0}` : '等待候选关系检索完成'}</small>
       </div>
       <div className="dsh-build-metric">
-        <span className="dsh-build-metric-label"><Gauge size={13} strokeWidth={1.8} aria-hidden="true" />并发速度</span>
+        <span className="dsh-build-metric-label"><Gauge size={13} strokeWidth={1.8} aria-hidden="true" />并发请求数</span>
         <strong>{detail?.concurrency ? `${detail.concurrency}${detail.maxConcurrency ? ` / ${detail.maxConcurrency}` : ''}` : '自动'}</strong>
-        <small>{rateWait > 0 ? `服务繁忙，${rateWait} 秒后继续` : '按接口响应自动调速'}</small>
+        <small>{rateWait > 0 ? `服务繁忙，${rateWait} 秒后继续` : '根据接口响应自动调整'}</small>
       </div>
     </div>
     {rateWait > 0 && <p className="dsh-build-notice is-warn" role="status">
       <AlertTriangle size={15} strokeWidth={1.9} aria-hidden="true" />
-      <span>{detail?.note || `模型服务暂时繁忙，已自动降速并在 ${rateWait} 秒后继续，已完成进度已自动保存。`}</span>
+      <span>{detail?.note || `模型服务繁忙，${rateWait} 秒后重试。已完成的进度已保存。`}</span>
     </p>}
     {!rateWait && detail?.note && <p className="dsh-build-notice" role="status"><span>{detail.note}</span></p>}
-    <p className="dsh-build-cache-hint"><PauseCircle size={14} strokeWidth={1.8} aria-hidden="true" />进度会自动保存，随时可取消，下次建图接着跑。</p>
+    <p className="dsh-build-cache-hint"><PauseCircle size={14} strokeWidth={1.8} aria-hidden="true" />建图进度会自动保存。取消后可从已保存的进度继续。</p>
     <footer className="dsh-row">
-      <button type="button" className="dsh-workbench-action" onClick={() => dialog.current?.close()}>收起继续浏览</button>
+      <button type="button" className="dsh-workbench-action" onClick={() => dialog.current?.close()}>收起进度</button>
       <button type="button" className="dsh-danger-button" disabled={cancelling} onClick={onCancel}>{cancelling ? '正在取消…' : '取消建图'}</button>
     </footer>
   </dialog>

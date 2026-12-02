@@ -1,5 +1,6 @@
 import React, { useEffect, useId, useRef, useState } from 'react'
 import { api } from './api'
+import { useHostLocale } from './i18n'
 import { DialogHeader } from './DialogHeader'
 
 type Result = { total: number, graphed: number, evaluated: number, recorded: boolean,
@@ -90,27 +91,29 @@ function Dial({ value, max, label, sub, tone }: {
 
 export function UsageOverview({ result, onSkill }: { result: Result,
   onSkill: (id: string) => void, onRelation?: (id: string) => void }) {
+  const language = useHostLocale()
   const totalUses = result.frequent.reduce((sum, item) => sum + item.count, 0)
   const displayTotalUses = useCountUp(totalUses)
   const maxCount = Math.max(1, ...result.frequent.map(item => item.count))
   const activeCount = result.frequent.length
   return <div className="dsh-usage-overview">
     <p className="dsh-sr-only">共 {result.total} 个技能 · 已建图 {result.graphed} · 已评估 {result.evaluated}</p>
-    <div className="dsh-telemetry-hero" aria-label="核心指标">
+    <div className="dsh-telemetry-hero" aria-label="技能库统计">
       <div className="dsh-telemetry-kpi">
-        <span className="dsh-telemetry-eyebrow">近 30 天调用</span>
-        <div className="dsh-telemetry-total"><strong>{displayTotalUses}</strong><span>次</span></div>
+        <span className="dsh-telemetry-eyebrow">近 30 天技能活动</span>
+        <div className="dsh-telemetry-total"><strong>{displayTotalUses}</strong>{language === 'zh' && <span>次</span>}</div>
         <small>{result.total} 项技能 · 活跃 {activeCount} 项</small>
       </div>
       <div className="dsh-telemetry-dials">
         <Dial value={activeCount} max={result.total} label="活跃率" sub={`${activeCount}/${result.total}`} tone="emerald" />
-        <Dial value={result.graphed} max={result.total} label="图谱" sub={`${result.graphed}/${result.total}`} tone="cyan" />
-        <Dial value={result.evaluated} max={result.total} label="评估" sub={`${result.evaluated}/${result.total}`} tone="indigo" />
+        <Dial value={result.graphed} max={result.total} label="建图覆盖率" sub={`${result.graphed}/${result.total}`} tone="cyan" />
+        <Dial value={result.evaluated} max={result.total} label="评估覆盖率" sub={`${result.evaluated}/${result.total}`} tone="indigo" />
       </div>
     </div>
+    <p className="dsh-usage-empty">每项技能被推荐、被加载或加入对话草稿时，各计一次活动。</p>
     <section className="dsh-usage-section">
       <header className="dsh-usage-section-head">
-        <h3>调用分布</h3>
+        <h3>各技能的活动次数</h3>
         <span>近 30 天</span>
       </header>
       {result.frequent.length ? <ul className="dsh-usage-bars">{result.frequent.map((item, index) => {
@@ -121,17 +124,18 @@ export function UsageOverview({ result, onSkill }: { result: Result,
           '--bar-delay': `${Math.min(index, 8) * 45}ms`,
         }
         return <li key={item.id}>
-          <button type="button" onClick={() => onSkill(item.id)}><span>{item.name}</span><small>近 30 天 {item.count} 次</small><span className="dsh-usage-track" aria-hidden="true"><i data-top={index === 0 || undefined} style={barStyle} /></span></button>
+          <button type="button" onClick={() => onSkill(item.id)}><span translate="no">{item.name}</span><small>{language === 'zh' ? `${item.count} 次` : item.count}</small><span className="dsh-usage-track" aria-hidden="true"><i data-top={index === 0 || undefined} style={barStyle} /></span></button>
         </li>
-      })}</ul> : <p className="dsh-usage-empty">{result.recorded ? '近 30 天无使用记录。' : '暂无使用记录。'}</p>}
+      })}</ul> : <p className="dsh-usage-empty">{result.recorded ? '近 30 天没有技能活动记录。' : '暂无技能活动记录。'}</p>}
     </section>
     {result.unused.length > 0 && <section className="dsh-usage-section">
       <header className="dsh-usage-section-head">
-        <h3>尚未使用</h3>
+        <h3>暂无活动的技能</h3>
         <span>{result.unused.length}</span>
       </header>
+      <p className="dsh-usage-empty">仅列出本地目录已创建满 14 天的技能。</p>
       <ul className="dsh-usage-chips">{result.unused.map(item => <li key={item.id}>
-        <button type="button" onClick={() => onSkill(item.id)}>{item.name}</button>
+        <button type="button" translate="no" onClick={() => onSkill(item.id)}>{item.name}</button>
       </li>)}</ul>
     </section>}
   </div>

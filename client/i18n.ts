@@ -42,7 +42,7 @@ const escape = (value: string) => value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
 const patterns = Object.entries(english).flatMap(([key, value]) => {
   if (!/\{\d+\}/.test(key)) return []
   const pieces = key.split(/(\{\d+\})/)
-  const countOnly = /^\{0\}\s*[项行次对秒]$/.test(key)
+  const countOnly = /^\{0\}\s*[项行次对秒条]$/.test(key)
   // A template needs a fixed phrase to avoid matching unrelated skill content.
   if (!countOnly && pieces.filter((_part, index) => index % 2 === 0).join('').trim().length < 2) return []
   const slots: number[] = []
@@ -51,8 +51,8 @@ const patterns = Object.entries(english).flatMap(([key, value]) => {
     slots.push(Number(part.slice(1, -1)))
     return countOnly ? '([\\d,.]+)' : '([\\s\\S]*?)'
   }).join('') + '$')
-  return [{ regex, slots, value }]
-})
+  return [{ regex, slots, value, literalLength: key.replace(/\{\d+\}/g, '').length }]
+}).sort((a, b) => b.literalLength - a.literalLength)
 
 export function translateUI(text: string): string {
   if (language !== 'en' || !FEATURES.i18nFollowHost || !/[\u3400-\u9fff]/.test(text)) return text
@@ -66,7 +66,7 @@ export function translateUI(text: string): string {
   return text
 }
 
-const labels = ['aria-label', 'aria-description', 'title', 'placeholder', 'label', 'subtitle', 'closeLabel', 'heading']
+const labels = ['aria-label', 'aria-description', 'title', 'placeholder', 'label', 'subtitle', 'closeLabel', 'heading', 'searchPlaceholder']
 const raw = new Set(['pre', 'code', 'script', 'style', 'textarea'])
 // Translate visible copy at the existing React creation boundary. Data, editor
 // values, route payloads and explicitly marked source content keep their text.

@@ -8,7 +8,7 @@ import { EvaluationReport } from './EvaluationReport'
 const names: Record<string, string> = { analyze: '建图', route: '技能匹配', create: '创建技能', evaluate: '评估', 'evaluate-batch': '批量评估' }
 const states: Record<string, string> = { running: '进行中', stopping: '取消中', completed: '已完成', failed: '失败', killed: '已取消' }
 const retrievalModes: Record<string, string> = { model: '仅使用模型', vector: '向量检索' }
-const batchStatuses: Record<string, string> = { completed: '已评估', failed: '失败', skipped: '已有当前版本评估', unattempted: '待评估' }
+const batchStatuses: Record<string, string> = { completed: '已评估', failed: '失败', skipped: '已有当前版本的报告', unattempted: '待评估' }
 const activePollIntervals = [200, 400, 800, 1500, 3000]
 const recentActions = new Set(['analyze', 'route', 'create', 'evaluate-batch'])
 const isRunning = (task: any) => task.status === 'running' || task.status === 'stopping'
@@ -212,7 +212,7 @@ export function TaskList({
         <div className="dsh-row"><AlertCircle size={16} aria-hidden="true" /><strong>失败原因</strong>
           <button type="button" data-copied={copied === record.id} onClick={() => void copyError(record)}>
             {copied === record.id ? <Check size={14} aria-hidden="true" /> : <Copy size={14} aria-hidden="true" />}
-            <span aria-live="polite">{copied === record.id ? '已复制' : copied === 'failed:' + record.id ? '复制失败，重试' : '复制'}</span>
+            <span aria-live="polite">{copied === record.id ? '已复制' : copied === 'failed:' + record.id ? '复制失败，请重试' : '复制'}</span>
           </button>
           {onConfigureEmbedding && /向量|embedding|\b40[13]\b|认证|API 密钥|API key|连接/i.test(record.error) &&
             <button type="button" onClick={onConfigureEmbedding}>检查向量模型配置</button>}
@@ -226,13 +226,13 @@ export function TaskList({
           <span className="dsh-analyze-cache-tag">下次建图自动复用</span>
         </div>
         <dl className="dsh-timing-metrics">
-          {(pd.totalSkills || 0) > 0 && savedProfiles > 0 && <div><dt>技能理解</dt><dd>{savedProfiles} / {pd.totalSkills} 个</dd></div>}
+          {(pd.totalSkills || 0) > 0 && savedProfiles > 0 && <div><dt>技能分析</dt><dd>{savedProfiles} / {pd.totalSkills} 个</dd></div>}
           {(pd.relationsTotal || 0) > 0 && savedRelations > 0 && <div><dt>关系复核</dt><dd>{savedRelations} / {pd.relationsTotal} 对</dd></div>}
         </dl>
       </div>}
       {(record.status === 'killed' || record.status === 'failed') && isLatest && onRetryProfiles && <div className="dsh-analyze-resume-row">
         <button type="button" className="primary-button" disabled={retryDisabled} onClick={onRetryProfiles}>
-          <Play size={13} strokeWidth={2} aria-hidden="true" />{hasSavedProgress ? '从已保存进度继续' : '重新建图'}
+          <Play size={13} strokeWidth={2} aria-hidden="true" />{hasSavedProgress ? '继续建图' : '重新建图'}
         </button>
       </div>}
       {record.result && <div className="dsh-analyze-body">
@@ -244,17 +244,17 @@ export function TaskList({
           </div>
         </div>
         {record.result.pending_profiles?.length > 0 && <div className="dsh-analyze-pending">
-          <span>{record.result.pending_profiles.length} 项技能未能理解：{record.result.pending_profiles.join('、')}</span>
-          {isLatest && onRetryProfiles && <button type="button" disabled={retryDisabled} onClick={onRetryProfiles}>补齐</button>}
+          <span>{record.result.pending_profiles.length} 项技能分析失败：{record.result.pending_profiles.join('、')}</span>
+          {isLatest && onRetryProfiles && <button type="button" disabled={retryDisabled} onClick={onRetryProfiles}>重试分析</button>}
         </div>}
         {record.result.pending_relations > 0 && <div className="dsh-analyze-pending">
-          <span>还有 {record.result.pending_relations} 对关系未能判断</span>
-          {isLatest && onRetryRelations && <button type="button" disabled={retryDisabled} onClick={() => onRetryRelations(record.id)}>重试这 {record.result.pending_relations} 对</button>}
+          <span>{record.result.pending_relations} 对候选关系待复核</span>
+          {isLatest && onRetryRelations && <button type="button" disabled={retryDisabled} onClick={() => onRetryRelations(record.id)}>重试关系复核</button>}
         </div>}
         {record.result.seconds && <div className="dsh-analyze-timing-body">
           {record.result.retried_candidates ? <p>本次仅复核 {record.result.retried_candidates} 对关系，共耗时 {formatBuildDuration(record.result.seconds.total)}。</p> : <dl className="dsh-timing-metrics">
-            <div><dt>理解技能</dt><dd>{Math.round(record.result.seconds.profiles)} 秒</dd></div>
-            <div><dt>分析关联</dt><dd>{Math.round(record.result.seconds.retrieval)} 秒</dd></div>
+            <div><dt>分析技能</dt><dd>{Math.round(record.result.seconds.profiles)} 秒</dd></div>
+            <div><dt>检索候选关系</dt><dd>{Math.round(record.result.seconds.retrieval)} 秒</dd></div>
             {(record.result.model_calls?.screen || record.result.screened_out) > 0 && <div><dt>初筛</dt><dd>{Math.round(record.result.seconds.screen)} 秒</dd></div>}
             <div><dt>关系复核</dt><dd>{Math.round(record.result.seconds.relations)} 秒</dd></div>
           </dl>}
@@ -307,14 +307,14 @@ export function TaskList({
         {detail.query && <p>{detail.query}</p>}
         {routeSummary && <p className="dsh-route-meta">{routeSummary}</p>}
       </>}
-      {detail.result?.skills?.map((skill: any) => <button type="button" className="dsh-route-result" key={skill.skill_id} onClick={() => onPick?.(skill.skill_id)}><strong>{skill.name}</strong><span>{skill.reason}</span><ArrowUpRight size={16} aria-hidden="true" /></button>)}
+      {detail.result?.skills?.map((skill: any) => <button type="button" className="dsh-route-result" key={skill.skill_id} onClick={() => onPick?.(skill.skill_id)}><strong translate="no">{skill.name}</strong><span translate="no">{skill.reason}</span><ArrowUpRight size={16} aria-hidden="true" /></button>)}
       {detail.action === 'route' && detail.result?.skills?.length === 0 && <p>未找到适合该任务的技能。</p>}
       {detail.action === 'route' && detail.status === 'completed' && detail.result?.skills?.length > 0 && onUse && <footer className="dsh-result-actions"><button type="button" className="primary-button" onClick={() => onUse(detail)}>添加到对话草稿</button></footer>}
       {detail.action === 'route' && detail.status === 'completed' && detail.result?.skills?.length > 0 && onLocate &&
         <button type="button" onClick={() => onLocate(detail.result.skills.map((skill: any) => skill.skill_id))}>在关系图中查看</button>}
       {detail.result?.drafts?.map((draft: any) => <article className="dsh-create-draft" key={draft.name}>
-        <h3>{draft.metadata?.name || draft.name}</h3>
-        {typeof draft.metadata?.description === 'string' && <p>{draft.metadata.description}</p>}
+        <h3 translate="no">{draft.metadata?.name || draft.name}</h3>
+        {typeof draft.metadata?.description === 'string' && <p translate="no">{draft.metadata.description}</p>}
         <div className="dsh-create-draft-footer">
           {draft.validation?.valid === false && <span className="dsh-create-invalid">结构校验未通过</span>}
           <div className="dsh-create-draft-actions">
@@ -330,7 +330,7 @@ export function TaskList({
         {detail.result.items?.length > 0 && <details><summary><ChevronRight size={14} strokeWidth={1.8} className="dsh-disclosure-chevron" aria-hidden="true" /><span>查看逐项结果</span></summary><ul>{detail.result.items.map((item: any) =>
           <li key={item.skillId}><button type="button" onClick={() => onPick?.(item.skillId)}>{item.skillId}</button> {batchStatuses[item.status]}{item.error && <p>{item.error}</p>}</li>
         )}</ul></details>}
-        {detail.result.failed > 0 && onRetryBatch && <button disabled={retryDisabled} onClick={() => onRetryBatch(detail.id)}>重试失败技能</button>}
+        {detail.result.failed > 0 && onRetryBatch && <button disabled={retryDisabled} onClick={() => onRetryBatch(detail.id)}>重试失败的评估</button>}
       </div>}
     </section>}
     {evaluation && <EvaluationReport task={evaluation} />}

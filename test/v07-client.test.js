@@ -36,7 +36,7 @@ test('embedding presets recognize saved providers and leave unfamiliar endpoints
 test('embedding setup saves only after successful validation and keeps aborted drafts out of settings', async () => {
   const { EmbeddingSetupDialog, verifyAndSaveEmbedding } = await component('EmbeddingSetupDialog.tsx');
   const markup = renderToStaticMarkup(createElement(EmbeddingSetupDialog, { mode: 'update' }));
-  assert.match(markup, /已有图谱会继续保留/);
+  assert.match(markup, /更新完成前仍可查看现有图谱/);
   assert.match(markup, /type="password"/);
   assert.match(markup, /验证并更新图谱/);
   const draft = { embedding_base_url: 'https://fixture.invalid/v1', embedding_model: 'fixture' };
@@ -73,7 +73,7 @@ test('M1 stays quiet on clean scans and exposes escaped finding locations and fo
 test('M2 renders profile evidence and warnings and hides both additions for clean or disabled state', async t => {
   const { ValidationDetails } = await component('ProfileDetails.tsx');
   const warning = renderToStaticMarkup(createElement(ValidationDetails, { value: { valid: true, errors: [], warnings: ['描述超过 500 字符'] } }));
-  assert.match(warning, /结构提示（1）/);
+  assert.match(warning, /结构校验（1）/);
   assert.match(warning, /描述超过 500 字符/);
   assert.equal(renderToStaticMarkup(createElement(ValidationDetails, { value: { valid: true, errors: [], warnings: [] } })), '');
   const { SkillInspector, loadFeatures } = await component('upstream/src/Inspectors.tsx');
@@ -84,7 +84,7 @@ test('M2 renders profile evidence and warnings and hides both additions for clea
   assert.match(view(), /使用场景[\s\S]*归档报告[\s\S]*已有草稿[\s\S]*>L1<[\s\S]*待复核报告[\s\S]*>L2</);
   t.mock.method(globalThis, 'fetch', async () => Response.json({ ok: true, data: { profileScenariosAndValidation: false } }));
   await loadFeatures();
-  assert.doesNotMatch(view(), /归档报告|结构提示/);
+  assert.doesNotMatch(view(), /归档报告|结构校验/);
 });
 
 test('M3 waits for confirmation before starting a staged model assessment', async () => {
@@ -94,7 +94,7 @@ test('M3 waits for confirmation before starting a staged model assessment', asyn
   assert.match(idle, /评估草稿/);
   assert.doesNotMatch(idle, /开始评估/);
   const confirm = renderToStaticMarkup(createElement(PreviewEvaluation, { ...props, confirmInitially: true }));
-  assert.match(confirm, /评估会调用所选模型[\s\S]*开始评估[\s\S]*返回/);
+  assert.match(confirm, /本次质量评估将使用所选模型[\s\S]*开始评估[\s\S]*返回/);
 });
 
 test('M4 displays only available results and removes diagnostic controls when disabled', async t => {
@@ -102,7 +102,7 @@ test('M4 displays only available results and removes diagnostic controls when di
   assert.equal(renderToStaticMarkup(createElement(DiagnosticResults, { results: {} })), '');
   assert.match(renderToStaticMarkup(createElement(DiagnosticResults, { results: {
     catalog: { ok: true, ms: 31 }, github: { ok: true, limit: 60, remaining: 12, authenticated: false },
-  } })), /目录服务正常（31 ms） · GitHub 匿名配额 12 \/ 60/);
+  } })), /目录服务正常（31 ms） · GitHub 匿名请求剩余配额 12 \/ 60/);
   const { Settings, loadFeatures } = await component('Settings.tsx');
   const html = () => renderToStaticMarkup(createElement(Settings, { active: true }));
   assert.match(html(), /检查网络与配额/);
@@ -129,11 +129,11 @@ test('M5 describes an empty relation graph and restores the original view when d
   const { GraphView, loadFeatures } = await component('upstream/src/GraphView.tsx');
   const skills = [{ id: 'main', name: 'main' }, { id: 'other', name: 'other' }];
   const view = () => renderToStaticMarkup(createElement(GraphView, { dataset: { skills, relations: [] }, depth: 1, selectedSkillId: 'main' }));
-  assert.match(view(), /当前技能暂无关联关系/);
+  assert.match(view(), /暂无关联技能/);
   assert.doesNotMatch(view(), /查看技能：other/);
   t.mock.method(globalThis, 'fetch', async () => Response.json({ ok: true, data: { enhancedGraphView: false } }));
   await loadFeatures();
-  assert.doesNotMatch(view(), /当前技能暂无关联关系|graph-viewport-actions/);
+  assert.doesNotMatch(view(), /暂无关联技能|graph-viewport-actions/);
   assert.match(view(), /查看技能：other/);
 });
 
@@ -156,7 +156,7 @@ test('M7 renders text markdown while escaping raw HTML and unsafe URL schemes', 
     '<script>window.fixture()</script><img onerror="fixture()">',
     '[Read](https://example.com/read) [Bad](javascript:fixture)',
   ].join('\n') }));
-  assert.match(html, /<h2>Report<\/h2>.*<li><strong>Review<\/strong><\/li>/);
+  assert.match(html, /<h2>Report<\/h2>.*<li><strong translate="no">Review<\/strong><\/li>/);
   assert.match(html, /&lt;script&gt;.*&lt;img/);
   assert.match(html, /href="https:\/\/example.com\/read"[^>]+rel="noreferrer"/);
   assert.doesNotMatch(html, /<script|<img|href="javascript:|name: fixture/);
@@ -209,23 +209,23 @@ test('M8 accepts the native settled tool block, displays route states, and falls
   const block = result => ({ kind: 'tool-call', content: [{ type: 'text', text: JSON.stringify(result) }] });
   assert.equal(readToolView(props.tool, { phase: 'preparing' }).loading, true);
   assert.equal(readToolView(props.tool, { block: { argsRaw: '{}' } }).loading, true);
-  for (const [status, summary] of [['recommended', /推荐 1 项/], ['loaded', /已加载 1 项/], ['blocked', /1 项受阻/], ['needs_library', /请选择技能库/]]) {
+  for (const [status, summary] of [['recommended', /推荐 1 项/], ['loaded', /已加载 1 项/], ['blocked', /1 项未能加载/], ['needs_library', /请选择技能库/]]) {
     const value = { status, library: { id: 'lib', name: '测试库' }, resumeId: 'fixture', skills: [{ skill_id: 'demo', name: 'demo' }],
       blocked: status === 'blocked' ? [{ skillId: 'demo', canInstallToPersonal: true }] : [] };
     const html = renderToStaticMarkup(createElement(ChatToolView, { ...props, phase: 'started', block: block(value) }));
     assert.match(html, summary);
-    if (status === 'blocked') assert.match(html, /安装到个人库/);
-    if (status === 'recommended') assert.match(html, /继续执行/);
+    if (status === 'blocked') assert.match(html, /安装到个人技能库/);
+    if (status === 'recommended') assert.match(html, /添加到对话草稿/);
   }
   const library = { id: 'reports', name: '报表分析' };
   const direct = { status: 'loaded', library, skills: [{ skill_id: 'demo', name: 'demo', reason: '核对报表口径。', libraryId: library.id }],
     loaded: [{ skillId: 'demo', library, loadMode: 'direct' }] };
   const render = value => renderToStaticMarkup(createElement(ChatToolView, { ...props, block: block(value) }));
-  assert.match(render(direct), /已加载 1 项技能[\s\S]*<strong>demo<\/strong>[\s\S]*<small>核对报表口径。<\/small>/);
-  assert.doesNotMatch(render(direct), /跨库直载|安装到个人库/);
+  assert.match(render(direct), /已加载 1 项技能[\s\S]*<strong>demo<\/strong>[\s\S]*<small translate="no">核对报表口径。<\/small>/);
+  assert.doesNotMatch(render(direct), /跨库直载|安装到个人技能库/);
   assert.match(render({ ...direct, library: null, libraryScope: 'combine', libraries: [library] }), /<strong>demo<\/strong><span class="dsh-skillnet-tool-lib">报表分析<\/span>/);
   const spilled = { ...block(direct), meta: { skillnetRoute: direct }, content: [{ type: 'text', text: 'Long tool output saved to file.' }] };
-  assert.match(renderToStaticMarkup(createElement(ChatToolView, { ...props, block: spilled })), /已加载 1 项技能[\s\S]*<small>核对报表口径。<\/small>/);
+  assert.match(renderToStaticMarkup(createElement(ChatToolView, { ...props, block: spilled })), /已加载 1 项技能[\s\S]*<small translate="no">核对报表口径。<\/small>/);
   const invalid = renderToStaticMarkup(createElement(ChatToolView, { ...props, block: block({ nonsense: true }) }));
   assert.match(invalid, /无法读取结果/);
   assert.match(invalid, /查看原始数据/);
@@ -258,10 +258,11 @@ test('M11 usage overview shows a plain empty state and links to recorded skills'
   const result = { total: 2, graphed: 1, evaluated: 0, recorded: false, frequent: [], unused: [], pairs: [] };
   const render = current => renderToStaticMarkup(createElement(UsageOverview, { result: current }));
   assert.match(render(result), /共 2 个技能[^<]*已建图 1[^<]*已评估 0/);
-  assert.match(render(result), /暂无使用记录/);
+  assert.match(render(result), /暂无技能活动记录/);
   const html = render({ ...result, recorded: true, frequent: [{ id: 'fixture', name: 'Fixture', count: 3 }] });
-  assert.match(html, /<button[^>]*><span>Fixture<\/span><small>近 30 天 3 次<\/small>/);
-  assert.doesNotMatch(html, /暂无使用记录/);
+  assert.match(html, /被推荐、被加载或加入对话草稿/);
+  assert.match(html, /<button[^>]*><span translate="no">Fixture<\/span><small>3 次<\/small>/);
+  assert.doesNotMatch(html, /暂无技能活动记录/);
 });
 
 test('M12 editor presents the current source and waits for changed text', async () => {
@@ -316,9 +317,17 @@ test('M14 follows DSH locale changes and leaves editor values and source lines i
   assert.equal(translateUI('我的技能库'), '我的技能库');
   language = 'en-US'; listener();
   assert.equal(translateUI('我的技能库'), 'My library');
-  assert.equal(translateUI('检测到 2 处需留意的内容'), 'Found 2 items to review');
-  assert.equal(translateUI('SkillNet · 示例库 · 推荐 2 项技能'), 'SkillNet · 示例库 · Recommended 2 skills');
+  assert.equal(translateUI('疑似提示注入（2 处）'), 'Possible prompt injection (2)');
+  assert.equal(translateUI('SkillNet · 示例库 · 推荐 2 项技能'), 'SkillNet · 示例库 · Skills recommended: 2');
   assert.equal(translateUI('8 行'), '8 lines');
+  assert.equal(translateUI('已复用 4，本次分析 2，待重试 1'), 'Reused: 4, analyzed: 2, to retry: 1');
+  assert.equal(translateUI('可更新至 v0.7.1（当前版本 v0.7.0）。'), 'Version v0.7.1 is available. Current version: v0.7.0.');
+  assert.equal(translateUI('此技能将从「设置」添加到对话草稿，已有输入将保留。'), 'This skill will be added from “设置” to the conversation draft. Your existing text will be kept.');
+  assert.equal(translateUI('任务过程与结果'), 'Task steps and outcome');
+  assert.deepEqual(new Set(Object.keys(registered.values.en)), new Set(Object.keys(registered.values.zh)));
+  for (const [key, value] of Object.entries(registered.values.en)) {
+    assert.deepEqual(new Set(value.match(/\{\d+\}/g)), new Set(key.match(/\{\d+\}/g)), key);
+  }
   assert.equal(translateUI('第 1 / 28,722 页'), 'Page 1 of 28,722');
   assert.deepEqual(skillnetElement('button', { 'aria-label': '保存修改' }, '保存修改').props, { 'aria-label': 'Save changes', children: 'Save changes' });
   assert.equal(skillnetElement('span', { translate: 'no' }, '保存修改').props.children, '保存修改');
@@ -340,7 +349,7 @@ test('RoutingSwitch renders default enabled/disabled states with hover info tool
   assert.match(on, /data-enabled="true"/);
   assert.match(on, /<span class="dsh-routing-label">路由<\/span>/);
   assert.match(on, /aria-label="关于技能路由"/);
-  assert.match(on, /role="tooltip"[\s\S]*技能路由[\s\S]*自动匹配并加载合适的技能[\s\S]*仍可管理技能库/);
+  assert.match(on, /role="tooltip"[\s\S]*技能路由[\s\S]*根据对话中的任务推荐或加载技能[\s\S]*仍可手动选择技能/);
   assert.doesNotMatch(on, /·|自动路由/);
   const off = renderToStaticMarkup(createElement(RoutingSwitch, { enabled: false, onToggle() {} }));
   assert.match(off, /role="switch"[^>]*aria-checked="false"/);
@@ -365,7 +374,7 @@ test('BuildProgress formats durations, calculates stage percentages, and renders
     progressDetail: { stage: 'killed', totalSkills: 200, profilesDone: 120, profilesCached: 40, profilesGenerated: 80, profilesFailed: 0 },
   });
   assert.equal(killedSummary.durationText, '1 分 15 秒');
-  assert.match(killedSummary.progressText, /已理解 120\/200/);
+  assert.match(killedSummary.progressText, /已分析 120\/200/);
   assert.match(killedSummary.progressText, /进度已保存/);
 
   const runningTask = {
@@ -387,18 +396,18 @@ test('BuildProgress formats durations, calculates stage percentages, and renders
     },
   };
   const bar = renderToStaticMarkup(createElement(BuildProgressBar, { task: runningTask, onExpand() {}, onCancel() {} }));
-  assert.match(bar, /理解技能/);
+  assert.match(bar, /分析技能/);
   assert.match(bar, /240\/600/);
   assert.match(bar, /variance-analysis/);
   assert.match(bar, /6 并发/);
-  assert.match(bar, /稍候继续 12s/);
+  assert.match(bar, /12 秒后重试/);
   assert.doesNotMatch(bar, /·/);
 
   const dialog = renderToStaticMarkup(createElement(BuildProgressDialog, { open: true, libraryName: '学术绘图', task: runningTask, onClose() {}, onCancel() {} }));
   assert.match(dialog, /建图进度/);
   assert.match(dialog, /学术绘图/);
   assert.match(dialog, /6 \/ 8/);
-  assert.match(dialog, /复用已保存 100，新分析 140/);
+  assert.match(dialog, /已复用 100，本次分析 140/);
   assert.match(dialog, /服务繁忙，12 秒后继续/);
   assert.match(dialog, /进度会自动保存/);
   assert.doesNotMatch(dialog, /·/);
@@ -441,7 +450,7 @@ test('PluginUpdate renders nav pill and Settings card across update states', asy
   assert.match(pill, /更新 v0\.7\.1/);
   const availableCard = renderToStaticMarkup(createElement(PluginUpdateCard, { stateOverride: availableState }));
   assert.match(availableCard, /立即更新/);
-  assert.match(availableCard, /发现新版本 v0\.7\.1/);
+  assert.match(availableCard, /可更新至 v0\.7\.1/);
   assert.doesNotMatch(availableCard, /·/);
 
   // Restart required: shows restart prompt and hides update button.

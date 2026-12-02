@@ -81,7 +81,7 @@ export function SourceDialog({ skill, focusedLine, onClose, historical = false }
     <dialog className="source-dialog" ref={dialog} aria-labelledby={titleId} onClose={onClose}>
       <header className="source-dialog-header">
         <div className="source-dialog-heading">
-          <h2 id={titleId}>{skill.name}</h2>
+          <h2 id={titleId} translate="no">{skill.name}</h2>
           <span>{historical ? '分析时的 SKILL.md' : 'SKILL.md 源码'} / {sourceLines(skill.source).length} 行</span>
         </div>
         <button type="button" className="source-dialog-close" aria-label="关闭源码阅读窗口" title="关闭（Esc）" autoFocus onClick={() => dialog.current?.close()}>
@@ -207,12 +207,12 @@ export function RelationInspector({
       {relation.contexts.map((context, index) => (
         <section className="inspector-section relation-scenario" key={index}>
           <div className="section-index">场景 {String(index + 1).padStart(2, '0')}</div>
-          <h3>{context.scenario}</h3>
-          <p>{context.explanation}</p>
+          <h3 translate="no">{context.scenario}</h3>
+          <p translate="no">{context.explanation}</p>
           {context.conditions.length > 0 && (
             <div className="condition-list">
               {context.conditions.map((condition, conditionIndex) => (
-                <span key={conditionIndex}>{condition}</span>
+                <span key={conditionIndex} translate="no">{condition}</span>
               ))}
             </div>
           )}
@@ -277,7 +277,7 @@ export function SkillInspector({
   return (
     <div className="inspector-content">
       <div className="skill-detail-heading">
-        <h2 className="skill-detail-name">{skill.name}</h2>
+        <h2 className="skill-detail-name" translate="no">{skill.name}</h2>
         {actions}
       </div>
       <SkillPath key={skill.path || skill.id} path={skill.path || skill.id} />
@@ -285,7 +285,7 @@ export function SkillInspector({
         <div className="field-label">
           描述
         </div>
-        <p>{skill.description || "暂无描述，可查看下方源码。"}</p>
+        <p translate={skill.description ? "no" : undefined}>{skill.description || "暂无描述。可查看 SKILL.md 了解技能用法。"}</p>
       </div>
       {skill.profile && <h3 className="profile-source-label skill-section-label">技能画像{profileStale && <span className="profile-stale">待更新</span>}</h3>}
       {skill.profile && (
@@ -298,7 +298,7 @@ export function SkillInspector({
                 <h4>{title}</h4>
                 {items.map((item, index) => (
                   <div className="profile-item" key={index}>
-                    <span>{item.text}</span>
+                    <span translate="no">{item.text}</span>
                     {item.lines.map((line) => (
                       <button key={line} type="button" title={`查看源码第 ${line} 行`} onClick={() => onFocus(skill.id, line)}>
                         L{line}
@@ -315,11 +315,11 @@ export function SkillInspector({
       {result}
       <section className="inspector-section related-section">
         <div className="section-heading">
-          <h3 className="skill-section-label">相关关系</h3>
+          <h3 className="skill-section-label">技能关系</h3>
           <span>{related.length}</span>
         </div>
         {related.length === 0 ? (
-          <p className="muted">当前数据中没有记录该技能的关系。</p>
+          <p className="muted">图谱尚未记录此技能的关系。</p>
         ) : (
           <div className="related-list">
             {related.map((relation) => {

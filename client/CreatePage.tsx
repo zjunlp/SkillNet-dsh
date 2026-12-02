@@ -7,7 +7,7 @@ import { TaskList } from './TaskList'
 import type { ModelTarget } from './ModelChoice'
 import { useFeatures } from './features'
 
-const sources = { prompt: '描述需求', conversation: 'DSH 对话', trajectory: '任务记录', document: '文档', github: 'GitHub 仓库' }
+const sources = { prompt: '需求描述', conversation: 'DSH 对话', trajectory: '任务记录', document: '文档', github: 'GitHub 仓库' }
 const sourceIcons = { prompt: PenLine, conversation: MessageSquare, trajectory: Route, document: FileText, github: FolderGit2 }
 type Source = keyof typeof sources
 export function CreatePage({ active, target, onTarget }: { active: boolean, target: ModelTarget, onTarget: (value: ModelTarget) => void }) {
@@ -36,7 +36,7 @@ export function CreatePage({ active, target, onTarget }: { active: boolean, targ
   const locked = submitting || running || Boolean(pendingTaskId)
   const content = inputs[type]
   const selectedModel = target.sessionId ? contexts?.sessions.find((item: any) => item.sessionId === target.sessionId) : null
-  const modelLabel = target.modelSource === 'sdk' ? '独立 API（高级）' : selectedModel?.selection?.model || (!target.sessionId && contexts?.default?.model) || (target.sessionId ? '所选 DSH 对话的模型' : 'DSH 默认模型')
+  const modelLabel = target.modelSource === 'sdk' ? '独立模型 API' : selectedModel?.selection?.model || (!target.sessionId && contexts?.default?.model) || (target.sessionId ? '所选 DSH 对话的模型' : 'DSH 默认模型')
   useEffect(() => () => readController.current?.abort(), [])
   useEffect(() => {
     if (!active || !scrollToDraft) return
@@ -110,7 +110,7 @@ export function CreatePage({ active, target, onTarget }: { active: boolean, targ
     finally { pending.current = false; setSubmitting(false) }
   }
   return <main className="dsh-page dsh-create-page" hidden={!active}>
-    <header className="dsh-create-heading"><h1>创建技能</h1><p>将需求、对话或已有材料整理为可复用的技能草稿。</p></header>
+    <header className="dsh-create-heading"><h1>创建技能</h1><p>选择来源，生成可编辑的技能草稿。</p></header>
     <form className="dsh-create-card" onSubmit={event => void submit(event)}>
       <fieldset className="dsh-create-fields" disabled={locked}>
         <legend className="dsh-sr-only">创建来源</legend>
@@ -124,7 +124,7 @@ export function CreatePage({ active, target, onTarget }: { active: boolean, targ
           <label><span>来源对话</span><Select compact aria-label="来源对话" value={sourceSessionId} onValueChange={value => {
             readController.current?.abort(); readController.current = null; setReading(false); setSourceSessionId(value); setInputs(previous => ({ ...previous, conversation: '' })); setError('')
           }}><option value="" disabled>{contexts ? '请选择来源对话' : '正在读取对话列表…'}</option>{contexts?.sessions.map((item: any) => <option key={item.sessionId} value={item.sessionId}>{item.title}</option>)}</Select></label>
-          <button type="button" disabled={reading || !sourceSessionId} onClick={() => void readConversation()}>{reading ? '正在读取…' : '读取内容'}</button>
+          <button type="button" disabled={reading || !sourceSessionId} onClick={() => void readConversation()}>{reading ? '正在读取…' : '读取对话'}</button>
         </div>}
         {type === 'document' && <div className="dsh-create-upload" data-dragging={dragging} onDragOver={event => {
           event.preventDefault(); if (!locked) setDragging(true)
@@ -144,14 +144,13 @@ export function CreatePage({ active, target, onTarget }: { active: boolean, targ
             : <><strong>拖入文档或从本机选择</strong><small>{remoteEvaluateAndCreateExtras ? 'Markdown、TXT、Word、PPT、PDF' : 'Markdown、TXT、Word、PDF'} · 最大 4 MB</small></>}</div>
           <button type="button" disabled={locked || reading} onClick={() => upload.current?.click()}>{documentName ? '更换文档' : '选择文档'}</button>
         </div>}
-        <label className="dsh-create-input"><span>{type === 'prompt' ? '希望复用什么能力？' : type === 'trajectory' ? '任务过程与结果' : type === 'conversation' ? '对话内容' : type === 'document' ? '提取内容' : '仓库链接'}</span>
-          {type === 'github' ? <input type="url" aria-label="仓库链接" required value={content} onChange={event => setContent(event.target.value)} placeholder="https://github.com/owner/repository" /> : <textarea aria-label="创建内容" required rows={7} disabled={reading} value={content} onChange={event => setContent(event.target.value)} placeholder={type === 'prompt' ? '描述技能的用途、处理步骤和期望产物。' : type === 'trajectory' ? '粘贴一次任务的目标、关键步骤和最终结果。' : type === 'document' ? '选择文档后，可以先编辑提取的文字。' : '选择来源对话并读取，可在这里编辑后生成。'} />}
+        <label className="dsh-create-input"><span>{type === 'prompt' ? '技能需求' : type === 'trajectory' ? '任务过程与结果' : type === 'conversation' ? '对话内容' : type === 'document' ? '提取的文本' : '仓库链接'}</span>
+          {type === 'github' ? <input type="url" aria-label="仓库链接" required value={content} onChange={event => setContent(event.target.value)} placeholder="https://github.com/owner/repository" /> : <textarea required rows={7} disabled={reading} value={content} onChange={event => setContent(event.target.value)} placeholder={type === 'prompt' ? '描述技能的用途、主要步骤和预期结果。' : type === 'trajectory' ? '粘贴一次任务的目标、关键步骤和最终结果。' : type === 'document' ? '选择文档后，可在此编辑提取的文本。' : '读取对话后，可在此编辑用于生成草稿的内容。'} />}
         </label>
         {remoteEvaluateAndCreateExtras && type === 'github' && <div className="dsh-create-github-limit">
-          <label><span>最多分析文件数</span><input type="number" min={1} max={200} step={1} value={maxFiles} onChange={event => setMaxFiles(event.target.value)} /></label>
-          <span className="dsh-create-github-note">从仓库中的已有方法与文档整理技能。</span>
+          <label><span>最多分析的文件数</span><input type="number" min={1} max={200} step={1} value={maxFiles} onChange={event => setMaxFiles(event.target.value)} /></label>
         </div>}
-        {!(remoteEvaluateAndCreateExtras && type === 'github') && <p className="dsh-create-hint">{type === 'prompt' ? '例如：把 CSV 数据检查、论文图表绘制和 SVG 导出整理成一套可复用流程。' : type === 'trajectory' ? '保留有用的方法和注意事项，帮助技能复现这次任务的做法。' : type === 'conversation' ? '读取后请检查内容，保留希望复用的方法与经验。' : type === 'document' ? '提取文字后确认内容，再提交生成草稿。' : '从仓库中的已有方法与文档整理技能。'}</p>}
+        {type === 'prompt' && <p className="dsh-create-hint">例如，检查 CSV 文件的必填字段，并列出缺失值所在的行。</p>}
       </fieldset>
       <footer className="dsh-create-footer">
         <details className="dsh-create-model"><summary><span>使用模型</span><strong>{modelLabel}</strong><span className="dsh-create-model-change">更改</span></summary><ModelChoice value={target} onChange={onTarget} onLoad={setContexts} /></details>

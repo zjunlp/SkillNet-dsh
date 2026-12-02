@@ -21,7 +21,7 @@ const progress = {
 const hostErrors = {
   'incompatible-version': '新版本需要其他 DSH 版本。',
   'bundle-in-use': 'DSH 仍在使用插件。请结束相关任务后重试。',
-  'stop-profile': '这个 DSH profile 目前无法替换正在运行的插件。',
+  'stop-profile': '当前 DSH 配置不支持更新正在运行的插件。',
   'invalid-spec': '插件的安装来源或版本已变化，请重新检查。',
   'unsupported-platform': '新版本不支持当前平台。',
   'unexpected-package': '安装包与目标版本不符。',

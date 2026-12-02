@@ -307,7 +307,7 @@ export function useWorkspace() {
       const updated = { ...library, indexPath }
       const result = await readLocalLibrary(updated, signal, { indexPath: indexPath || null })
       if (indexPath && !result.analysis)
-        throw new Error(result.analysisError || "这个目录中没有可用的分析结果。")
+        throw new Error(result.analysisError || "此目录中没有可用的分析结果。")
       const canonical = result.connection || updated
       return () => {
         setLocalLibraries((previous) =>

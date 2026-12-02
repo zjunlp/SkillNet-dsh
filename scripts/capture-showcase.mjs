@@ -627,7 +627,7 @@ try {
     await nav.getByRole('button', { name: '设置', exact: true }).click();
     const settings = panel.locator('.dsh-settings-page');
     const embeddingCard = settings.getByRole('heading', { name: '向量模型', exact: true }).locator('xpath=ancestor::section[1]');
-    await embeddingCard.getByText('建图必需', { exact: true }).waitFor();
+    await embeddingCard.getByText('构建技能关系图需要配置向量模型。', { exact: true }).waitFor();
     await embeddingCard.getByRole('button', { name: 'OpenAI', exact: true }).click();
     assert.equal(await embeddingCard.getByLabel('接口地址', { exact: true }).inputValue(), 'https://api.openai.com/v1');
     assert.equal(savedEmbedding.embedding_base_url.value, embeddingUrl);
@@ -645,7 +645,7 @@ try {
       await variants('m13-setup', wizard.locator('.dsh-setup-card'));
       await wizard.getByRole('button', { name: '开始安装', exact: true }).click();
       await wizard.getByRole('button', { name: '取消', exact: true }).waitFor();
-      await wizard.getByText('查看安装日志', { exact: true }).click();
+      await wizard.getByText('安装日志', { exact: true }).click();
       await wizard.getByText('正在创建 Python 虚拟环境…', { exact: false }).waitFor();
       await variants('m13-progress', wizard);
       await wizard.getByRole('button', { name: '取消', exact: true }).click();
@@ -713,7 +713,7 @@ try {
     assert.equal(sessionState.seeded, true, JSON.stringify(sessionState));
     const group = page.getByText('example-project', { exact: true }).first();
     if (!await page.getByText('示例 / recommended', { exact: true }).first().isVisible() && await group.isVisible()) await group.click();
-    const expected = { recommended: /推荐 2 项技能/, loaded: /已加载 2 项技能/, blocked: /1 项受阻/,
+    const expected = { recommended: /推荐 2 项技能/, loaded: /已加载 2 项技能/, blocked: /1 项未能加载/,
       needs_library: /请选择技能库/, search: /找到 1 项技能/, invalid: /无法读取结果/ };
     for (const [status, label] of Object.entries(expected)) {
       stage = 'native tool views / ' + status + ' / run';
@@ -741,12 +741,12 @@ try {
       if (!await summary.evaluate(element => element.parentElement.open)) await summary.click();
       await variants('m8-' + status, view);
       if (status === 'blocked') {
-        await view.getByRole('button', { name: '安装到个人库', exact: true }).click();
+        await view.getByRole('button', { name: '安装到个人技能库', exact: true }).click();
         const modal = page.getByRole('dialog', { name: 'monthly-notes', exact: true });
         await modal.getByRole('button', { name: '确认安装', exact: true }).waitFor();
         await variants('m8-install', modal);
         await modal.getByRole('button', { name: '确认安装', exact: true }).click();
-        await view.getByRole('button', { name: '继续执行', exact: true }).click();
+        await view.getByRole('button', { name: '添加到对话草稿', exact: true }).click();
         await page.locator('[contenteditable="true"]').last().getByText(/请继续使用上次选中的技能/).waitFor();
         await readFile(join(home, 'skills/monthly-notes/SKILL.md'), 'utf8').then(value => assert.match(value, /按主题汇总月报/));
       }
@@ -782,7 +782,7 @@ try {
       await usage.click();
       const modal = panel.getByRole('dialog', { name: '使用情况' });
       await modal.getByText(workbenchOnly || off('m8') ? /共 10 个技能/ : /共 11 个技能/).waitFor();
-      await modal.getByRole('button', { name: /report-check.*近 30 天 [56] 次/ }).waitFor();
+      await modal.getByRole('button', { name: /report-check.*[56] 次/ }).waitFor();
       await delay(750);
       await variants('m11-usage', modal);
       await modal.getByRole('button', { name: /report-check/ }).click();
@@ -827,7 +827,7 @@ try {
       await panel.locator('.detail-panel').getByText('关系详情', { exact: true }).waitFor();
       await variants('m5-relation', panel);
       await panel.locator('.skill-row').filter({ hasText: 'paper-outline' }).click();
-      await panel.getByText('当前技能暂无关联关系', { exact: true }).waitFor();
+      await panel.getByText('暂无关联技能', { exact: true }).waitFor();
       await variants('m5-isolated', workbench);
     } else {
       assert.equal(await graph.locator('.graph-node.is-active .node-label').count(), 0);
@@ -856,7 +856,7 @@ try {
       assert.equal(await cards.count(), 7);
       await cards.first().getByText('372974', { exact: true }).waitFor();
     }
-    await cards.filter({ hasText: 'weekly-notes' }).getByRole('button', { name: '查看已安装', exact: true }).click();
+    await cards.filter({ hasText: 'weekly-notes' }).getByRole('button', { name: '查看已安装版本', exact: true }).click();
     stage = 'package preview';
     const modal = panel.getByRole('dialog', { name: 'weekly-notes', exact: true });
     if (!off('m7')) {
@@ -875,7 +875,7 @@ try {
       await nav.getByRole('button', { name: '我的技能库', exact: true }).click();
       await panel.getByRole('button', { name: '建图记录', exact: true }).click();
       const historyDialog = panel.getByRole('dialog', { name: '建图记录' });
-      await historyDialog.getByRole('button', { name: '从已保存进度继续', exact: true }).waitFor();
+      await historyDialog.getByRole('button', { name: '继续建图', exact: true }).waitFor();
       await variants('v07-build-history', historyDialog);
       await page.keyboard.press('Escape');
       await nav.getByRole('button', { name: '发现', exact: true }).click();
@@ -909,9 +909,9 @@ try {
   await nav.getByRole('button', { name: '创建', exact: true }).click();
   await panel.getByText('GitHub 仓库', { exact: true }).click();
   if (!off('m3')) {
-    await panel.getByLabel('最多分析文件数').inputValue().then(value => assert.equal(value, '50'));
+    await panel.getByLabel('最多分析的文件数').inputValue().then(value => assert.equal(value, '50'));
     await variants('m3-create', panel.locator('.dsh-create-page'));
-  } else assert.equal(await panel.getByLabel('最多分析文件数').count(), 0);
+  } else assert.equal(await panel.getByLabel('最多分析的文件数').count(), 0);
   stage = 'draft preview';
   await panel.getByRole('button', { name: '查看草稿', exact: true }).click();
   const dialog = panel.getByRole('dialog', { name: 'weekly-notes' });
@@ -925,7 +925,7 @@ try {
     await report.waitFor();
     await variants('m3-evaluation', dialog);
     if (!off('m1')) {
-      await report.getByText(/检测到 2 处/).click();
+      await report.getByText(/疑似提示注入（2 处）/).click();
       await report.getByRole('button', { name: 'SKILL.md:7', exact: true }).click();
       await dialog.locator('[aria-label="SKILL.md"] .is-highlighted').waitFor();
       await report.getByRole('button', { name: 'scripts/check.py:3', exact: true }).click();
@@ -940,7 +940,7 @@ try {
   await settings.waitFor();
   if (!off('m4')) {
     await settings.getByRole('button', { name: '检查网络与配额', exact: true }).click();
-    await settings.getByText(/GitHub 匿名配额 43/).waitFor();
+    await settings.getByText(/GitHub 匿名请求剩余配额 43/).waitFor();
     await variants('m4-settings', settings);
   } else assert.equal(await settings.getByRole('button', { name: '检查网络与配额', exact: true }).count(), 0);
   assert.deepEqual(failures, []);

@@ -7,9 +7,9 @@ import type { EmbeddingPreset, EmbeddingSummary } from './embeddingPresets'
 
 export type EmbeddingSetupMode = 'build' | 'update' | 'configure'
 const copy = {
-  build: ['配置向量模型以开始建图', '建图需先用向量模型快速初筛，能大幅节省大模型额度和耗时。配一次即可复用。', '验证并开始建图'],
-  update: ['配置向量模型以更新图谱', '已有图谱会继续保留。配好向量模型后，就能用更省额度的方式更新关系图。', '验证并更新图谱'],
-  configure: ['配置向量模型', '用于技能建图时的快速初筛与向量检索，配一次即可长期复用。', '验证并保存'],
+  build: ['配置向量模型', '建图时，向量模型用于筛选可能相关的技能。', '验证并开始建图'],
+  update: ['配置向量模型', '更新图谱时，向量模型用于筛选可能相关的技能。更新完成前仍可查看现有图谱。', '验证并更新图谱'],
+  configure: ['配置向量模型', '建图时，向量模型用于筛选可能相关的技能。', '验证并保存'],
 } as const
 
 type Draft = { embedding_base_url: string, embedding_model: string, embedding_api_key?: string }
@@ -99,12 +99,12 @@ export function EmbeddingSetupDialog({ mode, initial, onClose, onSaved }: {
     const nextKey = key.trim() || (ollama && !reuseKey ? 'ollama' : '')
     const url = URL.parse(endpoint)
     if (!url || !['http:', 'https:'].includes(url.protocol) || url.username || url.password || url.search || url.hash) {
-      setError('请填写不含凭据和查询参数的 HTTP(S) 地址。')
+      setError('请输入 HTTP 或 HTTPS 地址，去除其中的账号、密码、查询参数和片段标识。')
       if (details.current) details.current.open = true
       return
     }
     if (!name || (!nextKey && !reuseKey)) {
-      setError('请填写完整的向量模型地址、模型名称和 API 密钥。')
+      setError(!name ? '请输入向量模型名称。' : '请输入此服务的 API 密钥。')
       if (!name && details.current) details.current.open = true
       return
     }
@@ -134,7 +134,7 @@ export function EmbeddingSetupDialog({ mode, initial, onClose, onSaved }: {
     <DialogHeader id={headingId} title={heading} subtitle={subtitle} disabled={!canClose} onClose={dismiss} />
     <form onSubmit={submit}>
       <fieldset disabled={Boolean(phase)}>
-        <div className="dsh-embedding-presets" role="group" aria-label="向量服务">
+        <div className="dsh-embedding-presets" role="group" aria-label="向量模型提供商">
           {embeddingPresets.map(option => <button type="button" key={option.id} aria-pressed={option.id === presetId}
             onClick={() => select(option)}><span>{option.label}</span>{option.badge && <small data-kind={option.id}>{option.badge}</small>}</button>)}
         </div>
@@ -150,19 +150,17 @@ export function EmbeddingSetupDialog({ mode, initial, onClose, onSaved }: {
         <div className="dsh-embedding-field">
           <div className="dsh-embedding-field-head">
             <label htmlFor={`${headingId}-key`}>API 密钥</label>
-            {reuseKey && <span className="dsh-embedding-field-note">留空沿用当前密钥</span>}
-            {!reuseKey && ollama && <span className="dsh-embedding-field-note">本地服务通常留空即可</span>}
           </div>
           <div className="dsh-embedding-secret-wrap">
             <input id={`${headingId}-key`} ref={password} type={showKey ? 'text' : 'password'} autoComplete="off" value={key} maxLength={4096}
               onChange={event => { setKey(event.target.value); setError('') }}
-              placeholder={reuseKey ? '已保存密钥，留空沿用当前密钥' : preset.keyPlaceholder} />
+              placeholder={reuseKey ? '留空使用已保存的密钥' : preset.keyPlaceholder} />
             <button type="button" className="dsh-embedding-reveal" onClick={() => setShowKey(value => !value)}
               aria-label={showKey ? '隐藏密钥' : '显示密钥'} title={showKey ? '隐藏密钥' : '显示密钥'}>
               {showKey ? <EyeOff size={15} strokeWidth={1.8} aria-hidden="true" /> : <Eye size={15} strokeWidth={1.8} aria-hidden="true" />}
             </button>
           </div>
-          <p className="dsh-embedding-help"><Lock size={12} strokeWidth={1.9} aria-hidden="true" />密钥仅保存在本机，不会上传到 SkillNet。</p>
+          <p className="dsh-embedding-help"><Lock size={12} strokeWidth={1.9} aria-hidden="true" />API 密钥由本机的 DSH 凭据服务保存。</p>
         </div>
         <details ref={details} open={presetId === 'custom' || undefined} className="dsh-embedding-parameters">
           <summary>

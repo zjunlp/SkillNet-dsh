@@ -252,7 +252,7 @@ export function GraphView({
         <strong className="graph-hover-pair">{byId.get(hovered.source)?.name} → {byId.get(hovered.target)?.name}</strong>
         {hovered.contexts[0]?.scenario && <span className="graph-hover-scenario">{hovered.contexts[0].scenario}</span>}
       </span>
-        : <span className="graph-hover-bar">当前技能暂无关联关系</span>}
+        : <span className="graph-hover-bar">暂无关联技能</span>}
     </div>}
   </div>
 }

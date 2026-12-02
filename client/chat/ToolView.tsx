@@ -40,8 +40,8 @@ function routeLabel(status: string, skills: number, loaded: number, blocked: num
   switch (status) {
     case 'loaded': return `已加载 ${loaded || skills} 项技能`
     case 'recommended': return `推荐 ${skills} 项技能`
-    case 'blocked': return `${blocked} 项受阻`
-    case 'partial': return `已加载 ${loaded} 项，${blocked} 项受阻`
+    case 'blocked': return `${blocked} 项未能加载`
+    case 'partial': return `已加载 ${loaded} 项，${blocked} 项未能加载`
     case 'needs_library': return '请选择技能库'
     default: return '未找到匹配的技能'
   }
@@ -143,18 +143,18 @@ export function ChatToolView({ tool, context, css, ...props }: ToolProps & { too
                 {sourceLibrary && <span className="dsh-skillnet-tool-lib">{sourceLibrary}</span>}
               </div>
               {search && <small>{string(item.repo_name)} {typeof item.stars === 'number' ? starLabel(item.stars) + ' ★' : ''}</small>}
-              {!search && reason && <small>{reason}</small>}
+              {!search && reason && <small translate="no">{reason}</small>}
               {!search && statusNote && <span className="dsh-skillnet-tool-note" data-tone={itemTone}>{statusNote}</span>}
             </div>
             {search && string(item.skill_url) && <button type="button" className="dsh-skillnet-tool-action" disabled={pending} onClick={() =>
               void openPreview('inspect', { url: item.skill_url, catalog: item })}>查看</button>}
             {!search && issue?.canInstallToPersonal === true && libraryId && id && !installed.includes(id) &&
-              <button type="button" className="dsh-skillnet-tool-action" disabled={pending} onClick={() => void openPreview('preview-local', { libraryId, skillId: id }, id)}>安装到个人库</button>}
+              <button type="button" className="dsh-skillnet-tool-action" disabled={pending} onClick={() => void openPreview('preview-local', { libraryId, skillId: id }, id)}>安装到个人技能库</button>}
           </li>
         })}</ul>}
         {error && <p className="dsh-skillnet-tool-error" role="alert">{error}</p>}
         {(ready && resume && props.sessionId || state.text) && <div className="dsh-skillnet-tool-foot">
-          {ready && resume && props.sessionId && <button type="button" className="dsh-skillnet-tool-continue" onClick={continueRoute}>继续执行</button>}
+          {ready && resume && props.sessionId && <button type="button" className="dsh-skillnet-tool-continue" onClick={continueRoute} title="将继续任务的请求添加到对话草稿">添加到对话草稿</button>}
           {state.text && <details className="dsh-skillnet-tool-raw">
             <summary><ChevronRight size={12} strokeWidth={1.8} className="dsh-skillnet-tool-raw-chevron" aria-hidden="true" />查看原始数据</summary>
             <pre>{state.text}</pre>

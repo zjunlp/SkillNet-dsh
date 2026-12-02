@@ -10,12 +10,12 @@ function inline(text: string): ReactNode[] {
     nodes.push(text.slice(end, match.index))
     const key = match.index
     if (code) nodes.push(<code key={key}>{code}</code>)
-    else if (bold) nodes.push(<strong key={key}>{bold}</strong>)
-    else if (emphasis) nodes.push(<em key={key}>{emphasis}</em>)
+    else if (bold) nodes.push(<strong translate="no" key={key}>{bold}</strong>)
+    else if (emphasis) nodes.push(<em translate="no" key={key}>{emphasis}</em>)
     else {
       const href = /^https?:\/\//i.test(url) ? URL.parse(url) : null
       nodes.push(href && !href.username && !href.password
-        ? <a key={key} href={href.href} target="_blank" rel="noreferrer">{title}</a> : token)
+        ? <a translate="no" key={key} href={href.href} target="_blank" rel="noreferrer">{title}</a> : token)
     }
     end = key + token.length
   }

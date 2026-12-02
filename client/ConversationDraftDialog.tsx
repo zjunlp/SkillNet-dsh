@@ -81,7 +81,7 @@ export function ConversationDraftDialog({ selection, onClose, onUseSkill, onRout
   }
   return <dialog className="dsh-use-dialog" ref={dialog} aria-labelledby="dsh-use-heading" onClose={onClose} onCancel={event => { if (pending.current) event.preventDefault() }}>
     <form onSubmit={event => void submit(event)}>
-      <DialogHeader id="dsh-use-heading" title={selection.kind === 'prompt' ? '在对话中继续修改' : isRoute ? '添加任务到对话草稿' : '添加技能到对话'} disabled={busy} onClose={() => dialog.current?.close()} />
+      <DialogHeader id="dsh-use-heading" title={selection.kind === 'prompt' ? '在对话中继续修改' : isRoute ? '将任务添加到对话草稿' : '将技能添加到对话草稿'} disabled={busy} onClose={() => dialog.current?.close()} />
       <h3 className="dsh-use-skills">{'names' in selection ? selection.names.join(selection.kind === 'compose' ? ' → ' : '、') : selection.name}</h3>
       <div className="dsh-destination">
         <div className="dsh-destination-header">
@@ -94,22 +94,22 @@ export function ConversationDraftDialog({ selection, onClose, onUseSkill, onRout
               const active = item.sessionId === sessionId
               return <button type="button" role="radio" aria-checked={active} key={item.sessionId} className="dsh-session-option"
                 disabled={busy} onClick={() => { setSessionId(item.sessionId); setBlocked(null); setError('') }}>
-                <span className="dsh-session-title">{item.title}</span>
+                <span className="dsh-session-title" translate="no">{item.title}</span>
                 {active && <Check size={15} strokeWidth={2} aria-hidden="true" />}
               </button>
             })}
           </div>
-          : <p className="dsh-destination-empty" role="status">请先在 DSH 左侧点击或新建一个对话，然后点右上角「刷新」。</p>}
+          : <p className="dsh-destination-empty" role="status">请在 DSH 中打开或新建对话，然后刷新列表。</p>}
       </div>
       {selection.kind === 'prompt' ? <label className="dsh-draft-editor">修改说明<textarea value={changes} rows={3} onChange={event => setChanges(event.target.value)} /></label>
         : !(availability?.status === 'available' && availability.loadMode === 'direct' && availability.userInvocable && selection.kind === 'skill') &&
-          <p>{isRoute ? '把原任务和推荐技能追加到已有输入，编辑后由你发送。' : '保留对话中已有的输入，添加技能后可继续编辑再发送。'}</p>}
+          <p>{isRoute ? '原任务和推荐的技能将添加到草稿末尾，可在发送前编辑。' : '技能将添加到草稿末尾，可在发送前编辑。'}</p>}
       {!error && !isRoute && sessionId && <>
-        {checkingStatus && <p role="status">正在检查对话可用性…</p>}
+        {checkingStatus && <p role="status">正在检查技能能否用于此对话…</p>}
         {availabilityError && <p role="alert">{availabilityError}</p>}
         {availability?.status === 'available' && (availability.loadMode === 'direct' && availability.userInvocable && selection.kind === 'skill'
-          ? <p role="status">{`保留对话已有输入，将直接从「${availability.libraryName || selection.libraryName}」追加此技能，无需复制到个人库。`}</p>
-          : <p role="status">添加到草稿{availability.userInvocable ? '可用' : '受限'} · 助手直接调用{availability.modelInvocable ? '可用' : '受限'}</p>)}
+          ? <p role="status">{`此技能将从「${availability.libraryName || selection.libraryName}」添加到对话草稿，已有输入将保留。`}</p>
+          : <p role="status"><span>{availability.userInvocable ? '可添加到草稿' : '无法添加到草稿'}</span> · <span>{availability.modelInvocable ? '助手可直接调用' : '助手无法直接调用'}</span></p>)}
         {availability?.status === 'unavailable' && <>
           <p role="status">{availability.message || '此技能在目标对话中不可用。'}</p>
           {availability.actualPath && <p className="dsh-path">当前生效路径 <code>{availability.actualPath}</code></p>}
@@ -117,13 +117,13 @@ export function ConversationDraftDialog({ selection, onClose, onUseSkill, onRout
       </>}
       {error && <p role="alert">{error}</p>}
       {blocked?.actualPath && <p className="dsh-path">当前生效路径 <code>{blocked.actualPath}</code></p>}
-      {selection.kind === 'route' && blocked?.skillId && <button type="button" onClick={() => { selection.pickSkill(blocked.skillId!); onClose() }}>查看受阻技能</button>}
+      {selection.kind === 'route' && blocked?.skillId && <button type="button" onClick={() => { selection.pickSkill(blocked.skillId!); onClose() }}>查看无法加载的技能</button>}
       {selection.kind === 'skill' && blocked?.preview && <button type="button" onClick={() => {
         const conversation: SkillDraftTarget = { sourcePath: selection.sourcePath, skillId: selection.skillId, libraryName: selection.libraryName, sessionId, sessionTitle: sessions.find(item => item.sessionId === sessionId)?.title || '目标对话' }
         window.dispatchEvent(new CustomEvent('skillnet-preview', { detail: { ...blocked.preview, conversation } }))
         dialog.current?.close()
       }}>预览并安装到个人技能库</button>}
-      <footer className="dsh-row"><button type="button" disabled={busy} onClick={() => dialog.current?.close()}>取消</button><button type="submit" className="primary-button" disabled={!sessionId || loading || busy}>{busy ? '正在添加…' : isRoute || selection.kind === 'prompt' ? '添加到对话草稿' : '添加到对话'}</button></footer>
+      <footer className="dsh-row"><button type="button" disabled={busy} onClick={() => dialog.current?.close()}>取消</button><button type="submit" className="primary-button" disabled={!sessionId || loading || busy}>{busy ? '正在添加…' : '添加到对话草稿'}</button></footer>
     </form>
   </dialog>
 }

@@ -16,11 +16,11 @@ export function GraphCompose({ selected, skills, onChange, onCancel, onAdd }: {
   return <div className="dsh-graph-compose">
     {selected.length > 0 && <ol>{selected.map((id, index) => <li key={id}>
       {skills.find(skill => skill.id === id)?.name || id}
-      <button type="button" aria-label="提前" disabled={index === 0} onClick={() => move(index, -1)}>↑</button>
-      <button type="button" aria-label="移后" disabled={index === selected.length - 1} onClick={() => move(index, 1)}>↓</button>
+      <button type="button" aria-label="上移" disabled={index === 0} onClick={() => move(index, -1)}>↑</button>
+      <button type="button" aria-label="下移" disabled={index === selected.length - 1} onClick={() => move(index, 1)}>↓</button>
     </li>)}</ol>}
     {selected.length < 2 && <span>选择 2 至 5 个技能。</span>}
-    <button type="button" disabled={selected.length < 2} onClick={onAdd}>添加到对话</button>
+    <button type="button" disabled={selected.length < 2} onClick={onAdd}>添加到对话草稿</button>
     <button type="button" onClick={onCancel}>取消</button>
   </div>
 }

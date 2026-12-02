@@ -134,7 +134,7 @@ test('source/model changes, stale steps and missing explicit vector configuratio
   await assert.rejects(f.step({ modelSelection: { provider: 'other', model: 'current' } }), /模型或建图模式已改变/);
   await assert.rejects(f.step({ stepId: 'profile:unknown', result: {} }), /步骤已过期/);
   await assert.rejects(f.step({ retrievalMode: 'vector', _settings: {}, runPath: join(f.root, 'vector') }), /Missing embedding settings/);
-  await assert.rejects(f.step({ retrievalMode: 'model' }), /不再支持无向量/);
+  await assert.rejects(f.step({ retrievalMode: 'model' }), /建图仅支持自动或向量检索模式/);
   await writeFile(join(f.skills, 'csv-first', 'SKILL.md'), '---\nname: csv-first\ndescription: changed\n---\nNew source\n');
   await assert.rejects(f.step({ stepId: first.task.stepId, result: answer(first.task) }), /源码已改变/);
   await assert.rejects(readFile(join(f.request.indexPath, 'CURRENT')), { code: 'ENOENT' });
@@ -185,7 +185,7 @@ test('preparing a graph conversation checks changes, then creates only a fresh u
   }, hostModel: { capture: async () => ({ selection }) }, locks: new Set() };
   const analysis = createAnalysisConversation(ctx, options);
   await assert.rejects(analysis.draft({}), { code: 'EMBEDDING_REQUIRED' });
-  await assert.rejects(analysis.draft({ retrievalMode: 'model' }), /不再支持无向量/);
+  await assert.rejects(analysis.draft({ retrievalMode: 'model' }), /建图仅支持自动或向量检索模式/);
   assert.equal(calls.length, 0);
   embeddingReady = true;
   const draft = await analysis.draft({}); const second = await analysis.draft({ retrievalMode: 'auto' });

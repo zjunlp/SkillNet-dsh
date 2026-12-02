@@ -63,7 +63,7 @@ export function PreviewEvaluation({ previewId, target, draft, confirmInitially, 
   }
   return <section className="dsh-preview-evaluation">
     {confirm ? <div>
-      <p>评估会调用所选模型。是否继续？</p>
+      <p>本次质量评估将使用所选模型。</p>
       <div className="dsh-row">
         <button type="button" disabled={busy} onClick={() => void start()}>开始评估</button>
         <button type="button" disabled={busy} onClick={() => setConfirm(false)}>返回</button>

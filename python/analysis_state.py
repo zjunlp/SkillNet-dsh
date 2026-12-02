@@ -34,7 +34,7 @@ def pointer(index):
 
 def configuration(request, client, options=None, *, reuse_index=False):
     if not reuse_index and request.get('retrievalMode', 'vector') not in ('auto', 'vector'):
-        raise ValueError('建图需要配置向量模型，已不再支持无向量建图模式。')
+        raise ValueError('建图仅支持自动或向量检索模式。')
     if options is None:
         options = AnalysisOptions(timeout=120, json_mode=client.settings.json_mode if client.settings.json_mode != 'auto' else 'on')
     embedding = None if reuse_index else model_endpoint(client.settings, 'embedding')

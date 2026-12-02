@@ -7,18 +7,18 @@ import { useFeatures } from './features'
 import { DiagnosticCheck } from './SettingsDiagnostics'
 import { PluginUpdateCard } from './PluginUpdate'
 import { upstreamGitHub } from './WorkbenchPolish'
-import { embeddingPresets, embeddingSummary, matchSavedPreset, sameEmbeddingOrigin, settingsUpdated } from './embeddingPresets'
+import { embeddingPresets, matchSavedPreset, sameEmbeddingOrigin, settingsUpdated } from './embeddingPresets'
 import type { EmbeddingPreset } from './embeddingPresets'
 
 type SettingField = readonly [key: string, label: string, secret?: true]
-type SettingGroup = readonly [string, string, readonly SettingField[]]
-const primaryGroup: SettingGroup = ['向量模型', '建图必需', [['embedding_base_url', '接口地址'], ['embedding_model', '模型'], ['embedding_api_key', 'API 密钥', true]]]
+type SettingGroup = readonly [label: string, fields: readonly SettingField[]]
+const primaryGroup: SettingGroup = ['向量模型', [['embedding_base_url', '接口地址'], ['embedding_model', '模型名称'], ['embedding_api_key', 'API 密钥', true]]]
 const advancedGroups: readonly SettingGroup[] = [
-  ['独立模型 API', '高级', [['base_url', 'OpenAI 兼容接口地址'], ['model', '模型'], ['api_key', 'API 密钥', true]]],
-  ['独立路由 API', '高级', [['explorer_base_url', 'DeepSeek Messages 接口地址'], ['explorer_model', '模型'], ['explorer_api_key', 'API 密钥', true]]],
-  ['GitHub 与目录服务', '可选', [['github_token', 'GitHub Token', true], ['github_mirror', 'GitHub 下载镜像'], ['skillnet_api_url', 'SkillNet 目录服务地址']]],
+  ['独立模型 API', [['base_url', 'OpenAI 兼容接口地址'], ['model', '模型名称'], ['api_key', 'API 密钥', true]]],
+  ['独立路由 API', [['explorer_base_url', 'DeepSeek Messages 接口地址'], ['explorer_model', '模型名称'], ['explorer_api_key', 'API 密钥', true]]],
+  ['GitHub 与目录服务', [['github_token', 'GitHub 访问令牌', true], ['github_mirror', 'GitHub 下载镜像'], ['skillnet_api_url', 'SkillNet 目录服务地址']]],
 ]
-const advancedKeys = [...advancedGroups.flatMap(([, , items]) => items.map(([key]) => key)), 'json_mode']
+const advancedKeys = [...advancedGroups.flatMap(([, items]) => items.map(([key]) => key)), 'json_mode']
 const groupIcons: Record<string, typeof Layers> = {
   '向量模型': Layers,
   '独立模型 API': Bot,
@@ -75,7 +75,7 @@ export function Settings({ active, onCatalogChanged }: { active: boolean, onCata
       setSettings(updated)
       setValues({})
       setClearSecrets([])
-      setMessage({ error: false, text: '已保存。' })
+      setMessage({ error: false, text: '设置已保存。' })
       window.dispatchEvent(new CustomEvent(settingsUpdated))
     } catch (error: any) { setMessage({ error: true, text: error.message }) }
     finally { saving.current = false; setBusy(false) }
@@ -97,7 +97,6 @@ export function Settings({ active, onCatalogChanged }: { active: boolean, onCata
   const currentEmbeddingUrl = values.embedding_base_url ?? String(settings?.fields.embedding_base_url?.value ?? '')
   const currentEmbeddingModel = values.embedding_model ?? String(settings?.fields.embedding_model?.value ?? '')
   const activeEmbeddingPreset = matchSavedPreset(currentEmbeddingUrl, currentEmbeddingModel)
-  const embeddingConfigured = embeddingSummary(settings).configured
   const siliconFlowPreset = embeddingPresets[0]
   const missingDependencies = settings
     ? Object.entries(settings.checks.dependencies).filter(([name, found]) => requiredDependencies.has(name) && !found)
@@ -109,7 +108,7 @@ export function Settings({ active, onCatalogChanged }: { active: boolean, onCata
     return Boolean(field.value)
   }))
 
-  const renderGroup = ([label, kind, items]: SettingGroup, wide = false) => {
+  const renderGroup = ([label, items]: SettingGroup, wide = false) => {
     const Icon = groupIcons[label] || Layers
     const isPrimary = label === '向量模型'
     return <section className={`dsh-card${wide ? ' is-wide' : ''}`} key={label}>
@@ -119,11 +118,11 @@ export function Settings({ active, onCatalogChanged }: { active: boolean, onCata
           <Icon size={15} strokeWidth={1.85} />
         </span>
         <h2>{label}</h2>
-        <span className="dsh-settings-badge" data-tone={isPrimary ? (embeddingConfigured ? 'ready' : 'required') : undefined}>{kind}</span>
       </div>
       {settingsDiagnostics && active && (label === '独立模型 API' || isPrimary) && <DiagnosticCheck kind={isPrimary ? 'embedding' : 'llm'} disabled={disabled || dirty} compact />}
     </header>
-    {label === '向量模型' && <div className="dsh-settings-preset-row">
+    {isPrimary && <p className="dsh-settings-help">构建技能关系图需要配置向量模型。</p>}
+    {isPrimary && <div className="dsh-settings-preset-row">
       <div className="dsh-settings-presets" role="group" aria-label="向量服务预设">
         {embeddingPresets.filter(preset => preset.id !== 'custom').map(preset => <button type="button" key={preset.id}
           aria-pressed={activeEmbeddingPreset === preset.id}
@@ -133,7 +132,7 @@ export function Settings({ active, onCatalogChanged }: { active: boolean, onCata
         </button>)}
       </div>
       {(activeEmbeddingPreset === null || activeEmbeddingPreset === 'siliconflow') && <a className="dsh-settings-preset-link"
-        href={siliconFlowPreset.consoleUrl} target="_blank" rel="noreferrer">获取免费密钥<ExternalLink size={12} strokeWidth={1.9} aria-hidden="true" /></a>}
+        href={siliconFlowPreset.consoleUrl} target="_blank" rel="noreferrer">打开硅基流动控制台<ExternalLink size={12} strokeWidth={1.9} aria-hidden="true" /></a>}
     </div>}
     <div className={wide ? 'dsh-settings-fields-grid' : 'dsh-settings-fields-stack'}>
       {items.map(([key, name, secret]) => {
@@ -144,13 +143,13 @@ export function Settings({ active, onCatalogChanged }: { active: boolean, onCata
         const clearing = clearSecrets.includes(key)
         const originChanged = key === 'embedding_api_key' && !!values.embedding_base_url &&
           !sameEmbeddingOrigin(String(settings?.fields.embedding_base_url?.value ?? ''), values.embedding_base_url)
-        const placeholder = originChanged ? '请填写对应服务的 API 密钥' : configured ? '已配置，留空保留' : key === 'skillnet_api_url' ? '留空使用默认目录服务' : undefined
+        const placeholder = originChanged ? '输入新服务的 API 密钥' : configured ? '留空以保留现有值' : key === 'skillnet_api_url' ? '留空使用默认目录服务' : undefined
         return <div className={`dsh-settings-field${wide && secret && label === '向量模型' ? ' is-full' : ''}`} key={key}>
           <label htmlFor={fieldId}>{name}</label>
           <input id={fieldId} type={secret ? 'password' : 'text'} autoComplete={secret ? 'new-password' : 'off'}
             disabled={disabled || clearing} value={values[key] ?? (secret || defaultCatalog ? '' : String(field?.value ?? ''))}
             placeholder={placeholder} onChange={event => setValue(key, event.target.value)} />
-          {key === 'github_mirror' && <small>用于匿名下载失败后的回退。</small>}
+          {key === 'github_mirror' && <small>匿名下载失败时，使用此镜像重试。</small>}
           {configured && <label className="dsh-clear"><input type="checkbox" disabled={disabled} checked={clearing}
             onChange={event => { setMessage(null); setClearSecrets(previous => event.target.checked ? [...previous, key] : previous.filter(item => item !== key)) }} />清除已保存的密钥</label>}
         </div>
@@ -163,7 +162,7 @@ export function Settings({ active, onCatalogChanged }: { active: boolean, onCata
     <header className="dsh-settings-head">
       <div>
         <h1>设置</h1>
-        <p>默认直接使用 DSH 当前模型；建图前需配置向量模型，其余功能开箱即用。</p>
+        <p>SkillNet 默认使用 DSH 提供的模型。</p>
       </div>
       {settingsDiagnostics && active && <DiagnosticCheck kind="network" disabled={disabled || dirty} />}
     </header>
@@ -188,7 +187,7 @@ export function Settings({ active, onCatalogChanged }: { active: boolean, onCata
           </div>
           <div className="dsh-settings-protocol">
             <label><span className="dsh-settings-protocol-label"><Braces size={14} strokeWidth={1.85} aria-hidden="true" />结构化输出</span><Select aria-label="结构化输出" disabled={disabled} value={values.json_mode ?? String(settings?.fields.json_mode?.value ?? 'auto')} onValueChange={value => setValue('json_mode', value)}>
-              <option value="auto">自动</option><option value="on">严格 JSON Schema</option><option value="off">关闭协议参数</option>
+              <option value="auto">自动</option><option value="on">严格 JSON Schema</option><option value="off">关闭</option>
             </Select></label>
           </div>
         </div>

@@ -7,7 +7,7 @@ const labels = {
 export const embeddingFields = Object.keys(labels);
 
 export function analysisMode(mode) {
-  if (mode === 'model') throw new Error('建图需要配置向量模型，已不再支持无向量建图模式。');
+  if (mode === 'model') throw new Error('建图仅支持自动或向量检索模式。');
   if (mode !== undefined && !['auto', 'vector'].includes(mode)) throw new Error('建图使用向量检索。');
   return 'vector';
 }

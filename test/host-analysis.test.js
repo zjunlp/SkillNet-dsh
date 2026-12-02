@@ -677,7 +677,7 @@ test('new analysis requires embeddings and can replace a readable legacy graph u
   const infer = async payload => { calls++; return answer(payload) };
   const run = request => f.backend(request, AbortSignal.timeout(20_000), infer);
   await assert.rejects(run({ ...request, _settings: {} }), /Missing embedding settings/);
-  await assert.rejects(run({ ...request, retrievalMode: 'model' }), /不再支持无向量/);
+  await assert.rejects(run({ ...request, retrievalMode: 'model' }), /建图仅支持自动或向量检索模式/);
   assert.equal(calls, 0);
   assert.equal(f.embeddings(), 0);
   const result = await run(request);

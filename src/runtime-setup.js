@@ -199,7 +199,7 @@ export function createRuntimeSetup(subprocess, config = {}, { root = packageRoot
           current.error = timeout.aborted ? '安装超时，请查看安装日志后重试。'
             : current.status === 'cancelled' ? '已取消安装。'
             : error === lastInstallError ? '已尝试所有下载源，依赖仍未安装成功。请查看安装日志，如遇连接错误，可切换下载源或检查代理。'
-            : '安装未完成，请查看进度后重试。';
+            : '安装未完成。请查看安装日志后重试。';
           if (current.status === 'failed' && error?.detail && !current.logs.some(line => line.includes(error.detail))) {
             log(`错误详情：${error.detail}`);
           }

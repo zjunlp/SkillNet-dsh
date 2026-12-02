@@ -48,7 +48,7 @@
 
 当本地只有几个 `SKILL.md` 时，直接用文件夹管理就足够清晰。随着使用场景增多，技能积累到几十甚至上百个以后，很多问题会逐渐浮现：哪些技能已经安装、彼此之间如何配合、对话时该调用哪一个，以及怎样把现成的文档和对话整理为可复用的技能，都很难再单靠记忆维护。
 
-**SkillNet for DeepSeek Harness** 将 [SkillNet](https://github.com/zjunlp/SkillNet) 的完整工作流直接融入 [DeepSeek Harness (DSH)](https://github.com/deepseek-ai/deepseek-harness) 桌面端。插件适配浅色与深色主题及中英文界面，默认复用你当前在 DSH 中使用的模型，无需单独启动 Web 服务，也不必额外配置主模型密钥。
+**SkillNet for DeepSeek Harness** 将 [SkillNet](https://github.com/zjunlp/SkillNet) 的完整工作流直接融入 [DeepSeek Harness (DSH)](https://github.com/deepseek-ai/deepseek-harness) 桌面端。插件适配浅色与深色主题及中英文界面，默认使用 DSH 提供的模型，无需单独启动 Web 服务，也不必额外配置主模型密钥。
 
 ---
 
@@ -127,7 +127,7 @@ npm pack
 
 **发现** 页默认按仓库星标浏览。输入技能名或术语可用**关键词**检索，结果默认按相关度排序，也可选星标或最近更新。用一句话描述任务时可切换到**语义**检索，按相似度排序，默认阈值为 0.70。浏览和两种检索都按每页 18 项展示。语义检索一次最多返回 100 项，翻页时直接展示本次检索的结果。旧版自定义目录若只接受 50 项，面板按它实际返回的结果分页。
 
-- **先看后装**：点击 **查看** 可在一个窗口内阅读说明、`SKILL.md` 源码、附带文件及目录评估；点击 **下载** 后可自由选择安装到哪个技能库。
+- **预览与安装**。选择 **查看** 可阅读技能说明、`SKILL.md` 源码、附带文件和已有的质量评估。选择 **安装**，再选择目标技能库并 **确认安装**。
 - **恢复技能**：卸载后的技能可在 **管理 → 已移除技能** 中恢复。
 
 <img src="./docs/screenshots/v07/discover-light.png" alt="发现页公开技能目录" width="100%">
@@ -155,14 +155,14 @@ npm pack
 
 ### 5. 使用情况与设置
 
-- **使用情况**：点击顶栏 **使用情况**，回顾近 30 天调用频次、活跃比例、图谱与评估覆盖率，以及常用和闲置技能清单。
+- **使用情况**：打开 **使用情况** 可查看近 30 天的技能活动和各技能的活动次数。每次推荐、加载或加入对话草稿均计入活动。此页还列出建图覆盖率、评估覆盖率和长期无活动记录的技能。
 - **设置**：**设置** 页将建图所需的 **向量模型** 放在主卡片（内置硅基流动、OpenAI、Ollama 预设与连接测试）；独立 API、GitHub 镜像等高级项收在折叠区，顶部提供网络与配额检查。
 
 <table>
   <tr>
     <td width="50%" align="center" valign="top">
       <img src="./docs/screenshots/v07/usage-light.png" alt="使用情况">
-      <br><sub><b>使用情况</b>：统计近 30 天调用频次与技能库覆盖情况</sub>
+      <br><sub><b>使用情况</b>：近 30 天的技能活动与建图、评估覆盖率</sub>
     </td>
     <td width="50%" align="center" valign="top">
       <img src="./docs/screenshots/v07/settings-light.png" alt="设置页面">
@@ -193,7 +193,7 @@ npm pack
 
 ## 模型与数据
 
-- **模型复用**：默认复用你在 DSH 中选择的模型，无需额外填写大模型 API 密钥。
+- **模型复用**：使用 DSH 默认模型，也可选择某个对话的模型，无需另填模型 API 密钥。
 - **向量模型**：仅在建图时需要向量模型；首次点击 **建图 / 更新图谱** 时会引导配置（支持硅基流动 `BAAI/bge-m3`、OpenAI、本地 Ollama 及其他 OpenAI 兼容接口，免费额度见 [硅基流动模型页](https://www.siliconflow.cn/models/BAAI%2Fbge-m3)）。发现、安装、创建、评估以及未建图时的自动路由均不依赖向量模型。
 - **凭据与本地文件**：所有密钥均保存在 DSH 凭据服务中。断开技能库或卸载插件不会删除你本地的技能文件与分析数据。
 
@@ -218,7 +218,7 @@ npm pack
 - **初始化下载依赖较慢或失败？**
   建议在初始化页切换 **国内镜像**，也可展开 **查看安装日志** 排查代理问题，或通过 `DSH_SKILLNET_PYTHON` 指定本机已准备好的 Python 环境。
 - **发现页偶发超时或 GitHub 下载受限？**
-  可点击列表右上角 **刷新** 或尝试关键词检索；频繁下载建议在 **设置 → 高级设置** 中配置 GitHub Token 或下载镜像。
+  可点击列表右上角 **刷新** 或尝试关键词检索；频繁下载建议在 **设置 → 高级设置** 中配置 GitHub 访问令牌或下载镜像。
 - **未建图时可以使用自动路由吗？**
   可以。默认路由与手动选用均不依赖图谱；建图后可额外使用关系图浏览与向量检索加速。
 
@@ -287,7 +287,7 @@ python -m unittest discover -s test -p "*_test.py"
 
 A small folder of `SKILL.md` files is easy to maintain by hand. Once your collection grows to dozens or hundreds of skills across different projects, it becomes harder to keep track of what is installed, see which skills work together, pick the right one in chat, or turn proven documents and conversations into reusable skills.
 
-**SkillNet for DeepSeek Harness** integrates [SkillNet](https://github.com/zjunlp/SkillNet) directly into the [DeepSeek Harness (DSH)](https://github.com/deepseek-ai/deepseek-harness) desktop app. It follows the host light / dark theme and language settings and reuses your active DSH model by default—no separate web server or duplicate LLM API keys required.
+**SkillNet for DeepSeek Harness** integrates [SkillNet](https://github.com/zjunlp/SkillNet) directly into the [DeepSeek Harness (DSH)](https://github.com/deepseek-ai/deepseek-harness) desktop app. It follows the host light / dark theme and language settings and uses a model provided by DSH by default. You can select the default model or a conversation’s model without supplying a separate API key.
 
 ---
 
@@ -331,23 +331,23 @@ On first launch, SkillNet connects to your DSH personal skill folder (**My Libra
 #### 3. Discover, Install & Restore Public Skills
 
 - Browse by repository stars or use **Keyword** to search for a skill name or term. Keyword results default to relevance and can also be sorted by stars or recent updates. Choose **Semantic** for a task description to see results in similarity order with a default threshold of 0.70. Browsing and both search modes show 18 results per page. Semantic search retrieves up to 100 matches and pages through them locally. Older custom catalogs that enforce a 50-result limit retain that limit.
-- Click **View** to inspect formatted instructions, raw `SKILL.md`, bundled scripts, and catalog evaluations before installing. Recover removed packages from **Manage → Removed skills**.
+- Click **View** to inspect formatted instructions, raw `SKILL.md`, bundled scripts, and catalog evaluations before installing. Select **Install**, choose a library, and select **Confirm installation**. Recover removed packages from **Manage → Removed skills**.
 
 #### 4. Author New Skills & Evaluate Quality
 
 - Generate editable `SKILL.md` drafts from prompts, DSH conversations, task logs, documents (Markdown / TXT / DOCX / PPTX / PDF), or GitHub repositories.
-- Run a quality evaluation for one skill or use **Batch evaluate** for a library. The report covers *Safety*, *Completeness*, *Executability*, *Cost Awareness*, and *Maintainability*, and includes any findings from the evaluation scan.
+- Run a quality evaluation for one skill or use **Batch evaluation** for a library. The report covers *Safety*, *Completeness*, *Executability*, *Cost Awareness*, and *Maintainability*, and includes any findings from the evaluation scan.
 
 #### 5. Usage & Settings
 
-- **Usage**: View 30-day invocation counts, active rate, graph and evaluation coverage, usage rankings, and unused skills.
+- **Usage**: View skill activity over the last 30 days, including recommendations, loads, and additions to conversation drafts. The report also shows graph and evaluation coverage and skills with no recorded activity.
 - **Settings**: Keeps **Embedding Model** configuration (SiliconFlow, OpenAI, and Ollama presets with connection testing) on the main card, with independent APIs and GitHub mirrors tucked under **Advanced settings**.
 
 ---
 
 ### Models & Data
 
-- **Host model reuse**: Reuses your active or selected DSH model by default with no separate LLM API key required.
+- **Host model reuse**: Uses the DSH default model or the model of a selected conversation without a separate model API key.
 - **Embedding model**: Only required for building relationship graphs; clicking **Build / Update graph** opens a guided setup supporting SiliconFlow `BAAI/bge-m3` ([model page](https://www.siliconflow.cn/models/BAAI%2Fbge-m3)), OpenAI, local Ollama, or OpenAI-compatible endpoints. Discovery, installation, authoring, evaluation, and default chat routing work without embeddings.
 - **Credentials & local files**: Secrets are stored only in the DSH credential service. Disconnecting a library or uninstalling the plugin never deletes your local skill files or analysis data.
 

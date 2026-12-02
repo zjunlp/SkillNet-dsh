@@ -15,16 +15,15 @@ export const embeddingPresets: readonly EmbeddingPreset[] = [
   {
     id: 'siliconflow',
     label: '硅基流动',
-    badge: '免费',
     baseUrl: 'https://api.siliconflow.cn/v1',
     model: 'BAAI/bge-m3',
-    keyPlaceholder: '粘贴硅基流动 API 密钥（sk- 开头）',
+    keyPlaceholder: '输入硅基流动 API 密钥',
     consoleUrl: 'https://cloud.siliconflow.cn',
-    consoleLabel: '获取免费密钥',
-    guideTitle: '推荐使用免费模型 BAAI/bge-m3',
+    consoleLabel: '打开硅基流动控制台',
+    guideTitle: '获取 API 密钥',
     steps: [
-      '打开硅基流动控制台，在左侧「API 密钥」新建并复制密钥。',
-      '粘贴到下方即可，接口地址与模型已自动填好。',
+      '在硅基流动控制台的「API 密钥」页面创建密钥。',
+      '复制密钥并粘贴到下方的「API 密钥」字段。',
     ],
   },
   {
@@ -32,7 +31,7 @@ export const embeddingPresets: readonly EmbeddingPreset[] = [
     label: 'OpenAI',
     baseUrl: 'https://api.openai.com/v1',
     model: 'text-embedding-3-small',
-    keyPlaceholder: '粘贴 OpenAI API 密钥（sk- 开头）',
+    keyPlaceholder: '输入 OpenAI API 密钥',
   },
   {
     id: 'ollama',
@@ -40,14 +39,14 @@ export const embeddingPresets: readonly EmbeddingPreset[] = [
     badge: '本地',
     baseUrl: 'http://localhost:11434/v1',
     model: 'bge-m3',
-    keyPlaceholder: '本地服务通常留空即可',
+    keyPlaceholder: '本地 Ollama 可留空',
   },
   {
     id: 'custom',
     label: '自定义',
     baseUrl: '',
     model: '',
-    keyPlaceholder: '粘贴兼容 OpenAI 接口的 API 密钥',
+    keyPlaceholder: '输入服务提供商的 API 密钥',
   },
 ]
 

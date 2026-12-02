@@ -69,7 +69,7 @@ export function createLibraryConnections(library, configured, { read, save, seri
     }
     if (explicit) indexPath = customIndex ? await realpath(args.indexPath) : defaultIndex;
     const data = await configured({ action: 'local-library', sourcePath, indexPath: matchesPath(indexPath, defaultIndex) ? undefined : indexPath }, signal);
-    if (customIndex && (!data.graph || data.analysisError)) throw new Error(data.analysisError || '这个目录中没有可用的分析结果。');
+    if (customIndex && (!data.graph || data.analysisError)) throw new Error(data.analysisError || '此目录中没有可用的分析结果。');
     let analysisRevision = null;
     if (data.graph && !data.analysisError) {
       try { analysisRevision = `${indexPath}/${(await readFile(join(indexPath, 'CURRENT'), 'utf8')).trim()}`; }

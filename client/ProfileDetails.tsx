@@ -9,7 +9,7 @@ export function ValidationDetails({ value }: { value: Validation | null }) {
   const messages = [...(value?.errors || []), ...(value?.warnings || [])]
   if (!messages.length) return null
   return <details className="dsh-injection-details">
-    <summary><ChevronRight size={14} strokeWidth={1.9} className="dsh-disclosure-chevron" aria-hidden="true" /><span>结构提示（{messages.length}）</span></summary>
+    <summary><ChevronRight size={14} strokeWidth={1.9} className="dsh-disclosure-chevron" aria-hidden="true" /><span>结构校验（{messages.length}）</span></summary>
     <ul>{messages.map((message, index) => <li key={index}>{message}</li>)}</ul>
   </details>
 }
@@ -32,12 +32,12 @@ export function ProfileScenarios({ scenarios, onFocus }: { scenarios?: ProfileSc
   return <section className="profile-group">
     <h4>使用场景</h4>
     {scenarios.map((scenario, index) => <section key={index} className="profile-scenario">
-      <strong>{scenario.name}</strong>
+      <strong translate="no">{scenario.name}</strong>
       {([['前置条件', scenario.before], ['产出', scenario.after]] as const).map(([label, fields]) => fields.length > 0 &&
         <div key={label}>
           <small>{label}</small>
           {fields.map((field, fieldIndex) => <div className="profile-item" key={fieldIndex}>
-            <span>{field.text}</span>
+            <span translate="no">{field.text}</span>
             {[...new Set(field.evidence.map(citation => citation.line))].map(line =>
               <button key={line} type="button" title={`查看源码第 ${line} 行`} onClick={() => onFocus(line)}>L{line}</button>)}
           </div>)}

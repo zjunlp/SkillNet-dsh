@@ -124,12 +124,12 @@ export function SetupWizard({ report, onRefresh }: { report: RuntimeStatus, onRe
             <strong>{stageText}</strong>
           </span>
           <button type="button" className="dsh-setup-cancel" disabled={busy || job?.status === 'cancelling'} onClick={() => void act(true)}>
-            {job?.status === 'cancelling' ? '取消中…' : '取消'}
+            {job?.status === 'cancelling' ? '正在取消…' : '取消'}
           </button>
         </div>
         <div className="dsh-setup-progress-track" aria-hidden="true"><span /></div>
         <div className="dsh-setup-progress-foot">
-          <span className="dsh-setup-progress-log">{latestLog || '正在后台准备组件，请稍候…'}</span>
+          <span className="dsh-setup-progress-log">{latestLog || '正在准备安装组件…'}</span>
           <span className="dsh-setup-progress-mirror">{mirror === 'aliyun' ? '国内镜像' : 'PyPI 官方源'}</span>
         </div>
       </div> : report.canInstall ? <>
@@ -174,7 +174,7 @@ export function SetupWizard({ report, onRefresh }: { report: RuntimeStatus, onRe
           <summary>
             <ChevronRight size={14} strokeWidth={1.9} aria-hidden="true" />
             <Terminal size={13} strokeWidth={1.8} aria-hidden="true" />
-            <span>查看安装日志</span>
+            <span>安装日志</span>
             <small>{job.logs.length} 条</small>
           </summary>
           <pre>{job.logs.join('\n')}</pre>

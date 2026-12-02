@@ -179,7 +179,7 @@ export function describePluginUpdate(data: PluginUpdateState | null): {
       tone: 'updating',
       badge: '更新中',
       summary: phaseLabel(data.job),
-      note: '更新期间会短暂暂停后台任务，请勿关闭窗口。',
+      note: '更新期间请保持 DSH 打开。',
     }
   }
   if (data.status === 'restart_required' || data.requiresRestart) {
@@ -188,7 +188,7 @@ export function describePluginUpdate(data: PluginUpdateState | null): {
       tone: 'restart',
       badge: '重启生效',
       summary: installed ? `已更新至 ${installed}，退出并重新打开 DeepSeek Harness 后生效。` : '新版本已安装，退出并重新打开 DeepSeek Harness 后生效。',
-      note: '已有技能库与 Python 运行环境会自动保留，无需重新初始化。',
+      note: '已有技能库和 Python 环境会保留。',
     }
   }
   if (data.status === 'failed') {
@@ -211,15 +211,15 @@ export function describePluginUpdate(data: PluginUpdateState | null): {
         return {
           tone: 'available',
           badge: `可更新至 ${target}`,
-          summary: `最新版本 ${latest} 需要更高版本的 DSH，当前可安全更新至 ${target}。`,
-          note: '更新完成后重启 DSH 即可生效，原有技能库与运行环境不会丢失。',
+          summary: `${latest} 需要更高版本的 DSH。当前可更新至 ${target}。`,
+          note: '安装完成后，重启 DSH 以使用新版本。',
         }
       }
       return {
         tone: 'available',
         badge: `发现 ${target}`,
-        summary: `发现新版本 ${target}（当前 ${current}），点击即可原地完成更新。`,
-        note: '更新完成后重启 DSH 即可生效，原有技能库与运行环境不会丢失。',
+        summary: `可更新至 ${target}（当前版本 ${current}）。`,
+        note: '安装完成后，重启 DSH 以使用新版本。',
       }
     }
     if (data.installKind === 'local') {
@@ -239,7 +239,7 @@ export function describePluginUpdate(data: PluginUpdateState | null): {
     return {
       tone: 'idle',
       badge: latest ? `最新 ${latest}` : current,
-      summary: latest ? `发现新版本 ${latest}（当前 ${current}），当前环境暂不支持插件内直接更新。` : `当前版本 ${current}。`,
+      summary: latest ? `有新版本 ${latest}（当前版本 ${current}）。请通过原安装来源更新。` : `当前版本 ${current}。`,
     }
   }
   if (data.status === 'up_to_date') {
@@ -250,7 +250,7 @@ export function describePluginUpdate(data: PluginUpdateState | null): {
     }
   }
   if (data.reason === 'registry_unreachable') {
-    return { tone: 'idle', badge: current, summary: '暂时无法连接版本服务器，可稍后手动重试。' }
+    return { tone: 'idle', badge: current, summary: '无法连接更新服务。请稍后重试。' }
   }
   return { tone: 'idle', badge: current, summary: `当前版本 ${current}。` }
 }
@@ -305,7 +305,7 @@ function PluginUpdateDialog({ open, state, submitting, requestError, onClose, on
           {busy ? '更新中…' : state.status === 'failed' ? '重试更新' : `立即更新至 v${state.targetVersion}`}
         </button>
       ) : (
-        <button type="button" className="primary-button" onClick={() => dialog.current?.close()}>知道了</button>
+        <button type="button" className="primary-button" onClick={() => dialog.current?.close()}>关闭</button>
       )}
     </footer>
   </dialog>

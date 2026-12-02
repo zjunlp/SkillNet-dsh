@@ -496,7 +496,7 @@ export default function App({ pickDirectory, logoUrl = '/skillnet.png', headerAc
             localData.removedSkills > 0 ||
             localData.addedSkills > 0) && (
             <div className="stale-banner" role="status">
-              已有图谱保留： {localData.addedSkills} 项尚未分析， {localData.changedSkills} 项已修改， {localData.removedSkills} 项已移除。点击“更新图谱”纳入变化。
+              技能库已变更（新增 {localData.addedSkills} 项，修改 {localData.changedSkills} 项，移除 {localData.removedSkills} 项）。选择「更新图谱」以同步这些变更。
             </div>
           )}
         {localData?.analysisError && (
@@ -526,7 +526,7 @@ export default function App({ pickDirectory, logoUrl = '/skillnet.png', headerAc
           <section className="onboarding" aria-label="选择技能目录">
             <div className="onboarding-intro">
               <h1>{localLibraries.length ? '请选择技能目录' : '尚未连接技能目录'}</h1>
-              <p>从上方选择已连接的技能库，或在“管理”中连接我的技能库及其他目录。</p>
+              <p>选择已连接的技能库，或打开「管理」连接技能目录。</p>
             </div>
           </section>
         )}
@@ -535,8 +535,8 @@ export default function App({ pickDirectory, logoUrl = '/skillnet.png', headerAc
           <fieldset className="dataset-controls" disabled={loading}>
             <section className="onboarding" aria-label="空技能库">
               <div className="onboarding-intro">
-                <h1>目录中还没有技能</h1>
-                <p>{currentLibrary?.managed ? '可从“发现”安装技能，也可手动添加。' : '添加技能后，点击刷新。'}</p>
+                <h1>技能库中暂无技能</h1>
+                <p>{currentLibrary?.managed ? '从「发现」安装技能，或将技能包添加到此目录。' : '将技能添加到此目录后，刷新技能库。'}</p>
               </div>
               <div className="onboarding-empty-path">
                 <strong>技能目录</strong>
@@ -565,7 +565,7 @@ export default function App({ pickDirectory, logoUrl = '/skillnet.png', headerAc
               <h1>技能与关系</h1>
             </section>
 
-            <section className="workspace" aria-label="技能探索工作区">
+            <section className="workspace" aria-label="技能与关系">
               <aside className="skill-panel">
                 <div className="panel-title skill-panel-title">
                   <strong>技能列表</strong>
@@ -648,7 +648,7 @@ export default function App({ pickDirectory, logoUrl = '/skillnet.png', headerAc
                             onClick={() => setViewMode('graph')}
                             aria-pressed={viewMode === 'graph'}
                           >
-                            网图
+                            关系图
                           </button>
                           <button
                             type="button"
@@ -720,7 +720,7 @@ export default function App({ pickDirectory, logoUrl = '/skillnet.png', headerAc
                         : "尚未建图"}
                     </strong>
                     {(localData?.analysisStatus !== 'error' && renderEmptyGraphHint?.(workbenchContext)) ||
-                      <span>点击关系区的“建图”生成技能关系。</span>}
+                      <span>选择「建图」分析技能之间的关系。</span>}
                   </div>
                 ) : viewMode === 'graph' ? (
                   <div className="graph-canvas" ref={graphCanvas}>
@@ -798,7 +798,7 @@ export default function App({ pickDirectory, logoUrl = '/skillnet.png', headerAc
                       detailPanel.current?.scrollIntoView({ block: 'start' })
                       detailPanel.current?.focus({ preventScroll: true })
                     }}>查看详情</button> : <span className="graph-mobile-help">
-                      {viewMode === 'graph' ? '滑动查看网图，点击节点或连线查看详情' : '点击关系查看场景与证据'}
+                      {viewMode === 'graph' ? '选择节点查看技能，选择连线查看关系。' : '点击关系查看场景与证据'}
                     </span>}
                   </div>
                 )}

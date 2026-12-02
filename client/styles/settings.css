@@ -69,6 +69,11 @@
     grid-template-columns: 1fr;
   }
 }
+.skillnet-shell .dsh-settings-help {
+  margin: 0 0 12px;
+  color: var(--sn-dialog-secondary);
+  font-size: 13px;
+}
 .skillnet-shell .dsh-settings-advanced {
   margin-top: 14px;
   border: 1px solid var(--sn-dialog-border);

@@ -101,7 +101,7 @@ function QuickSkills({ context, sessionId }: { context: any, sessionId?: string 
     <button type="button" ref={button} title="选择 SkillNet 技能" aria-label="选择 SkillNet 技能" aria-expanded={open}
       onClick={() => open ? close() : show()}><SkillNetIcon size={16} /></button>
     {open && <section className="dsh-skillnet-popover" aria-label="选择 SkillNet 技能">
-      <input autoFocus aria-label="筛选本地技能" placeholder="搜索全部技能库中的名称或描述" value={query} onChange={event => setQuery(event.target.value)} />
+      <input autoFocus aria-label="筛选本地技能" placeholder="按名称或描述搜索技能" value={query} onChange={event => setQuery(event.target.value)} />
       {libraries.length > 1 && !searching && <div className="dsh-skillnet-quick-libs" role="group" aria-label="切换技能库">
         {libraries.map(lib => <button type="button" key={lib.id} aria-pressed={activeLibrary === lib.id}
           onClick={() => setSelectedLibrary(lib.id)}>{lib.name}<span>{lib.count}</span></button>)}

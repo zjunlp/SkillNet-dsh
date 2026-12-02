@@ -28,7 +28,7 @@ const jobKey = (context: WorkbenchContext, action: WorkbenchAction) => JSON.stri
 function ModelOperationDialog({ context, target, disabled, onClose, onConfirm }: { context: WorkbenchContext, target: ModelTarget, disabled: boolean, onClose: () => void, onConfirm: () => void }) {
   const dialog = useRef<HTMLDialogElement>(null)
   const pending = useRef(false)
-  const [model, setModel] = useState(target.modelSource === 'sdk' ? '独立 API（高级）' : target.sessionId ? '所选 DSH 对话的模型' : 'DSH 默认模型')
+  const [model, setModel] = useState(target.modelSource === 'sdk' ? '独立模型 API' : target.sessionId ? '所选 DSH 对话的模型' : 'DSH 默认模型')
   useEffect(() => {
     const element = dialog.current
     element?.showModal()
@@ -44,12 +44,12 @@ function ModelOperationDialog({ context, target, disabled, onClose, onConfirm }:
   }, [target.modelSource, target.sessionId])
   return <dialog className="dsh-use-dialog dsh-graph-dialog dsh-evaluate-dialog" ref={dialog} aria-labelledby="dsh-graph-heading" aria-describedby="dsh-graph-description" onClose={onClose}>
     <div className="dsh-graph-confirm">
-      <DialogHeader id="dsh-graph-heading" title="确认评估技能" onClose={() => dialog.current?.close()} />
-      <p id="dsh-graph-description">将评估技能 <strong>{context.selectedSkill?.name}</strong> 的安全性、完整性、可执行性、可维护性和成本意识。</p>
+      <DialogHeader id="dsh-graph-heading" title="评估技能" onClose={() => dialog.current?.close()} />
+      <p id="dsh-graph-description"><strong translate="no">{context.selectedSkill?.name}</strong></p>
       <dl className="dsh-graph-summary">
         <div><dt>使用模型</dt><dd>{model}</dd></div>
       </dl>
-      <p className="dsh-graph-note">此操作会调用模型，可能需要一些时间。</p>
+      <p className="dsh-graph-note">所选模型将评估技能的安全性、完整性、可执行性、成本意识和可维护性。</p>
       <footer className="dsh-row">
         <button type="button" autoFocus onClick={() => dialog.current?.close()}>取消</button>
         <button type="button" className="primary-button" disabled={disabled} onClick={() => { if (pending.current) return; pending.current = true; onConfirm() }}>开始评估</button>
@@ -168,7 +168,7 @@ export function LibraryWorkbench({
       const value = await api('routing-config', { enabled: next })
       const applied = typeof value?.enabled === 'boolean' ? value.enabled : next
       setAutoRouting(applied)
-      announce(applied ? '已开启技能路由。' : '已关闭技能路由，对话不再自动调用。')
+      announce(applied ? '技能路由已开启。' : '技能路由已关闭。')
     } catch {
       setAutoRouting(prev)
       announce('路由设置保存失败，请重试。', undefined, true)
@@ -277,9 +277,9 @@ export function LibraryWorkbench({
   }
   return <>
     <App pickDirectory={pickDirectory} compactControls logoUrl={logo} headerActions={headerActions}
-      emptyLibraryActions={<><button type="button" className="primary-button" onClick={onDiscover}>去发现安装技能</button><button type="button" className="dsh-workbench-action" onClick={onCreate}>创建技能</button></>}
+      emptyLibraryActions={<><button type="button" className="primary-button" onClick={onDiscover}>发现技能</button><button type="button" className="dsh-workbench-action" onClick={onCreate}>创建技能</button></>}
       renderEmptyGraphHint={context => embedding?.configured === false && Boolean(context.localData?.source.skills.length) ? <>
-        <span>建立关系图需要先配置向量模型（支持免费的硅基流动 BAAI/bge-m3，约 1 分钟即可配好）。</span>
+        <span>尚未配置向量模型。</span>
         <button type="button" className="dsh-workbench-action dsh-embedding-empty-action" onClick={() => void start(context, 'analyze')}
           disabled={Boolean(busy[jobKey(context, 'analyze')] || running[jobKey(context, 'analyze')])}>配置向量模型并建图</button>
       </> : null}
@@ -314,14 +314,14 @@ export function LibraryWorkbench({
                   <span className="dsh-tools-embedding-label">向量模型</span>
                   <span className="dsh-tools-embedding-state" data-ready={embedding?.configured ? 'true' : 'false'}>
                     <i className="dsh-tools-embedding-dot" aria-hidden="true" />
-                    {embedding?.configured ? embedding.model : embedding ? '未配置 · 建图必需' : '建图必需'}
+                    {embedding?.configured ? embedding.model : embedding ? '未配置' : '用于建图'}
                   </span>
                 </div>
                 <button type="button" className="dsh-workbench-action dsh-tools-embedding-btn" onClick={event => {
                   const panel = event.currentTarget.closest('details')
                   if (panel) closeModelPanel(panel)
                   setEmbeddingSetup({ mode: 'configure' })
-                }}>{embedding?.configured ? '修改' : '去配置'}</button>
+                }}>{embedding?.configured ? '修改' : '配置'}</button>
               </div>
             </div>
           </details>
@@ -330,7 +330,7 @@ export function LibraryWorkbench({
             <form onSubmit={event => { event.preventDefault(); if (ready) void start(context, 'evaluate-batch') }}>
               <fieldset disabled={evaluating || !ready} className="dsh-batch-options">
                 <label className="collection-control"><span>评估范围</span><Select aria-label="评估范围" value={batchMode} disabled={evaluating || !ready} onValueChange={value => setBatchMode(value as typeof batchMode)}>
-                  <option value="missing">仅评估本版未覆盖的技能</option><option value="all">重新评估全部技能</option>
+                  <option value="missing">仅评估当前版本无报告的技能</option><option value="all">重新评估全部技能</option>
                 </Select></label>
                 <ModelChoice value={target} onChange={onTarget} showRefresh={false} />
                 <button type="submit" className="primary-button" disabled={evaluating || !ready}>{evaluating ? '评估中…' : '开始批量评估'}</button>
@@ -370,12 +370,12 @@ export function LibraryWorkbench({
         </>
       }}
       renderSkillActions={context => context.library && context.selectedSkill && <div className="dsh-skill-actions" role="group" aria-label="当前技能操作">
-        <button className="dsh-workbench-action" aria-label="使用此技能" title="在 DSH 对话中使用" disabled={!context.localData?.source.skills.some(skill => skill.id === context.selectedSkill!.id)} onClick={() => setUseSelection({ kind: 'skill', sourcePath: context.library!.sourcePath, skillId: context.selectedSkill!.id, libraryName: context.library!.name, name: context.selectedSkill!.name })}><ArrowUpRight size={18} strokeWidth={1.8} aria-hidden="true" />使用</button>
+        <button className="dsh-workbench-action" aria-haspopup="dialog" title="选择目标对话" disabled={!context.localData?.source.skills.some(skill => skill.id === context.selectedSkill!.id)} onClick={() => setUseSelection({ kind: 'skill', sourcePath: context.library!.sourcePath, skillId: context.selectedSkill!.id, libraryName: context.library!.name, name: context.selectedSkill!.name })}><ArrowUpRight size={18} strokeWidth={1.8} aria-hidden="true" />添加到对话</button>
         <RemoveInstalledSkill management={installations} filePath={context.localData?.source.skills.find(skill => skill.id === context.selectedSkill?.id)?.path} />
       </div>}
       renderSkillResult={context => context.library && context.selectedSkill && <section className="inspector-section skill-quality-section" aria-label="质量评估">
         <div className="section-heading"><h3 className="skill-section-label">质量评估</h3>
-          <button type="button" className="dsh-workbench-action quality-action" aria-label="评估技能" aria-haspopup="dialog" title="检查当前技能的质量" disabled={busy[jobKey(context, 'evaluate')] || running[jobKey(context, 'evaluate')] || !context.localData?.source.skills.some(skill => skill.id === context.selectedSkill!.id)} onClick={() => setConfirmation({ context, action: 'evaluate' })}><ListChecks size={16} strokeWidth={1.8} aria-hidden="true" />评估</button>
+          <button type="button" className="dsh-workbench-action quality-action" aria-label="评估技能" aria-haspopup="dialog" title="评估所选技能" disabled={busy[jobKey(context, 'evaluate')] || running[jobKey(context, 'evaluate')] || !context.localData?.source.skills.some(skill => skill.id === context.selectedSkill!.id)} onClick={() => setConfirmation({ context, action: 'evaluate' })}><ListChecks size={16} strokeWidth={1.8} aria-hidden="true" />评估</button>
         </div>
         {tasks(context, 'evaluate')}
       </section>}

@@ -419,7 +419,7 @@ export function createLibrary(run, skills, config = {}) {
   }
   async function inspectInstalled(args, signal) {
     const record = await installation(args.id);
-    if (record.state !== 'installed') throw new Error('技能已移除，可在“已移除”列表恢复。');
+    if (record.state !== 'installed') throw new Error('技能已卸载，可在「已移除技能」中恢复。');
     const path = await recordPath(record);
     return { ...await run({ action: 'check', path }, signal), catalog: record.catalog, url: record.url, installationId: record.id, native: await verify(record, signal), record };
   }

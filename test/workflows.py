@@ -103,7 +103,7 @@ try:
         model_index = Path(temporary) / 'model-index'
         vector_calls = calls.count('/v1/embeddings')
         rejected = request_worker('analyze', sourcePath=str(library), indexPath=str(model_index), retrievalMode='model', _settings=independent)
-        assert not rejected['ok'] and '不再支持无向量建图' in rejected['error']['message']
+        assert not rejected['ok'] and '建图仅支持自动或向量检索模式' in rejected['error']['message']
         assert not model_index.exists()
         model_route = worker('route', sourcePath=str(library), indexPath=str(model_index), query='Process fixture data', backend='dsh', retrievalMode='model', _settings=independent)
         assert model_route['skills'][0]['skill_id'] == 'fixture-one'

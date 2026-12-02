@@ -32,7 +32,7 @@ function catalogReadFailure(error: any) {
 function packageReadFailure(error: any) {
   const message = String(error?.message || error)
   const status = message.match(/GitHub API Error \[(\d+)\]/i)?.[1]
-  if (status === '403') return 'GitHub 暂时拒绝读取技能包，请稍后重试；若持续失败，请检查仓库访问权限或请求额度。'
+  if (status === '403') return 'GitHub 拒绝了技能包请求。请检查仓库访问权限和 API 请求配额后重试。'
   if (status === '404') return '技能来源路径或版本不存在，请检查仓库中的技能文件。'
   if (status === '429') return 'GitHub 请求过于频繁，请稍后重试。'
   if (status === '0' || /timed out|timeout/i.test(message)) return '读取技能包超时或连接失败，请检查网络后重试。'
@@ -91,7 +91,7 @@ function PackageDialog({ name, pending, onClose, children }: { name: string, pen
     return () => { if (element?.open) element.close() }
   }, [])
   return <dialog ref={dialog} className="dsh-use-dialog dsh-package-dialog" aria-labelledby="dsh-package-heading" onClose={onClose} onCancel={event => { if (pending) event.preventDefault() }}>
-    <DialogHeader id="dsh-package-heading" title={name} disabled={pending} onClose={() => dialog.current?.close()} />
+    <DialogHeader id="dsh-package-heading" title={<span translate="no">{name}</span>} disabled={pending} onClose={() => dialog.current?.close()} />
     <div className="dsh-package-dialog-body">{children}</div>
   </dialog>
 }
@@ -266,7 +266,7 @@ export function Catalog({ preview, target, clearPreview, onUseSkill, active = tr
     }
     return openPackage(skill.skill_name, signal => api('inspect', { url: skill.skill_url, catalog: skill }, signal), action)
   }
-  const native = (value: any) => value?.effective ? value.modelInvocable || value.userInvocable ? 'DSH 可直接调用' : '已安装，当前预设禁用调用' : value?.available ? '存在同名覆盖' : '已安装'
+  const native = (value: any) => value?.effective ? value.modelInvocable || value.userInvocable ? 'DSH 可直接调用' : '已安装，当前预设禁用调用' : value?.available ? '另一个同名技能已生效' : '已安装'
   const targetOptions = installTargets?.previewId === previewId ? installTargets : null
   const destination = targetOptions?.targets.find(item => item.id === installTarget)
   async function install() {
@@ -277,7 +277,7 @@ export function Catalog({ preview, target, clearPreview, onUseSkill, active = tr
       const graphUpdate = value.reused ? null : { connection: value.connection, libraryName: value.libraryName }
       setDetail({ ...detail, previewId: null, installationId: value.id, native: value.native, record: value, graphUpdate })
       onInstalled?.(value)
-      const installed = value.reused ? `已复用「${value.libraryName}」中的同源技能。` : `已安装到「${value.libraryName}」。`
+      const installed = value.reused ? `「${value.libraryName}」中已安装此技能。` : `已安装到「${value.libraryName}」。`
       if (!conversation) setNotice(installed)
       if (value.connectionWarning) setError(`技能库刷新失败：${value.connectionWarning}`)
       notifyInstallationsChanged(value.connection)
@@ -295,7 +295,7 @@ export function Catalog({ preview, target, clearPreview, onUseSkill, active = tr
   }
   const savedToManaged = detail?.record?.scope === 'managed' && !detail.native?.effective
   const installation = detail && (detail.previewId ? <div className="dsh-package-install">
-    {!detail.validation.valid ? <p>此技能包无法安装。</p> :
+    {!detail.validation.valid ? <p>技能包未通过结构校验，无法安装。</p> :
       targetOptions?.error ? <p role="alert">{targetOptions.error}</p> :
       targetOptions ? <label className="dsh-install-target"><span>安装到</span>
         {targetOptions.targets.length > 1 ? <Select aria-label="安装到" value={installTarget} disabled={busy} onValueChange={setInstallTarget}>
@@ -304,17 +304,17 @@ export function Catalog({ preview, target, clearPreview, onUseSkill, active = tr
       </label> : <p role="status">正在读取技能库…</p>}
     <button type="button" className="primary-button" disabled={busy || editing || !destination || !detail.validation.valid} onClick={() => void install()}>确认安装</button>
   </div> : conversation && detail.installationId ? <div className="dsh-package-install">
-    <p role="status">{detail.record.reused ? '已复用个人技能库中的同源技能。' : '已安装到个人技能库。'}</p>
-    <p>添加技能后会打开对话草稿。检查内容后发送，即可继续任务。</p>
+    <p role="status">{detail.record.reused ? '个人技能库中已安装此技能。' : '已安装到个人技能库。'}</p>
+    <p>技能将添加到对话草稿，可在发送前编辑。</p>
     <button type="button" className="primary-button" disabled={busy} onClick={() => void addToConversation()}>添加到对话草稿</button>
   </div> : null)
   return <>
-    {!previewOnly && <main hidden={!active} className="dsh-page dsh-discover-page"><h1>发现下一项能力</h1>
+    {!previewOnly && <main hidden={!active} className="dsh-page dsh-discover-page"><h1>发现技能</h1>
     <form className="dsh-search" onSubmit={e => { e.preventDefault(); void search() }}>
       <div className="dsh-search-row">
         <label className="dsh-search-input"><Search size={16} aria-hidden="true" /><input aria-label="搜索技能" placeholder={searchMode === 'keyword' ? '输入技能名称或关键词' : '描述你想完成的任务'} required value={query} onChange={e => changeFilters({ query: e.target.value })} /></label>
         <button className="primary-button" disabled={busy}>搜索</button>
-        {busy && searchController.current && <button type="button" onClick={() => searchController.current?.abort()}>取消检索</button>}
+        {busy && searchController.current && <button type="button" onClick={() => searchController.current?.abort()}>取消搜索</button>}
       </div>
       <div className="dsh-filters-bar" role="group" aria-label="筛选条件">
         <label className="dsh-filter-item"><span>检索方式</span><Select compact aria-label="检索方式" value={searchMode} onValueChange={searchMode => changeFilters({ searchMode })}><option value="keyword">关键词</option><option value="vector">语义</option></Select></label>
@@ -323,7 +323,7 @@ export function Catalog({ preview, target, clearPreview, onUseSkill, active = tr
           if (!hasQuery) void browse(1, value)
         }}><option value="">全部</option>{categories.map(item => <option key={item} value={item}>{item}</option>)}</Select></label>
         {(!hasQuery || searchMode === 'keyword') && <label className="dsh-filter-item"><span>排序</span><Select compact aria-label="排序" disabled={!hasQuery} value={hasQuery ? sort : 'stars'} onValueChange={sort => changeFilters({ sort })}>
-          <option value="relevance">相关度</option><option value="stars">星标</option><option value="recent">最近</option>
+          <option value="relevance">相关度</option><option value="stars">星标</option><option value="recent">最近更新</option>
         </Select></label>}
         <button type="button" className="dsh-filter-toggle" aria-expanded={moreFilters} onClick={() => changeFilters({ moreFilters: !moreFilters })}>
           <SlidersHorizontal size={13} strokeWidth={1.9} aria-hidden="true" />
@@ -331,19 +331,19 @@ export function Catalog({ preview, target, clearPreview, onUseSkill, active = tr
         </button>
       </div>
       {moreFilters && <div className="dsh-filters-advanced" role="group" aria-label="更多筛选条件">
-        <label className="dsh-filter-item dsh-filter-number"><span>最低星标</span><input aria-label="最低星标" type="number" min="0" value={stars} onChange={e => changeFilters({ stars: Number(e.target.value) })} /></label>
-        {searchMode === 'vector' && <label className="dsh-filter-item dsh-filter-number"><span>相似度</span><input aria-label="相似度阈值" type="number" min="0" max="1" step="0.05" value={threshold} onChange={e => changeFilters({ threshold: Number(e.target.value) })} /></label>}
+        <label className="dsh-filter-item dsh-filter-number"><span>最低星标数</span><input aria-label="最低星标数" type="number" min="0" value={stars} onChange={e => changeFilters({ stars: Number(e.target.value) })} /></label>
+        {searchMode === 'vector' && <label className="dsh-filter-item dsh-filter-number"><span>最低相似度</span><input aria-label="最低相似度" type="number" min="0" max="1" step="0.05" value={threshold} onChange={e => changeFilters({ threshold: Number(e.target.value) })} /></label>}
       </div>}
     </form>
-    {browseBusy && !result && <><p role="status">正在读取 SkillNet 技能…</p><div className="dsh-catalog" aria-hidden="true">{Array.from({ length: 6 }, (_, i) => <div className="dsh-card dsh-catalog-placeholder" key={i}><span /><span /><span /></div>)}</div></>}
+    {browseBusy && !result && <><p role="status">正在加载技能列表…</p><div className="dsh-catalog" aria-hidden="true">{Array.from({ length: 6 }, (_, i) => <div className="dsh-card dsh-catalog-placeholder" key={i}><span /><span /><span /></div>)}</div></>}
     {browseError && <div className="error-banner" role="alert">{browseError} <button disabled={browseBusy} onClick={() => void browse(result?.page || 1, browseCategory, true)}>重试</button></div>}
     {result && <>
       <div className="dsh-row dsh-catalog-heading">
         <h2>{result.browse ? '浏览技能' : '搜索结果'}</h2>
         {result.browse && browseCategory && <span>{browseCategory}</span>}
         {pagination && <span>{pagination.label}</span>}
-        {result.browse && <button type="button" className="dsh-catalog-refresh" disabled={busy || browseBusy} title="重新获取目录列表" onClick={() => void browse(result.page || 1, browseCategory, true)}><RefreshCw size={13} strokeWidth={1.9} className={browseBusy ? 'dsh-progress-icon' : undefined} aria-hidden="true" /><span>刷新</span></button>}
-        {!result.browse && <button disabled={busy || browseBusy} onClick={() => { changeFilters({ query: '', category: '', browseCategory: '' }); void browse(1, '') }}>返回浏览</button>}
+        {result.browse && <button type="button" className="dsh-catalog-refresh" disabled={busy || browseBusy} title="刷新技能列表" onClick={() => void browse(result.page || 1, browseCategory, true)}><RefreshCw size={13} strokeWidth={1.9} className={browseBusy ? 'dsh-progress-icon' : undefined} aria-hidden="true" /><span>刷新</span></button>}
+        {!result.browse && <button disabled={busy || browseBusy} onClick={() => { changeFilters({ query: '', category: '', browseCategory: '' }); void browse(1, '') }}>返回全部技能</button>}
         {pagination && <>
           <button disabled={busy || browseBusy || pagination.previous === null} onClick={() => goToPage(pagination.previous ?? 1)}>上一页</button>
           <button disabled={busy || browseBusy || !pagination.hasNext} onClick={() => goToPage(result.page + 1)}>下一页</button>
@@ -351,14 +351,14 @@ export function Catalog({ preview, target, clearPreview, onUseSkill, active = tr
       </div>
       {!visible.length && <p role="status">{pagination
         ? (pagination.hasNext ? '本页暂无可用技能，可继续查看下一页。' : '本页暂无技能，可返回上一页。')
-        : (result.browse ? '暂无可浏览的技能，可输入任务搜索。' : '没有找到匹配的技能，试试调整搜索内容或筛选条件。')}</p>}
+        : (result.browse ? '当前列表中没有技能。' : '未找到匹配的技能。请调整搜索内容或筛选条件。')}</p>}
       <div className="dsh-catalog">{visible.map((skill: any) => {
         const repository = repositoryUrl(skill.skill_url)
         const source = <><FolderGit2 size={15} aria-hidden="true" /><span>{skill.repo_name || '来源仓库'}</span></>
         const copies = installationsFrom(inventory?.records || [], skill.skill_url)
         return <article className="dsh-card" key={skill.skill_url}>
-        <header className="dsh-catalog-card-heading"><h2>{skill.skill_name}</h2>{discoverAndDialogPolish && skill.category && <span className="dsh-card-category">{skill.category}</span>}</header>
-        <p className="dsh-catalog-description">{skill.skill_description}</p>
+        <header className="dsh-catalog-card-heading"><h2 translate="no">{skill.skill_name}</h2>{discoverAndDialogPolish && skill.category && <span className="dsh-card-category">{skill.category}</span>}</header>
+        <p className="dsh-catalog-description" translate="no">{skill.skill_description}</p>
         <div className="dsh-catalog-meta">{repository ? <a className="dsh-catalog-repository" href={repository} target="_blank" rel="noreferrer" title={skill.repo_name}>{source}</a> : <span className="dsh-catalog-repository" title={skill.repo_name}>{source}</span>}<span className="dsh-catalog-stars" title={discoverAndDialogPolish ? Number(skill.stars ?? 0).toLocaleString('en-US') : '来源仓库星标'}><Star size={15} fill="currentColor" strokeWidth={1.6} aria-hidden="true" />{discoverAndDialogPolish ? starLabel(Number(skill.stars ?? 0)) : skill.stars}</span></div>
         {copies.length > 0 && <div className="dsh-evaluation dsh-installed-locations"><span>已安装于</span>
           {copies.map(record => <span key={record.id} title={record.path}>{installationLocation(record, inventory?.libraries || [])}</span>)}
@@ -368,7 +368,7 @@ export function Catalog({ preview, target, clearPreview, onUseSkill, active = tr
             <summary><ListChecks size={14} aria-hidden="true" /><span>质量评估</span><ChevronDown size={14} aria-hidden="true" /></summary>
             <div className="dsh-evaluation">{Object.entries(skill.evaluation).filter(([key]) => evaluationNames[key]).map(([key, value]) => <span key={key}>{evaluationNames[key]} <EvaluationLevel value={value as string | { level?: string }} /></span>)}</div>
           </details>}
-          <div className="dsh-catalog-actions"><button type="button" aria-disabled={busy} onClick={() => void inspect(skill, copies)}>{copies.length ? '查看已安装' : '查看'}</button><button type="button" className="dsh-catalog-download" aria-disabled={busy} onClick={() => void inspect(skill, copies, 'download')}>{copies.length ? '安装' : '下载'}</button></div>
+          <div className="dsh-catalog-actions"><button type="button" aria-disabled={busy} onClick={() => void inspect(skill, copies)}>{copies.length ? '查看已安装版本' : '查看'}</button><button type="button" className="dsh-catalog-download" aria-disabled={busy} onClick={() => void inspect(skill, copies, 'download')}>安装</button></div>
         </footer>
       </article>})}</div>
     </>}
@@ -388,7 +388,7 @@ export function Catalog({ preview, target, clearPreview, onUseSkill, active = tr
       </section>}
     {detail && <section className="dsh-package" aria-label="技能包内容">
       {(detail.url || (detail.installationId && !savedToManaged)) && <div className="dsh-package-meta-bar">
-        {detail.url && <a href={detail.url} target="_blank" rel="noreferrer">原仓库 ↗</a>}
+        {detail.url && <a href={detail.url} target="_blank" rel="noreferrer">查看来源 ↗</a>}
         {detail.installationId && !savedToManaged && <span className="dsh-native-status" data-state={detail.native?.effective && (detail.native.modelInvocable || detail.native.userInvocable) ? 'ready' : detail.native?.available ? 'restricted' : 'missing'}>{native(detail.native)}</span>}
       </div>}
       {conversation && <p className="dsh-package-context">来源技能库「{conversation.libraryName}」 · 目标对话「{conversation.sessionTitle}」</p>}
@@ -423,7 +423,7 @@ export function Catalog({ preview, target, clearPreview, onUseSkill, active = tr
         {injectionDetails && location?.file === 'SKILL.md' ? <PackageSource source={detail.source} file="SKILL.md" line={location.line} /> : <pre>{detail.source}</pre>}
         <details open={injectionDetails && location?.file !== 'SKILL.md' && Boolean(location) ? true : undefined}><summary><ChevronRight size={14} strokeWidth={1.9} className="dsh-disclosure-chevron" aria-hidden="true" /><span>技能包文件</span></summary>{packageFiles}</details>
       </>}
-      {detail.catalog?.evaluation && <details className="dsh-package-assessment"><summary><ChevronRight size={14} strokeWidth={1.9} className="dsh-disclosure-chevron" aria-hidden="true" /><span>质量评估</span></summary><div className="dsh-package-assessment-list">{Object.entries(detail.catalog.evaluation).filter(([key]) => evaluationNames[key]).map(([key, value]: [string, any]) => <section key={key}><h3>{evaluationNames[key]} <EvaluationLevel value={value} /></h3><p>{value.reason}</p></section>)}</div></details>}
+      {detail.catalog?.evaluation && <details className="dsh-package-assessment"><summary><ChevronRight size={14} strokeWidth={1.9} className="dsh-disclosure-chevron" aria-hidden="true" /><span>质量评估</span></summary><div className="dsh-package-assessment-list">{Object.entries(detail.catalog.evaluation).filter(([key]) => evaluationNames[key]).map(([key, value]: [string, any]) => <section key={key}><h3>{evaluationNames[key]} <EvaluationLevel value={value} /></h3><p translate="no">{value.reason}</p></section>)}</div></details>}
       {packageAction === 'view' && installation}
     </section>}
     </PackageDialog>}

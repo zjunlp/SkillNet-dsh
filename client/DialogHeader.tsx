@@ -2,7 +2,7 @@ import type { ReactNode } from 'react'
 import { X } from 'lucide-react'
 
 export function DialogHeader({ id, title, subtitle, onClose, closeLabel = '关闭', disabled = false }: {
-  id: string, title: string, subtitle?: ReactNode, onClose: () => void, closeLabel?: string, disabled?: boolean,
+  id: string, title: ReactNode, subtitle?: ReactNode, onClose: () => void, closeLabel?: string, disabled?: boolean,
 }) {
   return <header className="dsh-dialog-header dsh-package-dialog-header">
     <div><h2 id={id}>{title}</h2>{subtitle && <p>{subtitle}</p>}</div>

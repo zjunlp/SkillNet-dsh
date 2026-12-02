@@ -906,7 +906,7 @@ test('graph builds require embeddings while automatic routing still works before
   assert.equal((await f.workspace.getTask(task.id)).status, 'completed');
   const analyze = retrievalMode => f.workspace.start({ action: 'analyze', retrievalMode, libraryId: f.item.id });
   for (const mode of [undefined, 'auto', 'vector']) await assert.rejects(analyze(mode), { code: 'EMBEDDING_REQUIRED' });
-  await assert.rejects(analyze('model'), /不再支持无向量/);
+  await assert.rejects(analyze('model'), /建图仅支持自动或向量检索模式/);
   assert.ok(!f.requests.some(item => ['analyze', 'analysis-plan'].includes(item.action)));
   f.graph(null);
   const route = await f.workspace.start({ action: 'route', retrievalMode: 'auto', libraryId: f.item.id, query: 'CSV' });

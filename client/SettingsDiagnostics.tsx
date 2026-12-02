@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { api } from './api'
+import { translateUI } from './i18n'
 
 type Check = 'environment' | 'catalog' | 'github' | 'embedding' | 'llm'
 type Result = { ok: boolean, message?: string, ms?: number, remaining?: number, limit?: number, authenticated?: boolean,
@@ -10,12 +11,12 @@ const free: Check[] = ['environment', 'catalog', 'github']
 
 export function DiagnosticResults({ results }: { results: Results }) {
   const items = (Object.entries(results) as [Check, Result][]).map(([key, row]) => {
-    if (!row.ok) return `${names[key]}：${row.message || '检查未完成。'}`
+    if (!row.ok) return [translateUI(names[key]), translateUI(row.message || '检查未完成。')].join(' / ')
     if (key === 'environment') return `Python ${row.pythonVersion} / SkillNet ${row.sdkVersion}${row.venv ? '（虚拟环境）' : ''}`
-    if (key === 'github') return `GitHub ${row.authenticated ? '' : '匿名'}配额 ${row.remaining} / ${row.limit}`
+    if (key === 'github') return row.authenticated ? `GitHub 剩余配额 ${row.remaining} / ${row.limit}` : `GitHub 匿名请求剩余配额 ${row.remaining} / ${row.limit}`
     return `${names[key]}正常（${row.ms} ms${row.dimensions ? `，${row.dimensions} 维` : ''}）`
   })
-  return items.length ? <p className="dsh-diagnostic-results" role="status" title={results.environment?.python}>{items.join(' · ')}</p> : null
+  return items.length ? <p className="dsh-diagnostic-results" role="status" title={results.environment?.python}>{items.map(translateUI).join(' · ')}</p> : null
 }
 
 export function DiagnosticCheck({ kind, disabled, compact = false }: { kind: 'network' | 'embedding' | 'llm', disabled: boolean, compact?: boolean }) {
@@ -41,7 +42,7 @@ export function DiagnosticCheck({ kind, disabled, compact = false }: { kind: 'ne
     <div className="dsh-diagnostic-action">
       {busy ? <><span role="status">正在检查…</span> <button type="button" onClick={() => {
         request.current?.abort(); request.current = null; setBusy(false)
-      }}>取消</button></> : <button type="button" disabled={disabled} title={kind === 'network' ? undefined : '调用已保存的接口发送一次测试请求'}
+      }}>取消</button></> : <button type="button" disabled={disabled} title={kind === 'network' ? undefined : '向已保存的接口发送一次测试请求'}
         onClick={() => void run()}>{kind === 'network' ? '检查网络与配额' : '测试连接'}</button>}
     </div>
     {error && <p className="dsh-diagnostic-error" role="alert">{error}</p>}

@@ -122,14 +122,17 @@ export function createRuntimeSetup(subprocess, config = {}, { root = packageRoot
     const [{ info, available }, uvFound] = await Promise.all([select(candidates, signal), uvAvailable(signal)]);
     if (info) detected = { key: JSON.stringify(candidates), python: info.path };
     const canInstall = !override && (supported(available?.version) || uvFound);
-    let reason;
+    let reason, guidance;
     if (!info) {
       if (override && supported(available?.version)) reason = `指定的环境中未检测到可用的 SkillNet SDK ${expectedSdkVersion}。`;
-      else if (!canInstall) reason = '未检测到 Python 3.10 或更高版本。';
+      else if (!canInstall) {
+        reason = '未检测到可用的 Python 环境。';
+        guidance = 'SkillNet 需要 Python 3.10 或更高版本。安装或更新 Python 后，点击「重新检测」。';
+      }
       else reason = '需要安装 SkillNet Python 依赖。';
     }
     return { ready: Boolean(info), canInstall, pythonFound: available?.path ?? null, pythonVersion: available?.version ?? null, uvFound, venvExists,
-      sdkVersion: (info ?? available)?.sdk ?? null, expectedSdkVersion, ...(reason && { reason }), overridden: override };
+      sdkVersion: (info ?? available)?.sdk ?? null, expectedSdkVersion, ...(reason && { reason }), ...(guidance && { guidance }), overridden: override };
   }
   function status(signal) {
     const work = detect(signal);
@@ -154,7 +157,7 @@ export function createRuntimeSetup(subprocess, config = {}, { root = packageRoot
       const signal = AbortSignal.any([current.controller.signal, timeout]);
       const log = line => { current.logs.push(line); if (current.logs.length > 50) current.logs.shift(); };
       const before = await detect(signal);
-      if (!before.ready && !before.canInstall) throw new Error(before.reason);
+      if (!before.ready && !before.canInstall) throw new Error(before.guidance ?? before.reason);
       job = current;
       current.done = (async () => {
         let generation, lastInstallError, published = false;

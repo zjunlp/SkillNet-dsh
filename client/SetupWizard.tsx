@@ -8,6 +8,7 @@ export type RuntimeStatus = {
   ready: boolean
   canInstall: boolean
   reason?: string
+  guidance?: string
 }
 type Job = { id: string, status: 'running' | 'cancelling' | 'completed' | 'cancelled' | 'failed', logs: string[], error?: string }
 const running = (job: Job | null) => job?.status === 'running' || job?.status === 'cancelling'
@@ -151,7 +152,10 @@ export function SetupWizard({ report, onRefresh }: { report: RuntimeStatus, onRe
       </> : <>
         <div className="dsh-setup-missing" role="status">
           <AlertCircle size={16} aria-hidden="true" />
-          <span>{report.reason}</span>
+          <div>
+            <strong>{report.reason}</strong>
+            {report.guidance && <small>{report.guidance}</small>}
+          </div>
         </div>
         <div className="dsh-setup-actions">
           <button type="button" className="primary-button" disabled={busy} onClick={() => void recheck()}>

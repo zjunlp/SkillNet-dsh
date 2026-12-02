@@ -758,12 +758,16 @@ body[data-ds-dark-theme] .skillnet-shell .dsh-setup-card {
 .skillnet-shell .dsh-setup-header p { margin: 0; font-size: 13.5px; line-height: 1.65; color: var(--sn-dialog-secondary); }
 
 .skillnet-shell .dsh-setup-missing {
-  display: flex; align-items: center; gap: 8px; padding: 11px 13px;
+  display: flex; align-items: flex-start; gap: 8px; padding: 11px 13px;
   border: 1px solid color-mix(in srgb, var(--sn-amber) 32%, var(--sn-dialog-border));
   border-radius: 10px; background: var(--sn-amber-bg); color: var(--sn-dialog-text);
   font-size: 13px; line-height: 1.5;
 }
-.skillnet-shell .dsh-setup-missing > svg { flex: none; color: var(--sn-amber); }
+.skillnet-shell .dsh-setup-missing > svg { flex: none; margin-top: 2px; color: var(--sn-amber); }
+.skillnet-shell .dsh-setup-missing strong { font-weight: 600; }
+.skillnet-shell .dsh-setup-missing small {
+  display: block; margin-top: 3px; font-size: 12.5px; line-height: 1.6; color: var(--sn-dialog-secondary);
+}
 
 .skillnet-shell .dsh-setup-field { display: grid; gap: 8px; }
 .skillnet-shell .dsh-setup-field-label { font-size: 13px; font-weight: 550; color: var(--sn-dialog-text); }

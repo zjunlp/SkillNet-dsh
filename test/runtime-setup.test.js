@@ -63,10 +63,13 @@ test('Python 3.9 requires a new interpreter unless uv can provide it', async t =
     assert.equal(status.pythonVersion, '3.9.6');
     assert.equal(status.canInstall, uv);
     if (uv) {
+      assert.equal(status.guidance, undefined);
       const job = await f.setup.start({ confirmed: true });
       assert.equal((await f.eventually(job.id)).status, 'completed');
       assert.ok(f.commands.some(([cmd, verb, , flag, version]) => cmd === 'uv' && verb === 'venv' && flag === '--python' && version === '3.12'));
     } else {
+      assert.equal(status.reason, '未检测到可用的 Python 环境。');
+      assert.match(status.guidance, /Python 3\.10 或更高版本.*重新检测/);
       await assert.rejects(f.setup.start({ confirmed: true }), /Python 3\.10/);
       assert.equal(f.setup.progress(), null);
       assert.ok(f.commands.every(command => command.includes('-c')));

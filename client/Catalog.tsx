@@ -355,7 +355,7 @@ export function Catalog({ preview, target, clearPreview, onUseSkill, active = tr
         </div>}
         <footer className="dsh-catalog-footer">
           {Object.keys(skill.evaluation || {}).some(key => evaluationNames[key]) && <details className="dsh-catalog-assessment">
-            <summary><ListChecks size={14} aria-hidden="true" /><span>目录已有评估</span><ChevronDown size={14} aria-hidden="true" /></summary>
+            <summary><ListChecks size={14} aria-hidden="true" /><span>质量评估</span><ChevronDown size={14} aria-hidden="true" /></summary>
             <div className="dsh-evaluation">{Object.entries(skill.evaluation).filter(([key]) => evaluationNames[key]).map(([key, value]) => <span key={key}>{evaluationNames[key]} <EvaluationLevel value={value as string | { level?: string }} /></span>)}</div>
           </details>}
           <div className="dsh-catalog-actions"><button type="button" aria-disabled={busy} onClick={() => void inspect(skill, copies)}>{copies.length ? '查看已安装' : '查看'}</button><button type="button" className="dsh-catalog-download" aria-disabled={busy} onClick={() => void inspect(skill, copies, 'download')}>{copies.length ? '安装' : '下载'}</button></div>
@@ -414,7 +414,7 @@ export function Catalog({ preview, target, clearPreview, onUseSkill, active = tr
         {injectionDetails && location?.file === 'SKILL.md' ? <PackageSource source={detail.source} file="SKILL.md" line={location.line} /> : <pre>{detail.source}</pre>}
         <details open={injectionDetails && location?.file !== 'SKILL.md' && Boolean(location) ? true : undefined}><summary><ChevronRight size={14} strokeWidth={1.9} className="dsh-disclosure-chevron" aria-hidden="true" /><span>技能包文件</span></summary>{packageFiles}</details>
       </>}
-      {detail.catalog?.evaluation && <details className="dsh-package-assessment"><summary><ChevronRight size={14} strokeWidth={1.9} className="dsh-disclosure-chevron" aria-hidden="true" /><span>目录已有评估</span></summary><div className="dsh-package-assessment-list">{Object.entries(detail.catalog.evaluation).filter(([key]) => evaluationNames[key]).map(([key, value]: [string, any]) => <section key={key}><h3>{evaluationNames[key]} <EvaluationLevel value={value} /></h3><p>{value.reason}</p></section>)}</div></details>}
+      {detail.catalog?.evaluation && <details className="dsh-package-assessment"><summary><ChevronRight size={14} strokeWidth={1.9} className="dsh-disclosure-chevron" aria-hidden="true" /><span>质量评估</span></summary><div className="dsh-package-assessment-list">{Object.entries(detail.catalog.evaluation).filter(([key]) => evaluationNames[key]).map(([key, value]: [string, any]) => <section key={key}><h3>{evaluationNames[key]} <EvaluationLevel value={value} /></h3><p>{value.reason}</p></section>)}</div></details>}
       {packageAction === 'view' && installation}
     </section>}
     </PackageDialog>}

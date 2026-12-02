@@ -843,7 +843,7 @@ try {
     await cards.first().waitFor();
     if (!off('m7')) {
       assert.equal(await cards.count(), 7);
-      await cards.first().getByText('目录已有评估', { exact: true }).click();
+      await cards.first().getByText('质量评估', { exact: true }).click();
       await cards.first().getByText('373k', { exact: true }).waitFor();
       await variants('m7-discover', panel);
     } else {

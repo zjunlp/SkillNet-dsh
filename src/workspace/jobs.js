@@ -73,7 +73,9 @@ export function createWorkspaceJobs(ctx, { root, run, library, hostModel, connec
     const task = await taskStatus(await taskStore.get(id, owner));
     if (task.action === 'create' && task.result?.drafts) {
       for (const draft of task.result.drafts) {
-        if (draft.previewId) Object.assign(draft, await library.readDraft(draft.previewId));
+        if (!draft.previewId) continue;
+        try { Object.assign(draft, await library.readDraft(draft.previewId)); }
+        catch (error) { draft.previewError = error.message; }
       }
     }
     return task;
@@ -182,7 +184,6 @@ export function createWorkspaceJobs(ctx, { root, run, library, hostModel, connec
       }
     }
     if (staged) {
-      request.path = (await library.stagedPackage(args.previewId, execution.signal)).path;
       request.previewId = args.previewId;
     } else if (action === 'evaluate') {
       const data = await configured({ action: 'local-library', sourcePath: item.sourcePath, indexPath: item.indexPath }, execution.signal);
@@ -346,7 +347,12 @@ export function createWorkspaceJobs(ctx, { root, run, library, hostModel, connec
     const lock = action === 'analyze' ? pathKey(item.indexPath) : null;
     if (lock && locks.has(lock)) throw new Error('这个技能库正在建图。');
     if (lock) locks.add(lock);
+    let releasePreview;
     try {
+      if (request.previewId !== undefined) {
+        releasePreview = await library.previews.retain(request.previewId);
+        request.path = (await library.stagedPackage(request.previewId, execution.signal)).path;
+      }
       let relationHost = lock ? host : null;
       if (relationHost && !request.retrySnapshot) {
         relationHost = (await hostModel.forRelationReview?.(host, execution.signal)) ?? host;
@@ -444,6 +450,7 @@ export function createWorkspaceJobs(ctx, { root, run, library, hostModel, connec
               }
               try { await taskStore.write(record); }
               finally {
+                releasePreview?.();
                 if (analysis) activeAnalysis.delete(record.id);
                 if (lock) locks.delete(lock);
               }
@@ -462,7 +469,7 @@ export function createWorkspaceJobs(ctx, { root, run, library, hostModel, connec
       });
       await initialized.promise;
       return { id, action, status: 'running' };
-    } catch (error) { if (lock) locks.delete(lock); throw error; }
+    } catch (error) { releasePreview?.(); if (lock) locks.delete(lock); throw error; }
   }
   async function publish(args, signal) {
     return publishDraft(async () => {

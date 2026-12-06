@@ -70,6 +70,7 @@ export function apply(ctx, config = {}) {
   const run = (request, signal) => workspace.configured(request, signal);
   const native = nativeSkills(ctx);
   const library = createLibrary(run, native, config);
+  ctx.effect(() => library.previews.maintain(error => ctx.logger?.warn(`SkillNet 无法清理预览缓存：${error.message}`)));
   let updateHost;
   const updater = createPluginUpdate({
     home: library.home, host: () => updateHost,
@@ -171,6 +172,7 @@ export function apply(ctx, config = {}) {
         ...(discoverAndDialogPolish && { diverseBrowse: true, category }) }, signal);
     },
     inspect: (args, signal) => library.prepare(args, signal),
+    'preview-touch': args => library.previews.renew(args.previewId),
     'preview-local': (args, signal) => workspace.previewLocal(args, signal),
     'quick-skills': (args, signal) => workspace.quickSkills(args, signal),
     'quick-match': (args, signal) => workspace.quickMatch(args, signal),

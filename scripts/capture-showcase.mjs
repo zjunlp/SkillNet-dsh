@@ -341,7 +341,7 @@ try {
       if (route.request().postDataJSON().cancel) setupStatus = 'cancelled';
       if (setupStatus === 'running' && setupAttempts > 1 && ++setupPolls > 1) setupStatus = 'completed';
       return route.fulfill({ json: { ok: true, data: { id: 'fixture-bootstrap', status: setupStatus,
-        logs: ['正在创建 Python 虚拟环境…', '正在安装依赖…', setupStatus === 'completed' ? 'Python 环境已就绪。' : '正在核对 SkillNet SDK 版本…'] } } });
+        logs: ['正在创建 Python 虚拟环境…', '正在安装依赖…', setupStatus === 'completed' ? 'Python 环境已就绪。' : '正在验证 SkillNet SDK 和依赖组件…'] } } });
     }
     if (runtimeMissing && action === 'status' && setupStatus === 'completed') {
       return route.fulfill({ json: { ok: true, data: { ready: true, sdkVersion: '0.1.5' } } });

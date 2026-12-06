@@ -149,6 +149,20 @@ export function Catalog({ preview, target, clearPreview, onUseSkill, active = tr
   }, [preview])
   const previewId = detail?.validation.valid ? detail.previewId : null
   useEffect(() => { setLocation(null); setPackageTab('read'); setCopyStatus(''); setEditing(false) }, [detail?.name, detail?.installationId, detail?.previewId])
+  useEffect(() => {
+    if (!packageOpen || !previewId || detail.draft) return
+    const controller = new AbortController()
+    // Renew long-lived dialogs; a closed or disconnected panel expires on its own.
+    const interval = 12 * 60 * 60_000
+    let lastRenewed = Date.now()
+    const renew = () => {
+      if (Date.now() - lastRenewed < interval) return
+      void api('preview-touch', { previewId }, controller.signal).then(() => { lastRenewed = Date.now() }).catch(() => {})
+    }
+    const timer = window.setInterval(renew, interval)
+    window.addEventListener('focus', renew)
+    return () => { controller.abort(); clearInterval(timer); window.removeEventListener('focus', renew) }
+  }, [packageOpen, previewId, detail?.draft])
   const conversation = preview?.conversation as SkillDraftTarget | undefined
   const forConversation = Boolean(conversation)
   const onlyPersonal = forConversation || personalOnly

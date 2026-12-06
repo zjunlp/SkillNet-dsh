@@ -58,7 +58,7 @@
 
 1. 在 DSH 中打开 **插件 → 添加插件**，输入 `skillnet-dsh`（或本地插件目录的绝对路径）。
 2. 点击 **立即启用**，随后从左侧栏进入 **SkillNet**。
-3. 首次打开 **初始化 SkillNet** 时，向导会检测运行环境。环境就绪后，选择下载源并点击 **开始安装**。若提示缺少 Python，请在本机准备好 Python 3.10 或更高版本，再点击 **重新检测**。
+3. 首次打开 **初始化 SkillNet** 时，向导会检测运行环境。若已有兼容的 Python 但缺少依赖，选择下载源并点击 **开始安装**。若提示缺少 Python，请在本机准备好 Python 3.10 或更高版本，再点击 **重新检测**。
 
 <div align="center">
   <img src="./docs/screenshots/v07/setup-light.png" alt="首次使用初始化向导" width="460">
@@ -127,7 +127,7 @@ npm pack
 
 **发现** 页从 SkillNet 官方目录加载技能，默认按仓库星标浏览。输入技能名或术语可用**关键词**检索，结果默认按相关度排序，也可选星标或最近更新。用一句话描述任务时可切换到**语义**检索，按相似度排序，默认阈值为 0.70。浏览和两种检索都按每页 18 项展示。语义检索一次最多返回 100 项，翻页时直接展示本次检索的结果。
 
-- **预览与安装**。选择 **查看** 可阅读技能说明、`SKILL.md` 源码、附带文件和已有的质量评估。选择 **安装**，再选择目标技能库并 **确认安装**。
+- **预览与安装**。选择 **查看** 可阅读技能说明、`SKILL.md` 源码、附带文件和已有的质量评估。选择 **安装**，再选择目标技能库并 **确认安装**。普通预览缓存会在闲置七天后自动清理。
 - **恢复技能**：卸载后的技能可在 **管理 → 已移除技能** 中恢复。
 
 <img src="./docs/screenshots/v07/discover-light.png" alt="发现页公开技能目录" width="100%">
@@ -138,7 +138,7 @@ npm pack
 
 遇到值得复用的工作流或参考资料，可以在 **创建** 页从 **描述需求**、**DSH 对话**、**任务记录**、**文档**（Markdown / TXT / DOCX / PPTX / PDF）或 **GitHub 仓库** 生成技能草稿。
 
-安装前可在弹窗内直接编辑 `SKILL.md`。点击 **评估草稿** 可查看安全性、完整性、可执行性、成本意识和可维护性五项评级。评估时发现的风险提示会列在报告里。也可以在技能列表右上角点击 **批量评估**，评估整个技能库。
+安装前可在弹窗内直接编辑 `SKILL.md`。保存后可从同一条创建记录继续编辑、评估或安装该版本。点击 **评估草稿** 可查看安全性、完整性、可执行性、成本意识和可维护性五项评级。评估时发现的风险提示会列在报告里。也可以在技能列表右上角点击 **批量评估**，评估整个技能库。
 
 <table>
   <tr>
@@ -195,7 +195,7 @@ npm pack
 ## 模型与数据
 
 - **模型复用**：使用 DSH 默认模型，也可选择某个对话的模型，无需另填模型 API 密钥。
-- **接口地址与模型名称**。首次配置时输入框为空。已保存或通过 SDK 配置的值会显示在对应字段中。自定义分析模型仅配置了密钥时，字段下方会注明 SDK 实际使用的默认值。
+- **接口地址与模型名称**。首次配置时输入框为空。已保存或通过 SDK 配置的值会显示在对应字段中。自定义分析模型仅配置了密钥时，字段下方会注明 SDK 实际使用的默认值。切换到另一模型服务时，请填写该服务的密钥。
 - **向量模型**用于建图和基于图谱的路由检索。首次点击 **建图 / 更新图谱** 时，填写服务的基础地址（如 `https://example.com/v1`）和模型名称。免密服务可将密钥留空。连接验证成功后，SkillNet 会保存配置并继续建图。发现、安装、创建、评估以及未建图时的自动路由均不依赖向量模型。
 - **凭据与本地文件**：所有密钥均保存在 DSH 凭据服务中。断开技能库或卸载插件不会删除你本地的技能文件与分析数据。
 
@@ -299,7 +299,7 @@ A small folder of `SKILL.md` files is easy to maintain by hand. Once your collec
 
 1. Open **Plugins → Add plugin** in DSH and enter `skillnet-dsh` (or the absolute path to a local checkout).
 2. Enable the plugin and open **SkillNet** from the sidebar.
-3. On first open, **Set up SkillNet** checks the runtime. Once it is ready, choose a download source and select **Start setup**. If Python is missing, prepare Python 3.10 or later on this computer, then select **Check again**.
+3. On first open, **Set up SkillNet** checks the runtime. If a compatible Python is available but the required packages are missing, choose a download source and select **Start setup**. If Python is missing, prepare Python 3.10 or later on this computer, then select **Check again**.
 
 <details>
 <summary>Build from source or reuse an existing Python environment</summary>
@@ -333,11 +333,11 @@ On first launch, SkillNet connects to your DSH personal skill folder (**My Libra
 #### 3. Discover, Install & Restore Public Skills
 
 - Browse the official SkillNet catalog by repository stars or use **Keyword** to search for a skill name or term. Keyword results default to relevance and can also be sorted by stars or recent updates. Choose **Semantic** for a task description to see results in similarity order with a default threshold of 0.70. Browsing and both search modes show 18 results per page. Semantic search retrieves up to 100 matches and pages through them locally.
-- Click **View** to inspect formatted instructions, raw `SKILL.md`, bundled scripts, and catalog evaluations before installing. Select **Install**, choose a library, and select **Confirm installation**. Recover removed packages from **Manage → Removed skills**.
+- Click **View** to inspect formatted instructions, raw `SKILL.md`, bundled scripts, and catalog evaluations before installing. Select **Install**, choose a library, and select **Confirm installation**. Ordinary previews expire after seven days of inactivity. Recover removed packages from **Manage → Removed skills**.
 
 #### 4. Author New Skills & Evaluate Quality
 
-- Generate editable `SKILL.md` drafts from prompts, DSH conversations, task logs, documents (Markdown / TXT / DOCX / PPTX / PDF), or GitHub repositories.
+- Generate editable `SKILL.md` drafts from prompts, DSH conversations, task logs, documents (Markdown / TXT / DOCX / PPTX / PDF), or GitHub repositories. Reopen the creation record to edit, evaluate, or install the saved draft.
 - Run a quality evaluation for one skill or use **Batch evaluation** for a library. The report covers *Safety*, *Completeness*, *Executability*, *Cost Awareness*, and *Maintainability*, and includes any findings from the evaluation scan.
 
 #### 5. Usage & Settings
@@ -351,7 +351,7 @@ On first launch, SkillNet connects to your DSH personal skill folder (**My Libra
 ### Models & Data
 
 - **Host model reuse**: Uses the DSH default model or the model of a selected conversation without a separate model API key.
-- **Endpoint URLs and model names**. These fields start empty and display values saved in the plugin or supplied through the SDK. If only an analysis API key is set, a note beneath each field shows the default the SDK will use.
+- **Endpoint URLs and model names**. These fields start empty and display values saved in the plugin or supplied through the SDK. If only an analysis API key is set, a note beneath each field shows the default the SDK will use. When switching model services, enter the key for the new service.
 - **Embedding model**: SkillNet uses this model to build relationship graphs and retrieve skills when routing with a graph. On first use, choose **Build / Update graph** and enter the base URL (for example, `https://example.com/v1`) and model name. Leave the API key blank for a service that allows anonymous requests. After a successful connection test, SkillNet saves the settings and continues building the graph. Discovery, installation, authoring, evaluation, and routing without a graph work without an embedding model.
 - **Credentials & local files**: Secrets are stored only in the DSH credential service. Disconnecting a library or uninstalling the plugin never deletes your local skill files or analysis data.
 

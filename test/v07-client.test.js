@@ -285,8 +285,8 @@ test('M13 wizard describes missing dependencies and its gate skips the status re
   assert.match(ready, /开始安装/);
   assert.match(ready, /国内镜像/);
   assert.doesNotMatch(ready, /重新检测|uv|代理/);
-  const configured = render({ reason: '指定的环境中未检测到可用的 SkillNet SDK 0.1.5。' });
-  assert.match(configured, /未检测到可用的 SkillNet SDK 0\.1\.5/);
+  const configured = render({ reason: '指定的 Python 环境缺少可用的 SkillNet 依赖。' });
+  assert.match(configured, /指定的 Python 环境缺少可用的 SkillNet 依赖/);
   assert.doesNotMatch(configured, /未检测到可用的 Python|安装或更新 Python|开始安装/);
   const calls = [];
   t.mock.method(globalThis, 'fetch', async url => {

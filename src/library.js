@@ -5,6 +5,7 @@ import { createHash, randomUUID } from 'node:crypto';
 import { setTimeout } from 'node:timers/promises';
 import { samePath } from './library-paths.js';
 import { createMutationQueue, writeJsonAtomic } from './storage.js';
+import { createPreviewCache } from './preview-cache.js';
 import { resolveDshHome } from './runtime-paths.js';
 
 const validId = value => typeof value === 'string' && /^[0-9a-f-]{36}$/.test(value);
@@ -111,6 +112,7 @@ export function createLibrary(run, skills, config = {}) {
   const home = resolveDshHome(config);
   const data = join(home, 'skillnet');
   const mutate = createMutationQueue();
+  const previews = createPreviewCache(home, mutate);
   async function createManaged(name) {
     const id = randomUUID();
     const root = await directory(home, 'skillnet', 'libraries');
@@ -335,7 +337,7 @@ export function createLibrary(run, skills, config = {}) {
   async function stagedPackage(id, signal) {
     const record = await load('previews', id);
     if (record.id !== id || !validName(record.name)) throw new Error('技能预览无效，请重新预览。');
-    const path = join(data, 'staging', id, record.name);
+    const path = join(await realpath(home), 'skillnet', 'staging', id, record.name);
     signal?.throwIfAborted();
     if (!samePath(path, await realpath(path)) || !(await lstat(path)).isDirectory()) {
       throw new Error('技能预览目录已改变，请重新预览。');
@@ -345,13 +347,12 @@ export function createLibrary(run, skills, config = {}) {
   async function install(args, signal) {
     return mutate(async () => {
       signal?.throwIfAborted();
-      const preview = await load('previews', args.previewId);
-      if (!validName(preview.name)) throw new Error('技能名称无效。');
+      const { path: source, record: preview } = await stagedPackage(args.previewId, signal);
+      await previews.touch(args.previewId);
       if (!['user', 'project', 'managed'].includes(args.scope)) throw new Error('请选择技能安装位置。');
       const project = args.scope === 'project' ? await projectRoot(args.projectPath) : null;
       const parent = await installRoot({ scope: args.scope, projectRoot: project, managedId: args.managedId, sourcePath: args.sourcePath });
       const destination = join(parent, preview.name);
-      const source = join(data, 'staging', preview.id, preview.name);
       let origin;
       if (preview.origin) {
         const { libraryId, skillId, version, sourcePath } = preview.origin;
@@ -424,9 +425,16 @@ export function createLibrary(run, skills, config = {}) {
     return { ...await run({ action: 'check', path }, signal), catalog: record.catalog, url: record.url, installationId: record.id, native: await verify(record, signal), record };
   }
   async function file(args, signal) {
-    const record = args.previewId ? await load('previews', args.previewId) : await installation(args.id);
-    if (!args.previewId && record.state !== 'installed') throw new Error('技能已移除，请先恢复。');
-    const path = args.previewId ? join(data, 'staging', record.id, record.name) : await recordPath(record);
+    if (args.previewId) {
+      const release = await previews.retain(args.previewId);
+      try { return await readPackageFile((await stagedPackage(args.previewId, signal)).path, args, signal); }
+      finally { release(); }
+    }
+    const record = await installation(args.id);
+    if (record.state !== 'installed') throw new Error('技能已移除，请先恢复。');
+    return readPackageFile(await recordPath(record), args, signal);
+  }
+  async function readPackageFile(path, args, signal) {
     const invalid = () => new Error('请选择技能包内的文件。');
     if (typeof args.file !== 'string' || !args.file || args.file.includes('\0')) throw invalid();
     signal?.throwIfAborted();
@@ -491,7 +499,7 @@ export function createLibrary(run, skills, config = {}) {
     signal?.throwIfAborted();
     const checked = origin ? null : await run({ action: 'check', path }, signal);
     const name = checked?.name ?? basename(path);
-    if (!validName(name) || (checked && !checked.validation.valid)) throw new Error('草稿未通过官方结构校验。');
+    if (!validName(name) || (!draft && checked && !checked.validation.valid)) throw new Error('草稿未通过官方结构校验。');
     if (origin && (!validOrigin(origin) || origin.skillId !== name)) throw new Error('来源技能标识无效。');
     const sourcePath = join(path, 'SKILL.md');
     const provenance = origin && {
@@ -507,7 +515,7 @@ export function createLibrary(run, skills, config = {}) {
         throw new Error('来源技能包在预览期间已改变，请重新预览。');
       }
       const detail = checked || await run({ action: 'check', path: staged }, signal);
-      if (detail.name !== name || !detail.validation.valid) throw new Error('来源技能未通过官方结构校验。');
+      if (detail.name !== name || (!draft && !detail.validation.valid)) throw new Error('来源技能未通过官方结构校验。');
       signal?.throwIfAborted();
       await save('previews', id, { id, url: null, name, catalog: null, preparedAt: new Date().toISOString(),
         ...(provenance && { origin: provenance }), ...(draft && { draft }) });
@@ -543,7 +551,7 @@ export function createLibrary(run, skills, config = {}) {
       return { ...detail, previewId: record.id, draft: true };
     });
   }
-  return { home, createManaged, prepare, prepareLocal, readDraft, stagedPackage, sourcePackageVersion, resolveRouteSkill, install, list, inspectInstalled, file, editDraft,
+  return { home, previews, createManaged, prepare, prepareLocal, readDraft, stagedPackage, sourcePackageVersion, resolveRouteSkill, install, list, inspectInstalled, file, editDraft,
     remove, restore,
     verify: async (args, signal) => verify(await installation(args.id), signal, true, args.cwd) };
 }

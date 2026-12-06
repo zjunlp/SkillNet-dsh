@@ -523,7 +523,6 @@
     "正在读取设置…": "Loading settings…",
     "正在读取使用情况…": "Loading usage…",
     "正在更新…": "Updating…",
-    "正在核对 SkillNet SDK 版本…": "Checking the SkillNet SDK version…",
     "正在检查…": "Checking…",
     "正在评估…": "Evaluating…",
     "正在取消…": "Cancelling…",
@@ -705,7 +704,6 @@
     "初始化 SkillNet": "Set up SkillNet",
     "未检测到可用的 Python 环境。": "No compatible Python environment found.",
     "SkillNet 需要 Python 3.10 或更高版本。安装或更新 Python 后，点击「重新检测」。": "SkillNet requires Python 3.10 or later. After installing or updating Python, select Check again.",
-    "指定的环境中未检测到可用的 SkillNet SDK {0}。": "SkillNet SDK {0} was not found or could not be loaded in the configured environment.",
     "SkillNet 会在独立环境中安装所需组件。": "SkillNet will install its dependencies in an isolated environment.",
     "正在检测…": "Checking…",
     "重新检测": "Check again",
@@ -1015,6 +1013,14 @@
     "可添加到草稿": "Can be added to a draft",
     "无法添加到草稿": "Cannot be added to a draft",
     "助手可直接调用": "The assistant can use this skill directly",
-    "助手无法直接调用": "The assistant cannot use this skill directly"
+    "助手无法直接调用": "The assistant cannot use this skill directly",
+    "正在验证 SkillNet SDK 和依赖组件…": "Verifying the SkillNet SDK and required packages…",
+    "未能加载所需版本的 SkillNet SDK 或依赖组件。": "Could not load the required SkillNet SDK version or its dependencies.",
+    "指定的 Python 环境缺少可用的 SkillNet 依赖。": "The configured Python environment is missing required SkillNet packages.",
+    "请在该环境中安装 skillnet-ai[ui,graph,dsh]=={0}，然后点击「重新检测」。": "Install skillnet-ai[ui,graph,dsh]=={0} in that environment, then select Check again.",
+    "草稿已被其他窗口修改。请复制当前编辑内容，重新打开草稿后再保存。": "The draft was changed in another window. Copy your edits and reopen the draft before saving.",
+    "草稿记录无效。": "The draft record is invalid.",
+    "保存 API 密钥前，请填写对应的模型接口地址。": "Enter the model endpoint URL before saving its API key.",
+    "预览缓存目录包含链接。": "The preview cache directory contains a symbolic link."
   }
 }

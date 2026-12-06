@@ -315,6 +315,7 @@ export function TaskList({
       {detail.result?.drafts?.map((draft: any) => <article className="dsh-create-draft" key={draft.name}>
         <h3 translate="no">{draft.metadata?.name || draft.name}</h3>
         {typeof draft.metadata?.description === 'string' && <p translate="no">{draft.metadata.description}</p>}
+        {draft.previewError && <p role="alert">{draft.previewError}</p>}
         <div className="dsh-create-draft-footer">
           {draft.validation?.valid === false && <span className="dsh-create-invalid">结构校验未通过</span>}
           <div className="dsh-create-draft-actions">

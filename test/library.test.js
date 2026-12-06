@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { cp, lstat, mkdir, mkdtemp, readFile, rename, rm, symlink, writeFile } from 'node:fs/promises';
+import { cp, lstat, mkdir, mkdtemp, readFile, rename, rm, symlink, utimes, writeFile } from 'node:fs/promises';
 import { homedir, tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { spawnSync } from 'node:child_process';
@@ -109,6 +109,72 @@ test('M12 keeps draft editing in staging and only installs a valid updated draft
   const record = await f.library.install({ previewId: draft.previewId, scope: 'user' });
   assert.equal(await readFile(join(record.path, 'SKILL.md'), 'utf8'), content);
   assert.equal(await readFile(join(f.source, 'SKILL.md'), 'utf8'), draft.source);
+});
+
+test('cache maintenance after restart reclaims expired previews and preserves installed, edited and active packages', async t => {
+  const f = await fixture(t);
+  const metadata = id => join(f.home, 'skillnet', 'previews', id + '.json');
+  const staging = id => join(f.home, 'skillnet', 'staging', id);
+  const old = new Date(Date.now() - 8 * 86_400_000);
+  const expire = id => utimes(metadata(id), old, old);
+  const ordinary = () => f.library.prepare({ url: 'fixture://source' }).then(value => value.previewId);
+  const [expired, fresh, viewing] = await Promise.all([ordinary(), ordinary(), ordinary()]);
+  const installed = await f.library.install({ previewId: expired, scope: 'user' });
+  const { previewId: draft } = await f.library.prepareLocal(f.source, undefined, undefined, { draft: true });
+  const legacy = (await f.library.prepareLocal(f.source)).previewId;
+  const cache = createLibrary(f.run, f.skills, { dshHome: f.home }).previews;
+  const leases = await Promise.all([cache.retain(viewing), cache.retain(viewing)]);
+  const prune = () => cache.prune(error => { throw error; });
+  await Promise.all([expired, viewing, draft, legacy].map(expire));
+  leases[0]();
+  await prune();
+  for (const path of [metadata(expired), staging(expired)]) await assert.rejects(lstat(path), { code: 'ENOENT' });
+  for (const id of [viewing, fresh, draft, legacy]) {
+    assert.ok((await lstat(metadata(id))).isFile());
+    assert.ok((await lstat(staging(id))).isDirectory());
+  }
+  assert.equal((await f.library.file({ id: installed.id, file: 'scripts/helper.txt' })).text, 'original helper');
+  leases[1]();
+  await prune();
+  await assert.rejects(lstat(staging(viewing)), { code: 'ENOENT' });
+  const linked = await ordinary();
+  await expire(linked);
+  await rename(staging(linked), staging(linked) + '-saved');
+  await symlink(f.source, staging(linked), process.platform === 'win32' ? 'junction' : 'dir');
+  await prune();
+  assert.ok((await lstat(staging(linked))).isSymbolicLink());
+  assert.equal(await readFile(join(f.source, 'scripts/helper.txt'), 'utf8'), 'original helper');
+});
+
+test('preview and install accept a DSH home reached through a directory alias', async t => {
+  const f = await fixture(t);
+  await mkdir(f.home);
+  const alias = join(f.root, 'profile-link');
+  await symlink(f.home, alias, process.platform === 'win32' ? 'junction' : 'dir');
+  const library = createLibrary(f.run, f.skills, { dshHome: alias });
+  const { previewId } = await library.prepare({ url: 'fixture://source' });
+  assert.equal((await library.file({ previewId, file: 'scripts/helper.txt' })).text, 'original helper');
+  assert.equal((await library.install({ previewId, scope: 'user' })).native.effective, true);
+});
+
+test('an installation can finish while an expired preview is scheduled for cleanup', async t => {
+  const f = await fixture(t);
+  const { previewId } = await f.library.prepare({ url: 'fixture://source' });
+  const checking = Promise.withResolvers(), resume = Promise.withResolvers();
+  const library = createLibrary(async request => {
+    checking.resolve();
+    await resume.promise;
+    return f.run(request);
+  }, f.skills, { dshHome: f.home });
+  const installing = library.install({ previewId, scope: 'user' });
+  await checking.promise;
+  const old = new Date(Date.now() - 8 * 86_400_000);
+  await utimes(join(f.home, 'skillnet', 'previews', previewId + '.json'), old, old);
+  const cleaning = library.previews.prune(error => { throw error; });
+  resume.resolve();
+  const [installed] = await Promise.all([installing, cleaning]);
+  assert.equal(await readFile(join(installed.path, 'scripts/helper.txt'), 'utf8'), 'original helper');
+  await assert.rejects(lstat(join(f.home, 'skillnet', 'staging', previewId)), { code: 'ENOENT' });
 });
 
 test('installation inventory requires SKILL.md and keeps removed records available for restoration', async t => {

@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtemp, mkdir, readFile, rename, rm, stat, writeFile } from 'node:fs/promises';
+import { mkdtemp, mkdir, readFile, rename, rm, stat, utimes, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { basename, join } from 'node:path';
 import { spawnSync } from 'node:child_process';
@@ -192,17 +192,28 @@ test('M3 evaluates staging without a library and validates the GitHub file limit
     assert.equal(request.action, 'check');
     return { name: 'fixture', validation: { valid: true } };
   }, {}, { dshHome: f.home });
-  const { previewId } = await library.prepareLocal(join(f.path, 'fixture'));
+  const { previewId } = await library.prepareLocal(join(f.path, 'fixture'), undefined, { libraryId: f.item.id, skillId: 'fixture' });
   const settingsFile = join(f.home, 'skillnet', 'settings.json');
   const saved = JSON.parse(await readFile(settingsFile, 'utf8'));
   const inputs = [];
+  const evaluating = Promise.withResolvers();
   const workspace = createWorkspace(f.ctx, async request => {
     if (request.action === 'settings') return { fields: { api_key: { value: true } } };
     inputs.push(request);
+    if (request.action === 'evaluate') await evaluating.promise;
     return { safety: { level: 'Good' } };
   }, library);
   const stage = await workspace.start({ action: 'evaluate', previewId });
+  const metadata = join(f.home, 'skillnet', 'previews', previewId + '.json');
+  const old = new Date(Date.now() - 8 * 86_400_000);
+  await utimes(metadata, old, old);
+  try {
+    await library.previews.prune(error => { throw error; });
+    assert.ok((await stat(metadata)).isFile());
+  } finally { evaluating.resolve(); }
   await f.ctx.jobs.get(stage.id).hooks.done;
+  await library.previews.prune(error => { throw error; });
+  await assert.rejects(stat(metadata), { code: 'ENOENT' });
   const completed = await workspace.getTask(stage.id);
   assert.equal(completed.previewId, previewId);
   assert.equal(completed.status, 'completed');

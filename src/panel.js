@@ -569,7 +569,6 @@ var zh_default = {
     "正在读取设置…": "正在读取设置…",
     "正在读取使用情况…": "正在读取使用情况…",
     "正在更新…": "正在更新…",
-    "正在核对 SkillNet SDK 版本…": "正在核对 SkillNet SDK 版本…",
     "正在检查…": "正在检查…",
     "正在评估…": "正在评估…",
     "正在取消…": "正在取消…",
@@ -751,7 +750,6 @@ var zh_default = {
     "初始化 SkillNet": "初始化 SkillNet",
     "未检测到可用的 Python 环境。": "未检测到可用的 Python 环境。",
     "SkillNet 需要 Python 3.10 或更高版本。安装或更新 Python 后，点击「重新检测」。": "SkillNet 需要 Python 3.10 或更高版本。安装或更新 Python 后，点击「重新检测」。",
-    "指定的环境中未检测到可用的 SkillNet SDK {0}。": "指定的环境中未检测到可用的 SkillNet SDK {0}。",
     "SkillNet 会在独立环境中安装所需组件。": "SkillNet 会在独立环境中安装所需组件。",
     "正在检测…": "正在检测…",
     重新检测: "重新检测",
@@ -1061,7 +1059,15 @@ var zh_default = {
     可添加到草稿: "可添加到草稿",
     无法添加到草稿: "无法添加到草稿",
     助手可直接调用: "助手可直接调用",
-    助手无法直接调用: "助手无法直接调用"
+    助手无法直接调用: "助手无法直接调用",
+    "正在验证 SkillNet SDK 和依赖组件…": "正在验证 SkillNet SDK 和依赖组件…",
+    "未能加载所需版本的 SkillNet SDK 或依赖组件。": "未能加载所需版本的 SkillNet SDK 或依赖组件。",
+    "指定的 Python 环境缺少可用的 SkillNet 依赖。": "指定的 Python 环境缺少可用的 SkillNet 依赖。",
+    "请在该环境中安装 skillnet-ai[ui,graph,dsh]=={0}，然后点击「重新检测」。": "请在该环境中安装 skillnet-ai[ui,graph,dsh]=={0}，然后点击「重新检测」。",
+    "草稿已被其他窗口修改。请复制当前编辑内容，重新打开草稿后再保存。": "草稿已被其他窗口修改。请复制当前编辑内容，重新打开草稿后再保存。",
+    "草稿记录无效。": "草稿记录无效。",
+    "保存 API 密钥前，请填写对应的模型接口地址。": "保存 API 密钥前，请填写对应的模型接口地址。",
+    "预览缓存目录包含链接。": "预览缓存目录包含链接。"
   }
 };
 
@@ -1591,7 +1597,6 @@ var en_default = {
     "正在读取设置…": "Loading settings…",
     "正在读取使用情况…": "Loading usage…",
     "正在更新…": "Updating…",
-    "正在核对 SkillNet SDK 版本…": "Checking the SkillNet SDK version…",
     "正在检查…": "Checking…",
     "正在评估…": "Evaluating…",
     "正在取消…": "Cancelling…",
@@ -1773,7 +1778,6 @@ var en_default = {
     "初始化 SkillNet": "Set up SkillNet",
     "未检测到可用的 Python 环境。": "No compatible Python environment found.",
     "SkillNet 需要 Python 3.10 或更高版本。安装或更新 Python 后，点击「重新检测」。": "SkillNet requires Python 3.10 or later. After installing or updating Python, select Check again.",
-    "指定的环境中未检测到可用的 SkillNet SDK {0}。": "SkillNet SDK {0} was not found or could not be loaded in the configured environment.",
     "SkillNet 会在独立环境中安装所需组件。": "SkillNet will install its dependencies in an isolated environment.",
     "正在检测…": "Checking…",
     重新检测: "Check again",
@@ -2083,7 +2087,15 @@ var en_default = {
     可添加到草稿: "Can be added to a draft",
     无法添加到草稿: "Cannot be added to a draft",
     助手可直接调用: "The assistant can use this skill directly",
-    助手无法直接调用: "The assistant cannot use this skill directly"
+    助手无法直接调用: "The assistant cannot use this skill directly",
+    "正在验证 SkillNet SDK 和依赖组件…": "Verifying the SkillNet SDK and required packages…",
+    "未能加载所需版本的 SkillNet SDK 或依赖组件。": "Could not load the required SkillNet SDK version or its dependencies.",
+    "指定的 Python 环境缺少可用的 SkillNet 依赖。": "The configured Python environment is missing required SkillNet packages.",
+    "请在该环境中安装 skillnet-ai[ui,graph,dsh]=={0}，然后点击「重新检测」。": "Install skillnet-ai[ui,graph,dsh]=={0} in that environment, then select Check again.",
+    "草稿已被其他窗口修改。请复制当前编辑内容，重新打开草稿后再保存。": "The draft was changed in another window. Copy your edits and reopen the draft before saving.",
+    "草稿记录无效。": "The draft record is invalid.",
+    "保存 API 密钥前，请填写对应的模型接口地址。": "Enter the model endpoint URL before saving its API key.",
+    "预览缓存目录包含链接。": "The preview cache directory contains a symbolic link."
   }
 };
 
@@ -5652,7 +5664,7 @@ function TaskList({
     const duration = resolveTaskDurationSeconds(full);
     const isLoading = loadingId === item.id && !historyDetails[item.id] && latestDetail?.id !== item.id;
     return /* @__PURE__ */ skillnetElement("li", { key: item.id, className: "dsh-build-timeline-item", "data-open": isOpen ? "true" : void 0 }, /* @__PURE__ */ skillnetElement("button", { type: "button", className: "dsh-build-timeline-head", "aria-expanded": isOpen, onClick: () => void toggleHistoryItem(item.id) }, /* @__PURE__ */ skillnetElement("span", { className: "dsh-history-top" }, /* @__PURE__ */ skillnetElement(ChevronRight, { size: 14, strokeWidth: 1.9, className: "dsh-disclosure-chevron", "aria-hidden": "true" }), /* @__PURE__ */ skillnetElement("span", { className: "dsh-task-state", "data-state": item.status }, states[item.status]), isLatest && /* @__PURE__ */ skillnetElement("span", { className: "dsh-history-latest" }, "最新"), /* @__PURE__ */ skillnetElement("time", { dateTime: item.startedAt }, new Date(item.startedAt).toLocaleString()), duration !== void 0 && /* @__PURE__ */ skillnetElement("span", { className: "dsh-history-duration" }, /* @__PURE__ */ skillnetElement(Clock, { size: 12, strokeWidth: 1.8, "aria-hidden": "true" }), formatBuildDuration(duration))), summary.progressText && /* @__PURE__ */ skillnetElement("span", { className: "dsh-history-meta" }, summary.progressText)), isOpen && /* @__PURE__ */ skillnetElement("div", { className: "dsh-build-timeline-body" }, isLoading ? /* @__PURE__ */ skillnetElement("p", { className: "dsh-history-loading", role: "status" }, /* @__PURE__ */ skillnetElement(LoaderCircle, { size: 14, className: "dsh-progress-icon", "aria-hidden": "true" }), "正在读取详情…") : renderAnalyzeDetail(full, isLatest)));
-  })) : detail && /* @__PURE__ */ skillnetElement("section", { className: "dsh-result", "aria-label": "作业结果" }, /* @__PURE__ */ skillnetElement("div", { className: "dsh-row" }, /* @__PURE__ */ skillnetElement("h3", null, detail.action === "create" && detail.status === "completed" ? "生成的草稿" : `${names[detail.action]} ${states[detail.status]}`), detail.action !== "route" && detail.action !== "evaluate-batch" && /* @__PURE__ */ skillnetElement("button", { type: "button", onClick: () => setLatestDetail(null) }, "关闭")), detail.error && /* @__PURE__ */ skillnetElement("p", { role: "alert" }, detail.error), detail.resultError && /* @__PURE__ */ skillnetElement("p", { role: "alert" }, detail.resultError), detail.action === "route" && /* @__PURE__ */ skillnetElement(React.Fragment, null, detail.query && /* @__PURE__ */ skillnetElement("p", null, detail.query), routeSummary && /* @__PURE__ */ skillnetElement("p", { className: "dsh-route-meta" }, routeSummary)), detail.result?.skills?.map((skill) => /* @__PURE__ */ skillnetElement("button", { type: "button", className: "dsh-route-result", key: skill.skill_id, onClick: () => onPick?.(skill.skill_id) }, /* @__PURE__ */ skillnetElement("strong", { translate: "no" }, skill.name), /* @__PURE__ */ skillnetElement("span", { translate: "no" }, skill.reason), /* @__PURE__ */ skillnetElement(ArrowUpRight, { size: 16, "aria-hidden": "true" }))), detail.action === "route" && detail.result?.skills?.length === 0 && /* @__PURE__ */ skillnetElement("p", null, "未找到适合该任务的技能。"), detail.action === "route" && detail.status === "completed" && detail.result?.skills?.length > 0 && onUse && /* @__PURE__ */ skillnetElement("footer", { className: "dsh-result-actions" }, /* @__PURE__ */ skillnetElement("button", { type: "button", className: "primary-button", onClick: () => onUse(detail) }, "添加到对话草稿")), detail.action === "route" && detail.status === "completed" && detail.result?.skills?.length > 0 && onLocate && /* @__PURE__ */ skillnetElement("button", { type: "button", onClick: () => onLocate(detail.result.skills.map((skill) => skill.skill_id)) }, "在关系图中查看"), detail.result?.drafts?.map((draft) => /* @__PURE__ */ skillnetElement("article", { className: "dsh-create-draft", key: draft.name }, /* @__PURE__ */ skillnetElement("h3", { translate: "no" }, draft.metadata?.name || draft.name), typeof draft.metadata?.description === "string" && /* @__PURE__ */ skillnetElement("p", { translate: "no" }, draft.metadata.description), /* @__PURE__ */ skillnetElement("div", { className: "dsh-create-draft-footer" }, draft.validation?.valid === false && /* @__PURE__ */ skillnetElement("span", { className: "dsh-create-invalid" }, "结构校验未通过"), /* @__PURE__ */ skillnetElement("div", { className: "dsh-create-draft-actions" }, remoteEvaluateAndCreateExtras && draft.validation?.valid !== false && /* @__PURE__ */ skillnetElement("button", { type: "button", disabled: Boolean(previewing), onClick: () => void previewDraft(detail.id, draft.name, true) }, "评估草稿"), /* @__PURE__ */ skillnetElement("button", { type: "button", "aria-disabled": Boolean(previewing), disabled: Boolean(previewing) && previewing !== draft.name, onClick: () => void previewDraft(detail.id, draft.name) }, previewing === draft.name ? "正在打开…" : "查看草稿"))))), detail.result?.warning && /* @__PURE__ */ skillnetElement("p", { role: "alert" }, detail.result.warning), detail.action === "evaluate" && detail.result && /* @__PURE__ */ skillnetElement(EvaluationReport, { task: detail }), detail.action === "evaluate-batch" && detail.result && /* @__PURE__ */ skillnetElement("div", { "aria-label": "批量评估结果" }, /* @__PURE__ */ skillnetElement("p", null, "共 ", detail.result.total, " 项 / 已评估 ", detail.result.completed, " / 失败 ", detail.result.failed, " / 跳过 ", detail.result.skipped ?? 0, " / 待评估 ", detail.result.unattempted), detail.result.items?.length > 0 && /* @__PURE__ */ skillnetElement("details", null, /* @__PURE__ */ skillnetElement("summary", null, /* @__PURE__ */ skillnetElement(ChevronRight, { size: 14, strokeWidth: 1.8, className: "dsh-disclosure-chevron", "aria-hidden": "true" }), /* @__PURE__ */ skillnetElement("span", null, "查看逐项结果")), /* @__PURE__ */ skillnetElement("ul", null, detail.result.items.map(
+  })) : detail && /* @__PURE__ */ skillnetElement("section", { className: "dsh-result", "aria-label": "作业结果" }, /* @__PURE__ */ skillnetElement("div", { className: "dsh-row" }, /* @__PURE__ */ skillnetElement("h3", null, detail.action === "create" && detail.status === "completed" ? "生成的草稿" : `${names[detail.action]} ${states[detail.status]}`), detail.action !== "route" && detail.action !== "evaluate-batch" && /* @__PURE__ */ skillnetElement("button", { type: "button", onClick: () => setLatestDetail(null) }, "关闭")), detail.error && /* @__PURE__ */ skillnetElement("p", { role: "alert" }, detail.error), detail.resultError && /* @__PURE__ */ skillnetElement("p", { role: "alert" }, detail.resultError), detail.action === "route" && /* @__PURE__ */ skillnetElement(React.Fragment, null, detail.query && /* @__PURE__ */ skillnetElement("p", null, detail.query), routeSummary && /* @__PURE__ */ skillnetElement("p", { className: "dsh-route-meta" }, routeSummary)), detail.result?.skills?.map((skill) => /* @__PURE__ */ skillnetElement("button", { type: "button", className: "dsh-route-result", key: skill.skill_id, onClick: () => onPick?.(skill.skill_id) }, /* @__PURE__ */ skillnetElement("strong", { translate: "no" }, skill.name), /* @__PURE__ */ skillnetElement("span", { translate: "no" }, skill.reason), /* @__PURE__ */ skillnetElement(ArrowUpRight, { size: 16, "aria-hidden": "true" }))), detail.action === "route" && detail.result?.skills?.length === 0 && /* @__PURE__ */ skillnetElement("p", null, "未找到适合该任务的技能。"), detail.action === "route" && detail.status === "completed" && detail.result?.skills?.length > 0 && onUse && /* @__PURE__ */ skillnetElement("footer", { className: "dsh-result-actions" }, /* @__PURE__ */ skillnetElement("button", { type: "button", className: "primary-button", onClick: () => onUse(detail) }, "添加到对话草稿")), detail.action === "route" && detail.status === "completed" && detail.result?.skills?.length > 0 && onLocate && /* @__PURE__ */ skillnetElement("button", { type: "button", onClick: () => onLocate(detail.result.skills.map((skill) => skill.skill_id)) }, "在关系图中查看"), detail.result?.drafts?.map((draft) => /* @__PURE__ */ skillnetElement("article", { className: "dsh-create-draft", key: draft.name }, /* @__PURE__ */ skillnetElement("h3", { translate: "no" }, draft.metadata?.name || draft.name), typeof draft.metadata?.description === "string" && /* @__PURE__ */ skillnetElement("p", { translate: "no" }, draft.metadata.description), draft.previewError && /* @__PURE__ */ skillnetElement("p", { role: "alert" }, draft.previewError), /* @__PURE__ */ skillnetElement("div", { className: "dsh-create-draft-footer" }, draft.validation?.valid === false && /* @__PURE__ */ skillnetElement("span", { className: "dsh-create-invalid" }, "结构校验未通过"), /* @__PURE__ */ skillnetElement("div", { className: "dsh-create-draft-actions" }, remoteEvaluateAndCreateExtras && draft.validation?.valid !== false && /* @__PURE__ */ skillnetElement("button", { type: "button", disabled: Boolean(previewing), onClick: () => void previewDraft(detail.id, draft.name, true) }, "评估草稿"), /* @__PURE__ */ skillnetElement("button", { type: "button", "aria-disabled": Boolean(previewing), disabled: Boolean(previewing) && previewing !== draft.name, onClick: () => void previewDraft(detail.id, draft.name) }, previewing === draft.name ? "正在打开…" : "查看草稿"))))), detail.result?.warning && /* @__PURE__ */ skillnetElement("p", { role: "alert" }, detail.result.warning), detail.action === "evaluate" && detail.result && /* @__PURE__ */ skillnetElement(EvaluationReport, { task: detail }), detail.action === "evaluate-batch" && detail.result && /* @__PURE__ */ skillnetElement("div", { "aria-label": "批量评估结果" }, /* @__PURE__ */ skillnetElement("p", null, "共 ", detail.result.total, " 项 / 已评估 ", detail.result.completed, " / 失败 ", detail.result.failed, " / 跳过 ", detail.result.skipped ?? 0, " / 待评估 ", detail.result.unattempted), detail.result.items?.length > 0 && /* @__PURE__ */ skillnetElement("details", null, /* @__PURE__ */ skillnetElement("summary", null, /* @__PURE__ */ skillnetElement(ChevronRight, { size: 14, strokeWidth: 1.8, className: "dsh-disclosure-chevron", "aria-hidden": "true" }), /* @__PURE__ */ skillnetElement("span", null, "查看逐项结果")), /* @__PURE__ */ skillnetElement("ul", null, detail.result.items.map(
     (item) => /* @__PURE__ */ skillnetElement("li", { key: item.skillId }, /* @__PURE__ */ skillnetElement("button", { type: "button", onClick: () => onPick?.(item.skillId) }, item.skillId), " ", batchStatuses[item.status], item.error && /* @__PURE__ */ skillnetElement("p", null, item.error))
   ))), detail.result.failed > 0 && onRetryBatch && /* @__PURE__ */ skillnetElement("button", { disabled: retryDisabled, onClick: () => onRetryBatch(detail.id) }, "重试失败的评估"))), evaluation && /* @__PURE__ */ skillnetElement(EvaluationReport, { task: evaluation }));
 }
@@ -6796,6 +6808,26 @@ function Catalog({ preview, target, clearPreview, onUseSkill, active: active2 = 
     setCopyStatus("");
     setEditing(false);
   }, [detail?.name, detail?.installationId, detail?.previewId]);
+  (0, import_react27.useEffect)(() => {
+    if (!packageOpen || !previewId || detail.draft) return;
+    const controller = new AbortController();
+    const interval = 12 * 60 * 6e4;
+    let lastRenewed = Date.now();
+    const renew = () => {
+      if (Date.now() - lastRenewed < interval) return;
+      void api("preview-touch", { previewId }, controller.signal).then(() => {
+        lastRenewed = Date.now();
+      }).catch(() => {
+      });
+    };
+    const timer = window.setInterval(renew, interval);
+    window.addEventListener("focus", renew);
+    return () => {
+      controller.abort();
+      clearInterval(timer);
+      window.removeEventListener("focus", renew);
+    };
+  }, [packageOpen, previewId, detail?.draft]);
   const conversation = preview?.conversation;
   const forConversation = Boolean(conversation);
   const onlyPersonal = forConversation || personalOnly;

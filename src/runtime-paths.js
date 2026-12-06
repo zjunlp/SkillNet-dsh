@@ -1,8 +1,8 @@
 import { existsSync, readFileSync } from 'node:fs';
-import { lstat, mkdir, realpath, rename, rm, writeFile } from 'node:fs/promises';
+import { lstat, mkdir, readdir, realpath, rename, rm, writeFile } from 'node:fs/promises';
 import { randomUUID } from 'node:crypto';
 import { homedir } from 'node:os';
-import { join, relative, resolve } from 'node:path';
+import { delimiter, isAbsolute, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 export const expectedSdkVersion = '0.1.5';
@@ -16,6 +16,23 @@ export function resolveDshHome(config = {}) {
 }
 
 export const venvPython = venv => join(venv, process.platform === 'win32' ? 'Scripts/python.exe' : 'bin/python');
+
+// GUI applications on macOS may start without the shell's Homebrew or python.org bin directory.
+export async function versionedPythonCommands() {
+  const folders = (process.env.PATH || '').split(delimiter);
+  if (process.platform === 'darwin') folders.push('/opt/homebrew/bin', '/usr/local/bin');
+  const commands = [];
+  for (const folder of new Set(folders.filter(isAbsolute))) {
+    let names;
+    try { names = await readdir(folder); }
+    catch (error) { if (['ENOENT', 'ENOTDIR', 'EACCES', 'EPERM'].includes(error.code)) continue; throw error; }
+    const version = name => /^python3\.(\d+)(?:\.exe)?$/i.exec(name)?.[1];
+    for (const name of names.filter(name => Number(version(name)) >= 10).sort((a, b) => Number(version(b)) - Number(version(a)))) {
+      commands.push([join(folder, name)]);
+    }
+  }
+  return commands;
+}
 
 export function runtimePaths(config = {}, root = packageRoot) {
   const home = resolveDshHome(config);

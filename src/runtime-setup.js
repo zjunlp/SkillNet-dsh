@@ -3,7 +3,7 @@ import { randomUUID } from 'node:crypto';
 import { isAbsolute, join, relative, resolve, sep } from 'node:path';
 import { createInterface } from 'node:readline';
 import { once } from 'node:events';
-import { expectedSdkVersion, packageRoot, runtimePaths } from './runtime-paths.js';
+import { expectedSdkVersion, packageRoot, runtimePaths, versionedPythonCommands } from './runtime-paths.js';
 
 export { expectedSdkVersion } from './runtime-paths.js';
 const indexMirrors = {
@@ -30,7 +30,10 @@ const sanitizeDiagnostic = text => String(text || '')
 const interpreter = `import importlib.metadata, json, sys, sysconfig
 try:
     sdk = importlib.metadata.version("skillnet-ai")
-    import skillnet_ai
+    if sdk == "${expectedSdkVersion}":
+        from skillnet_ai import SkillNetClient
+        import fastapi, uvicorn, numpy
+        from deepseek_harness import DeepSeekHarness
 except Exception:
     sdk = None
 print(json.dumps({"path": sys.executable, "version": ".".join(map(str, sys.version_info[:3])), "sdk": sdk, "site": sysconfig.get_path("purelib")}))`;
@@ -104,6 +107,13 @@ export function createRuntimeSetup(subprocess, config = {}, { root = packageRoot
         available = info ?? available;
       }
     }
+    if (candidates[0].source !== 'override' && !supported(available?.version)) {
+      for (const command of await versionedPythonCommands()) {
+        const info = await probe(command, signal);
+        if (ready(info)) return { candidate: { source: 'system', command }, info, available: info };
+        if (supported(info?.version)) { available = info; break; }
+      }
+    }
     return { candidate: null, info: null, available };
   }
   async function resolvePython(signal) {
@@ -120,11 +130,14 @@ export function createRuntimeSetup(subprocess, config = {}, { root = packageRoot
     const override = candidates[0].source === 'override';
     const venvExists = candidates.some(({ source }) => source === 'persistent' || source === 'legacy');
     const [{ info, available }, uvFound] = await Promise.all([select(candidates, signal), uvAvailable(signal)]);
-    if (info) detected = { key: JSON.stringify(candidates), python: info.path };
+    detected = info ? { key: JSON.stringify(candidates), python: info.path } : undefined;
     const canInstall = !override && (supported(available?.version) || uvFound);
     let reason, guidance;
     if (!info) {
-      if (override && supported(available?.version)) reason = `指定的环境中未检测到可用的 SkillNet SDK ${expectedSdkVersion}。`;
+      if (override && supported(available?.version)) {
+        reason = '指定的 Python 环境缺少可用的 SkillNet 依赖。';
+        guidance = `请在该环境中安装 skillnet-ai[ui,graph,dsh]==${expectedSdkVersion}，然后点击「重新检测」。`;
+      }
       else if (!canInstall) {
         reason = '未检测到可用的 Python 环境。';
         guidance = 'SkillNet 需要 Python 3.10 或更高版本。安装或更新 Python 后，点击「重新检测」。';
@@ -183,9 +196,12 @@ export function createRuntimeSetup(subprocess, config = {}, { root = packageRoot
               }
             }
             if (lastInstallError) throw lastInstallError;
-            log('正在核对 SkillNet SDK 版本…');
+            log('正在验证 SkillNet SDK 和依赖组件…');
             const checked = await probe([local], signal);
-            if (!ready(checked)) throw new Error('SkillNet SDK 版本校验未通过。');
+            if (!ready(checked)) {
+              log('未能加载所需版本的 SkillNet SDK 或依赖组件。');
+              throw new Error('SkillNet 依赖校验未通过。');
+            }
             signal.throwIfAborted();
             await generation.publish();
             published = true;

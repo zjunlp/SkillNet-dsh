@@ -8,14 +8,14 @@ import { setTimeout as delay } from 'node:timers/promises';
 import { createRuntimeSetup } from '../src/runtime-setup.js';
 import { runtimePaths, venvPython } from '../src/runtime-paths.js';
 
-async function fixture(t, { uv = false, python3Only = false, systemVersion = '3.12.1' } = {}) {
+async function fixture(t, { uv = false, python3Only = false, systemVersion = '3.12.1', versioned } = {}) {
   const root = await mkdtemp(join(tmpdir(), 'skillnet-setup-'));
   t.after(() => rm(root, { recursive: true, force: true }));
   const dshHome = join(root, 'dsh');
   const commands = [];
   let sdk, wait = false, restarted = 0;
   const subprocess = {
-    async resolveExecutable(name) { if ((name === 'uv' && !uv) || (name === 'python' && python3Only)) throw new Error('not installed'); return name; },
+    async resolveExecutable(name) { if ((/python3\.\d+(?:\.exe)?$/i.test(name) && name !== versioned) || (name === 'uv' && !uv) || (name === 'python' && python3Only)) throw new Error('not installed'); return name; },
     spawn(spec) {
       commands.push(spec.argv);
       const input = spec.argv;
@@ -54,6 +54,21 @@ test('initialization uses python3 on systems without a python alias', { skip: pr
   const job = await f.setup.start({ confirmed: true });
   assert.equal((await f.eventually(job.id)).status, 'completed');
   assert.ok(f.commands.some(([exe, flag, module]) => exe === 'python3' && flag === '-m' && module === 'venv'));
+});
+
+test('setup finds a versioned interpreter on PATH when the default is too old', async t => {
+  const dir = await mkdtemp(join(tmpdir(), 'versioned-python-'));
+  t.after(() => rm(dir, { recursive: true, force: true }));
+  const versioned = join(dir, process.platform === 'win32' ? 'python3.12.exe' : 'python3.12');
+  await writeFile(versioned, '');
+  const original = process.env.PATH;
+  t.after(() => { process.env.PATH = original; });
+  process.env.PATH = dir;
+  const f = await fixture(t, { systemVersion: '3.9.6', versioned });
+  assert.equal((await f.setup.status()).pythonFound, versioned);
+  const job = await f.setup.start({ confirmed: true });
+  assert.equal((await f.eventually(job.id)).status, 'completed');
+  assert.ok(f.commands.some(([exe, flag, module]) => exe === versioned && flag === '-m' && module === 'venv'));
 });
 
 test('Python 3.9 requires a new interpreter unless uv can provide it', async t => {

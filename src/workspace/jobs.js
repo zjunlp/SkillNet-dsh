@@ -6,6 +6,7 @@ import { createAnalysisPacer } from '../analysis-pacing.js';
 import { readFeatures } from '../features.js';
 import { matchesPath, pathKey } from '../library-paths.js';
 import { skillSourcePath } from '../cross-library.js';
+import { createMutationQueue } from '../storage.js';
 import { usagePick } from '../usage-store.js';
 import { requiredText, routeLimit, vectorRouteIssue } from './requests.js';
 
@@ -46,6 +47,7 @@ export function createWorkspaceJobs(ctx, { root, run, library, hostModel, connec
   const { selected, workspaceState } = connections;
   const { configured, settings } = configuration;
   const activeAnalysis = new Map();
+  const publishDraft = createMutationQueue();
   async function taskStatus(task) {
     // Finished records outlive DSH's in-memory registry. Reading their saved
     // results must not depend on a job still being retained by the host.
@@ -67,7 +69,15 @@ export function createWorkspaceJobs(ctx, { root, run, library, hostModel, connec
     }
     return { ...task, progress: live?.progress || task.progress || null };
   }
-  async function getTask(id, owner) { return taskStatus(await taskStore.get(id, owner)); }
+  async function getTask(id, owner) {
+    const task = await taskStatus(await taskStore.get(id, owner));
+    if (task.action === 'create' && task.result?.drafts) {
+      for (const draft of task.result.drafts) {
+        if (draft.previewId) Object.assign(draft, await library.readDraft(draft.previewId));
+      }
+    }
+    return task;
+  }
   async function tasks(args = {}, owner) {
     if (args.sourcePath) {
       const item = (await workspaceState()).libraries.find(item => matchesPath(item.sourcePath, args.sourcePath));
@@ -455,12 +465,17 @@ export function createWorkspaceJobs(ctx, { root, run, library, hostModel, connec
     } catch (error) { if (lock) locks.delete(lock); throw error; }
   }
   async function publish(args, signal) {
-    const task = await getTask(args.id);
-    if (task.action !== 'create' || task.status !== 'completed') throw new Error('请选择已完成的创建作业。');
-    const draft = task.result.drafts.find(d => d.name === args.name);
-    if (!draft) throw new Error('草稿不存在。');
-    const { draftEditAndDerive } = await readFeatures(library.home);
-    return library.prepareLocal(draft.path, signal, undefined, { draft: draftEditAndDerive });
+    return publishDraft(async () => {
+      const task = await taskStore.get(args.id);
+      if (task.action !== 'create' || task.status !== 'completed') throw new Error('请选择已完成的创建作业。');
+      const draft = task.result?.drafts?.find(item => item.name === args.name);
+      if (!draft) throw new Error(task.resultError || '草稿不存在。');
+      if (draft.previewId) return library.readDraft(draft.previewId, signal);
+      const preview = await library.prepareLocal(draft.path, signal, undefined, { draft: true });
+      draft.previewId = preview.previewId;
+      await taskStore.write(task);
+      return preview;
+    });
   }
   async function editDraft(args, signal) {
     if (!(await readFeatures(library.home)).draftEditAndDerive) return null;

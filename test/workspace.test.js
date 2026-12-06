@@ -145,6 +145,47 @@ test('M2 validates a registered package only when enabled without reading model 
   assert.deepEqual(f.requests, []);
 });
 
+test('creation history reopens the saved draft for editing, evaluation and installation after restart', async t => {
+  const f = await evaluationFixture(t, undefined, ['fixture']);
+  const path = join(f.path, 'fixture');
+  const request = { id: 'skillnet-create-abcdef', name: 'fixture' };
+  await createTaskStore(join(f.home, 'skillnet')).write({ id: request.id, action: 'create', status: 'completed',
+    startedAt: new Date().toISOString(), result: { drafts: [{ name: request.name, path }] } });
+  let evaluated;
+  async function run(req) {
+    if (req.action === 'settings') return { fields: { api_key: { value: true } } };
+    if (req.action === 'local-library') return { source: { skills: [] } };
+    if (req.action === 'evaluate') { evaluated = await readFile(join(req.path, 'SKILL.md'), 'utf8'); return {}; }
+    const source = await readFile(join(req.path, 'SKILL.md'), 'utf8');
+    return { name: request.name, source, metadata: { description: 'test' }, validation: { valid: source.startsWith('---') } };
+  }
+  const reopen = () => createWorkspace(f.ctx, run, createLibrary(run, {
+    get: async () => ({ path: join(f.home, 'skills/fixture/SKILL.md') }),
+  }, { dshHome: f.home }));
+  const first = reopen();
+  const [a, b] = await Promise.all([first.publish(request), first.publish(request)]);
+  assert.equal(a.previewId, b.previewId);
+  await first.editDraft({ previewId: a.previewId, originalSource: a.source, source: 'in progress' });
+  const next = reopen();
+  const incomplete = await next.publish(request);
+  assert.equal(incomplete.validation.valid, false);
+  assert.equal(incomplete.source, 'in progress');
+  await assert.rejects(next.editDraft({ previewId: a.previewId, originalSource: a.source, source: 'stale edit' }), /其他窗口/);
+  const updated = a.source + '\nSaved instructions.';
+  await next.editDraft({ previewId: a.previewId, originalSource: incomplete.source, source: updated });
+  const detail = await next.getTask(request.id);
+  assert.equal(detail.result.drafts[0].source, updated);
+  const preview = await next.publish(request);
+  const job = await next.start({ action: 'evaluate', previewId: preview.previewId });
+  await f.ctx.jobs.get(job.id).hooks.done;
+  assert.equal(evaluated, updated);
+  // Install in a separate managed library, leaving the generator's input untouched.
+  const { connection: dest } = await next.createNamed({ name: 'Saved drafts' });
+  const installed = await next.install({ previewId: preview.previewId, libraryId: dest.id });
+  assert.equal(await readFile(join(installed.path, 'SKILL.md'), 'utf8'), updated);
+  assert.equal(await readFile(join(path, 'SKILL.md'), 'utf8'), a.source);
+});
+
 test('M3 evaluates staging without a library and validates the GitHub file limit', async t => {
   const f = await evaluationFixture(t, undefined, ['fixture']);
   const library = createLibrary(async request => {

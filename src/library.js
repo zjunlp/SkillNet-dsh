@@ -514,6 +514,11 @@ export function createLibrary(run, skills, config = {}) {
       return { ...detail, previewId: id, ...(draft && { draft }) };
     } catch (error) { await rm(root, { recursive: true, force: true }); throw error; }
   }
+  async function readDraft(id, signal) {
+    const { path, record } = await stagedPackage(id, signal);
+    if (!record.draft) throw new Error('草稿记录无效。');
+    return { ...await run({ action: 'check', path }, signal), previewId: id, draft: true };
+  }
   function editDraft(args, signal) {
     return mutate(async () => {
       if (typeof args.source !== 'string' || Buffer.byteLength(args.source) > 256 * 1024 || args.source.includes('\0')) {
@@ -523,6 +528,11 @@ export function createLibrary(run, skills, config = {}) {
       if (!record.draft) throw new Error('只能编辑创建页生成的草稿。');
       const target = join(path, 'SKILL.md');
       if (!samePath(await realpath(target), target) || !(await lstat(target)).isFile()) throw new Error('草稿源码路径已改变。');
+      if (args.originalSource !== undefined) {
+        // Match the Python reader's UTF-8 BOM and universal newline handling.
+        const current = (await readFile(target, 'utf8')).replace(/^\uFEFF/, '').replace(/\r\n?/g, '\n');
+        if (args.originalSource !== current) throw new Error('草稿已被其他窗口修改。请复制当前编辑内容，重新打开草稿后再保存。');
+      }
       const temporary = join(path, `.skillnet-edit-${randomUUID()}.tmp`);
       try {
         await writeFile(temporary, args.source, { encoding: 'utf8', flag: 'wx' });
@@ -533,7 +543,7 @@ export function createLibrary(run, skills, config = {}) {
       return { ...detail, previewId: record.id, draft: true };
     });
   }
-  return { home, createManaged, prepare, prepareLocal, stagedPackage, sourcePackageVersion, resolveRouteSkill, install, list, inspectInstalled, file, editDraft,
+  return { home, createManaged, prepare, prepareLocal, readDraft, stagedPackage, sourcePackageVersion, resolveRouteSkill, install, list, inspectInstalled, file, editDraft,
     remove, restore,
     verify: async (args, signal) => verify(await installation(args.id), signal, true, args.cwd) };
 }

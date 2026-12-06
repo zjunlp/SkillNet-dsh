@@ -399,7 +399,7 @@ export function Catalog({ preview, target, clearPreview, onUseSkill, active = tr
       </div>}
       {editing ? <DraftEditor source={detail.source} busy={busy} onCancel={() => setEditing(false)}
         onSave={source => void act(async () => {
-          const value = await api('preview-update', { previewId: detail.previewId, source })
+          const value = await api('preview-update', { previewId: detail.previewId, originalSource: detail.source, source })
           if (!value) return
           setDetail(value); setFile(null); setLocation(null); setEditing(false); setPreviewRevision(revision => revision + 1)
         })} /> : discoverAndDialogPolish ? <div className="dsh-package-viewer">

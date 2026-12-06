@@ -7010,7 +7010,7 @@ function Catalog({ preview, target, clearPreview, onUseSkill, active: active2 = 
       busy,
       onCancel: () => setEditing(false),
       onSave: (source2) => void act(async () => {
-        const value = await api("preview-update", { previewId: detail.previewId, source: source2 });
+        const value = await api("preview-update", { previewId: detail.previewId, originalSource: detail.source, source: source2 });
         if (!value) return;
         setDetail(value);
         setFile(null);

@@ -2,7 +2,8 @@ import { readFeatures } from '../features.js';
 import { requiredEmbeddingFields } from '../analysis-embedding.js';
 
 const embeddingFields = [...requiredEmbeddingFields, 'embedding_api_key'];
-const secrets = ['api_key', 'embedding_api_key', 'explorer_api_key', 'github_token'];
+const endpoints = { api_key: 'base_url', embedding_api_key: 'embedding_base_url', explorer_api_key: 'explorer_base_url' };
+const secrets = [...Object.keys(endpoints), 'github_token'];
 const fields = ['base_url', 'model', 'embedding_base_url', 'embedding_model', 'explorer_base_url', 'explorer_model', 'github_mirror'];
 const credential = key => `DSH_SKILLNET_${key.toUpperCase()}`;
 const urlFields = new Set(['base_url', 'embedding_base_url', 'explorer_base_url', 'github_mirror']);
@@ -21,28 +22,44 @@ function validatedSettings(changes, keys) {
 }
 
 export function createWorkspaceSettings(ctx, run, home, { read, save, serial }, { onRoutingChanged }) {
-  async function changesOrigin(stored, changes, signal) {
-    if (!changes || !Object.hasOwn(changes, 'embedding_base_url')) return false;
-    let current = stored.embedding_base_url;
-    if (!current && changes.embedding_api_key === undefined && changes.embedding_base_url) {
-      // The previous endpoint may come entirely from the SDK environment or config.
-      current = (await run({ action: 'settings', _settings: {} }, signal)).fields.embedding_base_url?.value;
+  // SDK defaults can come from its config file or the host environment.
+  async function endpointChange(stored, changes, signal) {
+    const switched = new Set();
+    const origins = {};
+    let defaults;
+    for (const [key, address] of Object.entries(endpoints)) {
+      if (!changes || !(address in changes || key in changes)) continue;
+      if (!stored[address] || changes[address] === '') {
+        defaults ??= (await run({ action: 'settings', _settings: {} }, signal)).fields;
+      }
+      const previous = stored[address] || defaults?.[address]?.value;
+      const next = Object.hasOwn(changes, address) ? changes[address] || defaults?.[address]?.value : previous;
+      origins[key] = URL.parse(next || '')?.origin ?? null;
+      const previousOrigin = stored.credentialOrigins?.[key] ?? URL.parse(previous || '')?.origin ?? null;
+      if (previousOrigin !== origins[key]) switched.add(key);
     }
-    return URL.parse(current || '')?.origin !== URL.parse(changes.embedding_base_url)?.origin;
+    return { switched, origins };
   }
 
   // Read the address and its credential together while settings writes are serialized.
   function snapshot(keys, draft, signal) {
     return serial(async () => {
       const stored = await read('settings.json', {});
-      const switched = await changesOrigin(stored, draft, signal);
+      const { switched } = await endpointChange(stored, draft, signal);
       const result = {};
       for (const key of keys) {
         if (draft && Object.hasOwn(draft, key)) result[key] = draft[key];
-        else if (key === 'embedding_api_key' && (stored.embedding_anonymous || switched)) result[key] = '';
+        else if (switched.has(key) || stored.credentialOrigins?.[key] === null ||
+          (key === 'embedding_api_key' && stored.embedding_anonymous)) result[key] = '';
         else if (secrets.includes(key)) {
           const found = await ctx.credentials.resolve(credential(key));
-          if (found) result[key] = found.value;
+          if (found) {
+            result[key] = found.value;
+            // A key-only profile follows the SDK address. Recheck it in the worker on every use.
+            if (stored.credentialOrigins?.[key] && !stored[endpoints[key]]) {
+              (result._credential_origins ??= {})[key] = stored.credentialOrigins[key];
+            }
+          }
         } else if (Object.hasOwn(stored, key)) result[key] = stored[key];
       }
       return result;
@@ -89,21 +106,32 @@ export function createWorkspaceSettings(ctx, run, home, { read, save, serial }, 
     if (args.values || args.clearSecrets?.length) await serial(async () => {
       const changes = validatedSettings(args.values ?? {}, [...fields, ...secrets]);
       const values = await read('settings.json', {});
-      const switched = await changesOrigin(values, changes, signal);
+      const { switched, origins } = await endpointChange(values, changes, signal);
       const clear = new Set(args.clearSecrets || []);
-      if (switched && !changes.embedding_api_key) clear.add('embedding_api_key');
+      for (const key of Object.keys(endpoints)) {
+        if (changes[key] && !clear.has(key) && !origins[key]) throw new Error('保存 API 密钥前，请填写对应的模型接口地址。');
+      }
+      for (const key of switched) if (!changes[key]) clear.add(key);
       for (const [key, value] of Object.entries(changes)) {
         if (fields.includes(key)) {
           if (value) values[key] = value; else delete values[key];
         }
       }
-      // On a service change, publish an anonymous endpoint before replacing
-      // the credential. An interrupted save can never pair a key with another origin.
-      if (switched && changes.embedding_api_key && !clear.has('embedding_api_key')) {
-        await save('settings.json', { ...values, embedding_anonymous: true });
+      const bindings = { ...values.credentialOrigins };
+      if (values.embedding_anonymous) bindings.embedding_api_key = null;
+      delete values.embedding_anonymous;
+      for (const key of clear) if (Object.hasOwn(endpoints, key)) bindings[key] = null;
+      values.credentialOrigins = bindings;
+      // Credentials and settings have separate stores. Block every changed origin
+      // before replacing a credential, including saves that change several groups.
+      if (Array.from(switched).some(key => changes[key] && !clear.has(key))) {
+        const blocked = { ...bindings };
+        for (const key of switched) blocked[key] = null;
+        await save('settings.json', { ...values, credentialOrigins: blocked });
       }
-      if (clear.has('embedding_api_key')) values.embedding_anonymous = true;
-      else if (changes.embedding_api_key) delete values.embedding_anonymous;
+      for (const key of Object.keys(endpoints)) {
+        if (changes[key] && !clear.has(key)) bindings[key] = origins[key];
+      }
       for (const key of secrets) if (changes[key] && !clear.has(key)) await ctx.credentials.set(credential(key), changes[key]);
       await save('settings.json', values);
       for (const key of clear) if (secrets.includes(key)) await ctx.credentials.unset(credential(key));

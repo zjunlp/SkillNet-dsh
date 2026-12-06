@@ -18,13 +18,13 @@ async function component(file) {
 }
 
 test('embedding settings accept a custom service with or without a key', async () => {
-  const { embeddingSummary, sameEmbeddingOrigin } = await component('embeddingSettings.ts');
+  const { embeddingSummary, sameServiceOrigin } = await component('embeddingSettings.ts');
   const fields = { embedding_base_url: { value: 'http://localhost:1234/v1' }, embedding_model: { value: 'local-model' } };
   assert.deepEqual(embeddingSummary({ fields }), { baseUrl: 'http://localhost:1234/v1', model: 'local-model', hasKey: false, configured: true });
   assert.equal(embeddingSummary({ fields: { ...fields, embedding_api_key: { value: true } } }).hasKey, true);
   assert.equal(embeddingSummary({ fields: { embedding_base_url: fields.embedding_base_url } }).configured, false);
-  assert.equal(sameEmbeddingOrigin('http://localhost:1234/v1', 'http://localhost:1234/api'), true);
-  assert.equal(sameEmbeddingOrigin('http://localhost:1234/v1', 'http://localhost:1235/v1'), false);
+  assert.equal(sameServiceOrigin('http://localhost:1234/v1', 'http://localhost:1234/api'), true);
+  assert.equal(sameServiceOrigin('http://localhost:1234/v1', 'http://localhost:1235/v1'), false);
 });
 
 test('embedding setup saves only after successful validation and keeps aborted drafts out of settings', async () => {

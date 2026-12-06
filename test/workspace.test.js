@@ -928,6 +928,26 @@ test('graph builds require embeddings while automatic routing still works before
   }
 });
 
+test('changing analysis or route service cannot forward its previous key, including after an interrupted save', async t => {
+  for (const prefix of ['', 'explorer_']) {
+    const f = await fixture(t);
+    const address = prefix + 'base_url', key = prefix + 'api_key';
+    const fields = async values => (await f.workspace.settings({ values })).fields;
+    assert.equal((await fields({ [address]: 'http://127.0.0.1:1/v2' }))[key].value, true);
+    assert.equal((await fields({ [address]: 'http://127.0.0.1:2' }))[key].value, false);
+    assert.equal((await fields({ [key]: 'replacement' }))[key].value, true);
+    await f.workspace.configured({ action: 'evaluate' });
+    assert.equal(f.requests.at(-1)._settings[key], 'replacement');
+    f.ctx.credentials.set = () => { throw new Error('credential store unavailable'); };
+    await assert.rejects(fields({ [address]: 'https://new.example', [key]: 'other' }), /unavailable/);
+    let seen;
+    const reopened = createWorkspace(f.ctx, async req => { seen = req._settings; }, { home: f.home });
+    await reopened.configured({ action: 'evaluate' });
+    assert.equal(seen[address], 'https://new.example');
+    assert.equal(seen[key], '');
+  }
+});
+
 test('embedding draft validation is independent of diagnostics and leaves stored metadata and credentials intact', async t => {
   const f = await fixture(t);
   const settingsPath = join(f.home, 'skillnet/settings.json');

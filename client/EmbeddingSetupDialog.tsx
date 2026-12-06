@@ -2,7 +2,7 @@ import React, { useEffect, useId, useRef, useState } from 'react'
 import { AlertCircle, Check, Eye, EyeOff, Loader2 } from 'lucide-react'
 import { api } from './api'
 import { DialogHeader } from './DialogHeader'
-import { embeddingHelp, embeddingSummary, optionalEmbeddingKey, sameEmbeddingOrigin, savedKeyPlaceholder } from './embeddingSettings'
+import { embeddingHelp, embeddingSummary, optionalEmbeddingKey, sameServiceOrigin, savedKeyPlaceholder } from './embeddingSettings'
 import type { EmbeddingSummary } from './embeddingSettings'
 
 export type EmbeddingSetupMode = 'build' | 'update' | 'configure'
@@ -36,7 +36,7 @@ export function EmbeddingSetupDialog({ mode, initial, onClose, onSaved }: {
   const [phase, setPhase] = useState<'checking' | 'saving' | 'saved' | null>(null)
   const [error, setError] = useState('')
   const [result, setResult] = useState<{ dimensions?: number, ms?: number } | null>(null)
-  const reuseKey = Boolean(initial?.hasKey && sameEmbeddingOrigin(initial.baseUrl, baseUrl))
+  const reuseKey = Boolean(initial?.hasKey && sameServiceOrigin(initial.baseUrl, baseUrl))
   const canClose = phase !== 'saving' && phase !== 'saved'
 
   useEffect(() => {
@@ -58,7 +58,7 @@ export function EmbeddingSetupDialog({ mode, initial, onClose, onSaved }: {
   }
 
   function updateEndpoint(nextBaseUrl: string) {
-    if (!sameEmbeddingOrigin(baseUrl, nextBaseUrl)) setKey('')
+    if (!sameServiceOrigin(baseUrl, nextBaseUrl)) setKey('')
     setBaseUrl(nextBaseUrl)
     setError('')
   }

@@ -4,7 +4,7 @@ import { api } from './api'
 import { useFeatures } from './features'
 import { DiagnosticCheck } from './SettingsDiagnostics'
 import { PluginUpdateCard } from './PluginUpdate'
-import { embeddingHelp, optionalEmbeddingKey, sameEmbeddingOrigin, savedKeyPlaceholder, settingsUpdated } from './embeddingSettings'
+import { embeddingHelp, optionalEmbeddingKey, sameServiceOrigin, savedKeyPlaceholder, settingsUpdated } from './embeddingSettings'
 
 type SettingField = { key: string, label: string, secret?: boolean, hint?: string }
 type SettingGroup = { label: string, icon: typeof Layers, diagnostic?: 'embedding' | 'llm', fields: SettingField[] }
@@ -42,6 +42,7 @@ const githubGroup: SettingGroup = {
   ],
 }
 const advancedKeys = [...modelGroups, githubGroup].flatMap(group => group.fields.map(field => field.key))
+const endpointKeys: Record<string, string> = { base_url: 'api_key', explorer_base_url: 'explorer_api_key', embedding_base_url: 'embedding_api_key' }
 const requiredDependencies = new Set(['graph', 'dsh'])
 const dependencies: Record<string, string> = { graph: '图谱组件', dsh: 'DSH 探索器' }
 type Fields = Record<string, { value: string | boolean | null, source: string }>
@@ -116,16 +117,17 @@ export function Settings({ active }: { active: boolean }) {
 
   const setValue = (group: string, key: string, value: string, secret = false) => {
     const saved = savedValue(key, secret)
-    const changedOrigin = key === 'embedding_base_url' && !sameEmbeddingOrigin(values[key] ?? saved, value)
+    const pairedKey = endpointKeys[key]
+    const changedOrigin = pairedKey && !sameServiceOrigin(values[key] ?? String(settings?.fields[key]?.value ?? ''), value)
     setValues(previous => {
       const next = { ...previous }
-      if (changedOrigin) delete next.embedding_api_key
+      if (changedOrigin) delete next[pairedKey]
       if (value === saved) delete next[key]
       else next[key] = value
       return next
     })
     if (changedOrigin) {
-      setClearSecrets(previous => previous.filter(item => item !== 'embedding_api_key'))
+      setClearSecrets(previous => previous.filter(item => item !== pairedKey))
     }
     setFeedback(previous => ({ ...previous, [group]: undefined }))
   }
@@ -187,8 +189,9 @@ export function Settings({ active }: { active: boolean }) {
           {fields.map(({ key, label: name, secret, hint }) => {
             const fieldId = id + '-' + key
             const field = settings?.fields[key]
-            const originChanged = key === 'embedding_api_key' && isEdited('embedding_base_url') &&
-              !sameEmbeddingOrigin(savedValue('embedding_base_url'), values.embedding_base_url)
+            const address = fields.find(field => endpointKeys[field.key] === key)?.key
+            const originChanged = address && isEdited(address) &&
+              !sameServiceOrigin(String(settings?.fields[address]?.value ?? ''), values[address])
             const configured = secret && field?.value === true && !originChanged
             const clearing = clearSecrets.includes(key)
             const placeholder = configured && !clearing ? savedKeyPlaceholder : undefined

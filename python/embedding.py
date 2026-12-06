@@ -1,27 +1,8 @@
 """OpenAI-compatible embedding services, including endpoints without authentication."""
 
 from contextlib import contextmanager
-from urllib.parse import urlsplit
 
-from skillnet_ai.core.config import resolve_settings
 from skillnet_ai.core.models import Endpoint
-
-
-def _origin(url):
-    parsed = urlsplit(url or '')
-    port = parsed.port if parsed.port is not None else {'https': 443, 'http': 80}.get(parsed.scheme)
-    return parsed.scheme, parsed.hostname, port
-
-
-def embedding_settings(defaults, overrides):
-    """Only inherit an SDK credential for the service it was configured with."""
-    fields = {key: overrides[key] for key in ('embedding_base_url', 'embedding_model', 'embedding_api_key')
-              if key in overrides}
-    if not fields:
-        return defaults
-    if 'embedding_base_url' in fields and _origin(fields['embedding_base_url']) != _origin(defaults.embedding_base_url):
-        fields.setdefault('embedding_api_key', '')
-    return resolve_settings(**fields)
 
 
 class EmbeddingEndpoint(Endpoint):

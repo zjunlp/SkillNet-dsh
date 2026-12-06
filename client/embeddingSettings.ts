@@ -13,7 +13,7 @@ export function embeddingSummary(settings: { fields?: Record<string, { value?: u
   return { baseUrl, model, hasKey, configured: Boolean(baseUrl && model) }
 }
 
-export function sameEmbeddingOrigin(first: string, second: string) {
+export function sameServiceOrigin(first: string, second: string) {
   if (!first || !second) return false
   const current = URL.parse(first)
   return !!current && current.origin === URL.parse(second)?.origin

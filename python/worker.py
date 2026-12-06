@@ -54,16 +54,14 @@ def execute(request):
         return validate_package(Path(request["path"]))
 
     from skillnet_ai import SkillNetClient
-    from skillnet_ai.core.config import ENVIRONMENT, local_checks, resolve_settings
+    from skillnet_ai.core.config import local_checks
+    from model_settings import model_settings
+
     overrides = request.get("_settings", {})
-    for key, value in overrides.items():
-        if key in ENVIRONMENT and value and not key.startswith("embedding_"):
-            os.environ[ENVIRONMENT[key]] = value
     if action == "status":
         return {"sdk_version": importlib.metadata.version("skillnet-ai")}
     if action in ("settings", "diagnose"):
-        from embedding import embedding_settings
-        settings = embedding_settings(resolve_settings(), overrides)
+        settings = model_settings(overrides)
         if action == "diagnose":
             from diagnostics import diagnose
             return diagnose(request, settings)
@@ -108,10 +106,10 @@ def execute(request):
         else:
             raise ValueError("请选择关键词或语义检索方式。")
         return search_catalog(params, browsing=browsing)
-    client = SkillNetClient()
-    if action in ("analyze", "analysis-plan", "analysis-step", "route"):
-        from embedding import embedding_settings
-        client.settings = embedding_settings(client.settings, overrides)
+    settings = model_settings(overrides)
+    client = SkillNetClient(api_key=settings.api_key, base_url=settings.base_url, model=settings.model,
+                            github_token=settings.github_token)
+    client.settings = settings
     if action == 'source-status':
         from github_download import check_sources
 
@@ -173,7 +171,7 @@ def execute(request):
             if not partial:
                 raise
             from skillnet_ai.core.config import redact
-            return {"drafts": [{"path": path, **describe(path)} for path in partial], "warning": chinese_message(redact(str(exc)))}
+            return {"drafts": [{"path": path, **describe(path)} for path in partial], "warning": chinese_message(redact(str(exc), *request_secrets(overrides)))}
     if action == "evaluate":
         if request.get('_host_model'):
             from host_adapter import evaluate
@@ -293,14 +291,19 @@ def search_catalog(params, *, browsing):
     }
 
 
+def request_secrets(overrides):
+    return [overrides[key] for key in ('api_key', 'explorer_api_key', 'embedding_api_key', 'github_token')
+            if isinstance(overrides.get(key), str)]
+
+
 def respond(line, local_service=False, route_service=False):
-    embedding_key = None
+    secrets = []
     try:
         request = json.loads(line)
         if not isinstance(request, dict):
             raise ValueError("请求参数必须是 JSON 对象。")
         if isinstance(request.get("_settings"), dict):
-            embedding_key = request["_settings"].get("embedding_api_key")
+            secrets = request_secrets(request["_settings"])
         if local_service and request.get('action') not in ('local-library', 'settings', 'check', 'validate', 'analysis-plan', 'document-preview'):
             raise ValueError('这个进程仅支持 SkillNet 本地操作。')
         if request.get('action') == 'local-library':
@@ -316,7 +319,7 @@ def respond(line, local_service=False, route_service=False):
         result = {
             "ok": False,
             "data": None,
-            "error": {"type": type(exc).__name__, "message": chinese_message(redact(str(exc), embedding_key if isinstance(embedding_key, str) else None))},
+            "error": {"type": type(exc).__name__, "message": chinese_message(redact(str(exc), *secrets))},
         }
     print(json.dumps(result, ensure_ascii=False), flush=True)
     return 0 if result["ok"] else 1
@@ -335,20 +338,8 @@ def main():
     local = '--local-service' in sys.argv[1:]
     route = '--route-service' in sys.argv[1:]
     if local or route:
-        from skillnet_ai.core.config import ENVIRONMENT
-
-        # execute() overlays per-request settings. Restore the process defaults
-        # even on errors so subsequent routes cannot inherit old credentials.
-        defaults = {name: os.environ.get(name) for name in ENVIRONMENT.values()}
         while line := sys.stdin.readline():
-            try:
-                respond(line, local_service=local, route_service=route)
-            finally:
-                for name, value in defaults.items():
-                    if value is None:
-                        os.environ.pop(name, None)
-                    else:
-                        os.environ[name] = value
+            respond(line, local_service=local, route_service=route)
         return 0
     return respond(sys.stdin.readline())
 

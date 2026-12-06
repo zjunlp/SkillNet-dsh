@@ -9,8 +9,7 @@ from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "python"))
 import diagnostics
-from embedding import embedding_settings
-from skillnet_ai.core.config import resolve_settings
+from model_settings import model_settings
 
 
 class DiagnosticsTest(unittest.TestCase):
@@ -19,14 +18,26 @@ class DiagnosticsTest(unittest.TestCase):
             "SKILLNET_CONFIG": str(Path(folder) / "config.json"), "EMBEDDING_API_KEY": "fixture-env",
             "EMBEDDING_BASE_URL": "https://example.test/v1", "EMBEDDING_MODEL": "fixture",
         }):
-            defaults = resolve_settings()
             def key(url, **overrides):
-                return embedding_settings(defaults, {"embedding_base_url": url, **overrides}).embedding_api_key
+                return model_settings({"embedding_base_url": url, **overrides}).embedding_api_key
             self.assertEqual(key("https://example.test:443/another"), "fixture-env")
             self.assertEqual(key("https://example.test:444/v1"), "")
             self.assertEqual(key("http://example.test/v1"), "")
             self.assertEqual(key("https://other.test/v1", embedding_api_key="new"), "new")
             self.assertEqual(key("https://example.test/v1", embedding_api_key=""), "")
+
+    def test_model_keys_are_bound_to_their_origin(self):
+        for prefix, env in [("", ""), ("explorer_", "SKILLNET_EXPLORER_")]:
+            key, url = prefix + "api_key", prefix + "base_url"
+            with self.subTest(prefix=prefix), TemporaryDirectory() as folder, patch.dict(os.environ, {
+                "SKILLNET_CONFIG": str(Path(folder) / "config.json"),
+                env + "API_KEY": "old", env + "BASE_URL": "https://old.example/v1",
+            }):
+                self.assertEqual(getattr(model_settings({url: "https://old.example:443/v2"}), key), "old")
+                self.assertFalse(getattr(model_settings({url: "https://new.example"}), key))
+                self.assertFalse(getattr(model_settings({key: "old", "_credential_origins": {key: "https://new.example"}}), key))
+                self.assertEqual(getattr(model_settings({url: "https://new.example", key: "new"}), key), "new")
+                self.assertFalse(getattr(model_settings({key: ""}), key))
 
     def test_embedding_auth_quota_and_model_errors_never_echo_provider_details(self):
         for status, message in [(401, "认证失败，请检查 API 密钥是否正确。"),

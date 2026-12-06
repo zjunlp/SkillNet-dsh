@@ -4956,7 +4956,7 @@ function embeddingSummary(settings) {
   const hasKey = fields?.embedding_api_key?.value === true;
   return { baseUrl, model, hasKey, configured: Boolean(baseUrl && model) };
 }
-function sameEmbeddingOrigin(first, second) {
+function sameServiceOrigin(first, second) {
   if (!first || !second) return false;
   const current = URL.parse(first);
   return !!current && current.origin === URL.parse(second)?.origin;
@@ -4986,7 +4986,7 @@ function EmbeddingSetupDialog({ mode, initial, onClose, onSaved }) {
   const [phase, setPhase] = (0, import_react15.useState)(null);
   const [error, setError] = (0, import_react15.useState)("");
   const [result, setResult] = (0, import_react15.useState)(null);
-  const reuseKey = Boolean(initial?.hasKey && sameEmbeddingOrigin(initial.baseUrl, baseUrl));
+  const reuseKey = Boolean(initial?.hasKey && sameServiceOrigin(initial.baseUrl, baseUrl));
   const canClose = phase !== "saving" && phase !== "saved";
   (0, import_react15.useEffect)(() => {
     const element = dialog.current;
@@ -5005,7 +5005,7 @@ function EmbeddingSetupDialog({ mode, initial, onClose, onSaved }) {
     onClose();
   }
   function updateEndpoint(nextBaseUrl) {
-    if (!sameEmbeddingOrigin(baseUrl, nextBaseUrl)) setKey("");
+    if (!sameServiceOrigin(baseUrl, nextBaseUrl)) setKey("");
     setBaseUrl(nextBaseUrl);
     setError("");
   }
@@ -7383,6 +7383,7 @@ var githubGroup = {
   ]
 };
 var advancedKeys = [...modelGroups, githubGroup].flatMap((group) => group.fields.map((field) => field.key));
+var endpointKeys = { base_url: "api_key", explorer_base_url: "explorer_api_key", embedding_base_url: "embedding_api_key" };
 var requiredDependencies = /* @__PURE__ */ new Set(["graph", "dsh"]);
 var dependencies = { graph: "图谱组件", dsh: "DSH 探索器" };
 function Settings({ active: active2 }) {
@@ -7451,16 +7452,17 @@ function Settings({ active: active2 }) {
   }
   const setValue = (group, key, value, secret = false) => {
     const saved = savedValue(key, secret);
-    const changedOrigin = key === "embedding_base_url" && !sameEmbeddingOrigin(values[key] ?? saved, value);
+    const pairedKey = endpointKeys[key];
+    const changedOrigin = pairedKey && !sameServiceOrigin(values[key] ?? String(settings?.fields[key]?.value ?? ""), value);
     setValues((previous) => {
       const next = { ...previous };
-      if (changedOrigin) delete next.embedding_api_key;
+      if (changedOrigin) delete next[pairedKey];
       if (value === saved) delete next[key];
       else next[key] = value;
       return next;
     });
     if (changedOrigin) {
-      setClearSecrets((previous) => previous.filter((item) => item !== "embedding_api_key"));
+      setClearSecrets((previous) => previous.filter((item) => item !== pairedKey));
     }
     setFeedback((previous) => ({ ...previous, [group]: void 0 }));
   };
@@ -7493,7 +7495,8 @@ function Settings({ active: active2 }) {
       /* @__PURE__ */ skillnetElement("div", { className: wide ? "dsh-settings-fields-grid" : "dsh-settings-fields-stack" }, fields.map(({ key, label: name, secret, hint }) => {
         const fieldId = id + "-" + key;
         const field = settings?.fields[key];
-        const originChanged = key === "embedding_api_key" && isEdited("embedding_base_url") && !sameEmbeddingOrigin(savedValue("embedding_base_url"), values.embedding_base_url);
+        const address = fields.find((field2) => endpointKeys[field2.key] === key)?.key;
+        const originChanged = address && isEdited(address) && !sameServiceOrigin(String(settings?.fields[address]?.value ?? ""), values[address]);
         const configured = secret && field?.value === true && !originChanged;
         const clearing = clearSecrets.includes(key);
         const placeholder = configured && !clearing ? savedKeyPlaceholder : void 0;

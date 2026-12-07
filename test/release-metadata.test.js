@@ -20,9 +20,13 @@ test('M15 keeps the release manifest, lockfile and bilingual README aligned', as
   }
   assert.ok(![...packed].some(file => /^(\.dev|\.venv|\.local|node_modules)\//.test(file)));
   const readme = await readFile(new URL('../README.md', import.meta.url), 'utf8');
-  assert.match(readme, /id="english"/);
-  assert.match(readme, /href="#english"/);
+  const readmeZh = await readFile(new URL('../README_zh.md', import.meta.url), 'utf8');
+  assert.match(readme, /id="top"/);
   assert.match(readme, /href="#top"/);
+  assert.match(readme, /href="\.\/README_zh\.md"/);
+  assert.match(readmeZh, /id="top"/);
+  assert.match(readmeZh, /href="#top"/);
+  assert.match(readmeZh, /href="\.\/README\.md"/);
   const bundle = await readFile(new URL('../src/panel.js', import.meta.url), 'utf8');
   assert.match(bundle, /skillnetElement\("button"[^\n]*我的技能库/);
 });

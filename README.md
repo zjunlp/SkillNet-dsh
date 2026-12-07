@@ -17,7 +17,7 @@
 </p>
 
 <p>
-  <a href="https://github.com/zjunlp/SkillNet-dsh/blob/main/package.json"><img src="https://img.shields.io/badge/version-0.7.2-078b6b.svg" alt="Version 0.7.2"></a>
+  <a href="https://www.npmjs.com/package/skillnet-dsh/v/0.7.2"><img src="https://img.shields.io/badge/npm-0.7.2-078b6b.svg" alt="skillnet-dsh 0.7.2 on npm"></a>
   <a href="https://github.com/deepseek-ai/deepseek-harness"><img src="https://img.shields.io/badge/DSH-0.2.2--rc.5-1d7660.svg" alt="DeepSeek Harness 0.2.2-rc.5"></a>
   <a href="https://github.com/zjunlp/SkillNet"><img src="https://img.shields.io/badge/skillnet--ai-0.1.5-223744.svg" alt="skillnet-ai 0.1.5"></a>
   <a href="https://github.com/zjunlp/SkillNet-dsh/blob/main/LICENSE"><img src="https://img.shields.io/badge/license-MIT-4e7388.svg" alt="MIT License"></a>
@@ -54,11 +54,13 @@
 
 ## 快速安装
 
-- **环境要求**：DeepSeek Harness `0.2.2+`，本机已安装 `Python 3.10+`（或 `uv`）。
+- **环境要求**。DSH 版本须满足 `>=0.2.2-rc.1 <0.3.0`。本机需要 Python 3.10 或更高版本，也可由 `uv` 准备运行环境。
 
 1. 在 DSH 中打开 **插件 → 添加插件**，输入 `skillnet-dsh`（或本地插件目录的绝对路径）。
 2. 点击 **立即启用**，随后从左侧栏进入 **SkillNet**。
-3. 首次打开 **初始化 SkillNet** 时，向导会检测运行环境。若已有兼容的 Python 但缺少依赖，选择下载源并点击 **开始安装**。若提示缺少 Python，请在本机准备好 Python 3.10 或更高版本，再点击 **重新检测**。
+3. 首次打开时，SkillNet 会检测 Python 并尝试加载 SDK 及所需组件。初始化向导显示 **开始安装** 时，选择下载源并点击该按钮。若提示缺少 Python，请安装 Python 3.10 或更高版本，再点击 **重新检测**。
+
+**更新已安装的插件**。通过包名安装的用户，可在 SkillNet 的 **设置 → 插件版本** 中点击 **检查更新**。出现兼容版本后点击 **立即更新**，完成后退出并重新打开 DSH。通过本地目录安装的用户，请更新该目录中的插件文件，再重启 DSH。
 
 <div align="center">
   <img src="./docs/screenshots/v07/setup-light.png" alt="首次使用初始化向导" width="460">
@@ -136,9 +138,9 @@ npm pack
 
 ### 4. 创建技能与质量评估
 
-遇到值得复用的工作流或参考资料，可以在 **创建** 页从 **描述需求**、**DSH 对话**、**任务记录**、**文档**（Markdown / TXT / DOCX / PPTX / PDF）或 **GitHub 仓库** 生成技能草稿。
+遇到值得复用的工作流或参考资料，可以在 **创建** 页从 **需求描述**、**DSH 对话**、**任务记录**、**文档**（Markdown / TXT / DOCX / PPTX / PDF）或 **GitHub 仓库** 生成技能草稿。
 
-安装前可在弹窗内直接编辑 `SKILL.md`。保存后可从同一条创建记录继续编辑、评估或安装该版本。点击 **评估草稿** 可查看安全性、完整性、可执行性、成本意识和可维护性五项评级。评估时发现的风险提示会列在报告里。也可以在技能列表右上角点击 **批量评估**，评估整个技能库。
+安装前可在弹窗内直接编辑 `SKILL.md`。保存后可从同一条创建记录继续编辑、评估或安装该版本。如果另一窗口已保存修改，请先复制当前编辑内容，重新打开草稿后合并修改。点击 **评估草稿** 可查看安全性、完整性、可执行性、成本意识和可维护性五项评级。SDK 会在评估时扫描提示注入风险，并将发现列入报告。也可以在技能列表右上角点击 **批量评估**，评估整个技能库。
 
 <table>
   <tr>
@@ -218,7 +220,7 @@ npm pack
 - **安装后侧边栏没有出现 SkillNet？**
   请确认在 DSH 插件页已点击 **立即启用**，并刷新界面或重启一次 DSH。
 - **初始化下载依赖较慢或失败？**
-  建议在初始化页切换 **国内镜像**，也可展开 **查看安装日志** 排查代理问题，或通过 `DSH_SKILLNET_PYTHON` 指定本机已准备好的 Python 环境。
+  可在初始化页切换 **国内镜像**，也可展开 **安装日志** 排查代理问题，或通过 `DSH_SKILLNET_PYTHON` 指定本机已准备好的 Python 环境。
 - **发现页偶发超时或 GitHub 下载受限？**
   可点击列表右上角 **刷新** 或尝试关键词检索；频繁下载建议在 **设置 → 高级设置** 中配置 GitHub 访问令牌或下载镜像。
 - **未建图时可以使用自动路由吗？**
@@ -295,11 +297,13 @@ A small folder of `SKILL.md` files is easy to maintain by hand. Once your collec
 
 ### Installation
 
-- **Requirements**: DeepSeek Harness `0.2.2+` and `Python 3.10+` (or `uv`) installed locally.
+- **Requirements**. Use a DSH version that satisfies `>=0.2.2-rc.1 <0.3.0`. Install Python 3.10 or later, or use `uv` to provision the runtime.
 
 1. Open **Plugins → Add plugin** in DSH and enter `skillnet-dsh` (or the absolute path to a local checkout).
 2. Enable the plugin and open **SkillNet** from the sidebar.
-3. On first open, **Set up SkillNet** checks the runtime. If a compatible Python is available but the required packages are missing, choose a download source and select **Start setup**. If Python is missing, prepare Python 3.10 or later on this computer, then select **Check again**.
+3. On first launch, SkillNet detects Python and tries to load the SDK and its required components. If the wizard offers **Start setup**, choose a package index and select that button. If it reports that Python is missing, install Python 3.10 or later and select **Check again**.
+
+**Updating an installed plugin**. If you installed by package name, open **Settings → Plugin version** in SkillNet and select **Check for updates**. When a compatible release is available, select **Update now**. Quit and reopen DSH after the update finishes. For a local directory installation, update the plugin files in that directory and restart DSH.
 
 <details>
 <summary>Build from source or reuse an existing Python environment</summary>
@@ -337,8 +341,8 @@ On first launch, SkillNet connects to your DSH personal skill folder (**My Libra
 
 #### 4. Author New Skills & Evaluate Quality
 
-- Generate editable `SKILL.md` drafts from prompts, DSH conversations, task logs, documents (Markdown / TXT / DOCX / PPTX / PDF), or GitHub repositories. Reopen the creation record to edit, evaluate, or install the saved draft.
-- Run a quality evaluation for one skill or use **Batch evaluation** for a library. The report covers *Safety*, *Completeness*, *Executability*, *Cost Awareness*, and *Maintainability*, and includes any findings from the evaluation scan.
+- Generate editable `SKILL.md` drafts from prompts, DSH conversations, task logs, documents (Markdown / TXT / DOCX / PPTX / PDF), or GitHub repositories. Reopen the creation record to edit, evaluate, or install the saved draft. If another window has saved changes, copy your edits, reopen the draft, and merge them.
+- Run a quality evaluation for one skill or use **Batch evaluation** for a library. The report covers *Safety*, *Completeness*, *Executability*, *Cost Awareness*, and *Maintainability*. During evaluation the SDK scans for prompt injection and includes any findings in the report.
 
 #### 5. Usage & Settings
 

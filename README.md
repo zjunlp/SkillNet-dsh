@@ -17,7 +17,7 @@
 </p>
 
 <p>
-  <a href="https://github.com/zjunlp/SkillNet-dsh/blob/main/package.json"><img src="https://img.shields.io/badge/version-0.7.1-078b6b.svg" alt="Version 0.7.1"></a>
+  <a href="https://github.com/zjunlp/SkillNet-dsh/blob/main/package.json"><img src="https://img.shields.io/badge/version-0.7.2-078b6b.svg" alt="Version 0.7.2"></a>
   <a href="https://github.com/deepseek-ai/deepseek-harness"><img src="https://img.shields.io/badge/DSH-0.2.2--rc.5-1d7660.svg" alt="DeepSeek Harness 0.2.2-rc.5"></a>
   <a href="https://github.com/zjunlp/SkillNet"><img src="https://img.shields.io/badge/skillnet--ai-0.1.5-223744.svg" alt="skillnet-ai 0.1.5"></a>
   <a href="https://github.com/zjunlp/SkillNet-dsh/blob/main/LICENSE"><img src="https://img.shields.io/badge/license-MIT-4e7388.svg" alt="MIT License"></a>

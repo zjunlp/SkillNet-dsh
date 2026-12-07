@@ -19,23 +19,21 @@
     <a href="https://pypi.org/project/skillnet-ai/"><img src="https://img.shields.io/badge/skillnet--ai-0.1.5-223744?logo=pypi&logoColor=white" alt="skillnet-ai 0.1.5"></a>
     <a href="https://arxiv.org/abs/2603.04448"><img src="https://img.shields.io/badge/arXiv-2603.04448-b31b1b?logo=arxiv&logoColor=white" alt="arXiv 2603.04448"></a>
     <a href="https://github.com/zjunlp/SkillNet-dsh/blob/main/LICENSE"><img src="https://img.shields.io/badge/License-MIT-green.svg" alt="License: MIT"></a>
-  </p>
-
-  <p>
-    <a href="#quick-start"><b>🚀 Quick Start</b></a> &nbsp;·&nbsp;
-    <a href="#workspace"><b>🧠 Skill Workspace</b></a> &nbsp;·&nbsp;
-    <a href="http://skillnet.openkg.cn/"><b>🌐 SkillNet Hub</b></a> &nbsp;·&nbsp;
-    <a href="https://www.npmjs.com/package/skillnet-dsh"><b>📦 npm</b></a> &nbsp;·&nbsp;
-    <a href="https://arxiv.org/abs/2603.04448"><b>📄 Paper</b></a> &nbsp;·&nbsp;
-    <a href="./README_zh.md"><b>🇨🇳 简体中文</b></a>
-  </p>
-
-  <p>
+    <br>
     <img src="https://img.shields.io/badge/Node.js-22.19%2B-339933?logo=nodedotjs&logoColor=white" alt="Node.js 22.19+">
     <img src="https://img.shields.io/badge/React%2019-61DAFB?logo=react&logoColor=black" alt="React 19">
     <img src="https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&logoColor=white" alt="TypeScript">
     <img src="https://img.shields.io/badge/Python-3.10%2B-3776AB?logo=python&logoColor=white" alt="Python 3.10+">
     <img src="https://img.shields.io/badge/Cordis-Plugin-4e7388" alt="Cordis Plugin">
+  </p>
+
+  <p>
+    <a href="#quick-start">Quick Start</a> ·
+    <a href="#workspace">Skill Workspace</a> ·
+    <a href="http://skillnet.openkg.cn/">Website</a> ·
+    <a href="https://www.npmjs.com/package/skillnet-dsh">npm</a> ·
+    <a href="https://arxiv.org/abs/2603.04448">Paper</a> ·
+    <a href="./README_zh.md">简体中文</a>
   </p>
 
   <p>
@@ -67,8 +65,6 @@
 - [🔗 Related Projects](#related-projects)
 - [🙏 Acknowledgements](#acknowledgements)
 - [⚖️ License](#license)
-- [🔐 Privacy & Local Data](#privacy)
-- [⭐ Star History](#star-history)
 
 </details>
 
@@ -474,41 +470,6 @@ SkillNet for DeepSeek Harness builds on [SkillNet](https://github.com/zjunlp/Ski
 ## ⚖️ License
 
 Released under the [MIT License](LICENSE). See [NOTICE](NOTICE) for third-party and upstream attributions.
-
----
-
-<span id="privacy"></span>
-
-## 🔐 Privacy & Local Data
-
-- **Credential isolation**: API keys and GitHub tokens are stored exclusively in the DeepSeek Harness credential service.
-- **Non-destructive local management**: Disconnecting a library or uninstalling the plugin never deletes your local skill folders or saved analysis data.
-
-<details>
-<summary><b>Default local storage locations</b></summary>
-
-| Data | Path |
-| :--- | :--- |
-| Personal library (DSH personal skills) | `DSH_HOME/skills/` |
-| Standalone libraries | `DSH_HOME/skillnet/libraries/<name>/skills/` |
-| Plugin settings, jobs &amp; usage logs | `DSH_HOME/skillnet/` |
-| Graph snapshots &amp; analysis caches | `<library-dir>/.skillnet/` |
-
-</details>
-
----
-
-<span id="star-history"></span>
-
-## ⭐ Star History
-
-<p align="center">
-  <a href="https://github.com/zjunlp/SkillNet-dsh"><img src="https://img.shields.io/github/stars/zjunlp/SkillNet-dsh?style=social" alt="GitHub Stars"></a>
-</p>
-
-<div align="center">
-  <a href="https://star-history.com/#zjunlp/SkillNet-dsh&Date"><img src="https://api.star-history.com/svg?repos=zjunlp/SkillNet-dsh&type=Date" width="70%" alt="Star history chart"></a>
-</div>
 
 <div align="center">
   <br>

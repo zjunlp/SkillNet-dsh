@@ -172,7 +172,7 @@ export function SetupWizard({ report, onRefresh }: { report: RuntimeStatus, onRe
       {!!job?.logs.length && <div className="dsh-setup-disclosures">
         <details className="dsh-setup-disclosure" open={failed || undefined}>
           <summary>
-            <ChevronRight size={14} strokeWidth={1.9} aria-hidden="true" />
+            <ChevronRight size={14} strokeWidth={1.9} className="dsh-disclosure-chevron" aria-hidden="true" />
             <Terminal size={13} strokeWidth={1.8} aria-hidden="true" />
             <span>安装日志</span>
             <small>{job.logs.length} 条</small>

@@ -637,19 +637,25 @@ try {
       await variants('m13-setup', wizard.locator('.dsh-setup-card'));
       await wizard.getByRole('button', { name: '开始安装', exact: true }).click();
       await wizard.getByRole('button', { name: '取消', exact: true }).waitFor();
-      const download = wizard.locator('.dsh-setup-progress-log').filter({ hasText: setupDownload });
-      await download.waitFor();
-      await wizard.getByText('安装日志', { exact: true }).click();
-      await wizard.getByText('正在创建 Python 虚拟环境…', { exact: false }).waitFor();
-      const layoutFits = await wizard.locator('.dsh-setup-card').evaluate(card => {
+      await wizard.locator('.dsh-setup-progress-log').filter({ hasText: setupDownload }).waitFor();
+      const card = wizard.locator('.dsh-setup-card');
+      const progressFits = () => card.evaluate(card => {
+        const box = card.getBoundingClientRect();
         const style = getComputedStyle(card);
-        const right = card.getBoundingClientRect().right - parseFloat(style.borderRightWidth) - parseFloat(style.paddingRight);
+        const left = box.left + parseFloat(style.borderLeftWidth) + parseFloat(style.paddingLeft);
+        const right = box.right - parseFloat(style.borderRightWidth) - parseFloat(style.paddingRight);
         const log = card.querySelector('.dsh-setup-progress-log');
         return log.clientWidth > 0 && log.scrollWidth > log.clientWidth &&
           ['.dsh-setup-progress', '.dsh-setup-cancel', '.dsh-setup-progress-mirror', '.dsh-setup-disclosures', 'summary small']
-            .every(selector => card.querySelector(selector).getBoundingClientRect().right <= right + 1);
+            .every(selector => {
+              const rect = card.querySelector(selector).getBoundingClientRect();
+              return rect.width > 0 && rect.left >= left - 1 && rect.right <= right + 1;
+            });
       });
-      assert.ok(layoutFits, 'Long download filenames must truncate within the setup card and leave the controls and log count visible.');
+      assert.ok(await progressFits(), 'Download progress overflows the card with the installation log collapsed.');
+      await wizard.getByText('安装日志', { exact: true }).click();
+      await wizard.locator('pre').filter({ hasText: setupDownload }).waitFor();
+      assert.ok(await progressFits(), 'Download progress overflows the card with the installation log expanded.');
       await variants('m13-progress', wizard);
       await wizard.getByRole('button', { name: '取消', exact: true }).click();
       await wizard.getByRole('button', { name: '重新安装', exact: true }).click();

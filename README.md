@@ -74,11 +74,6 @@
 
 ## 📢 News
 
-- **[2026-12]** **v0.7.3** keeps long download filenames inside the setup card and shows the full filename in the installation log.
-- **[2026-12]** 📦 **`skillnet-dsh` v0.7.2** published on [npm](https://www.npmjs.com/package/skillnet-dsh) — adds library directory reconnection, task-grouped custom model endpoints, keyless embedding support, editable creation drafts, 7-day preview cache expiration, side-by-side Python discovery, and modularized workspace and Python adapters.
-- **[2026-12]** ✨ **v0.7.1** — renamed package and plugin loader ID to `skillnet-dsh`, added direct cross-library skill loading, routing toggle, live 4-stage graph build monitor with adaptive concurrency, in-app plugin updates, persistent Python runtime, and China mirror fallback.
-- **[2026-11]** 🧭 **v0.7.0** — added the 30-day usage summary, cross-library quick skill picker, and UI polish across light and dark themes.
-- **[2026-11]** 🔗 **v0.6.0** — added multi-library routing, recommendation-only mode, managed skill operations, and resumable graph builds.
 - **[2026-11]** 🎉 **v0.5.0** — initial public release of SkillNet for DeepSeek Harness.
 
 ---

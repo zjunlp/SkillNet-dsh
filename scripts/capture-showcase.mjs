@@ -94,6 +94,7 @@ let showcaseBuildMode = null;
 let embeddingServer, embeddingUrl, embeddingVerified = false, savedEmbedding, graphStarts = 0, configuredReads = 0;
 let staleEmbedding = false, recoveredStaleEmbedding = false;
 const embeddingKey = embeddingReview ? randomUUID() : undefined;
+const setupDownload = 'Downloading deepseek_harness_runtime_bin-0.2.3a3-py3-none-win_amd64.whl';
 let setupStatus;
 let setupPolls = 0;
 let setupAttempts = 0;
@@ -341,7 +342,7 @@ try {
       if (route.request().postDataJSON().cancel) setupStatus = 'cancelled';
       if (setupStatus === 'running' && setupAttempts > 1 && ++setupPolls > 1) setupStatus = 'completed';
       return route.fulfill({ json: { ok: true, data: { id: 'fixture-bootstrap', status: setupStatus,
-        logs: ['正在创建 Python 虚拟环境…', '正在安装依赖…', setupStatus === 'completed' ? 'Python 环境已就绪。' : '正在验证 SkillNet SDK 和依赖组件…'] } } });
+        logs: ['正在创建 Python 虚拟环境…', '正在安装依赖…', setupStatus === 'completed' ? 'Python 环境已就绪。' : setupDownload] } } });
     }
     if (runtimeMissing && action === 'status' && setupStatus === 'completed') {
       return route.fulfill({ json: { ok: true, data: { ready: true, sdkVersion: '0.1.5' } } });
@@ -636,8 +637,19 @@ try {
       await variants('m13-setup', wizard.locator('.dsh-setup-card'));
       await wizard.getByRole('button', { name: '开始安装', exact: true }).click();
       await wizard.getByRole('button', { name: '取消', exact: true }).waitFor();
+      const download = wizard.locator('.dsh-setup-progress-log').filter({ hasText: setupDownload });
+      await download.waitFor();
       await wizard.getByText('安装日志', { exact: true }).click();
       await wizard.getByText('正在创建 Python 虚拟环境…', { exact: false }).waitFor();
+      const layoutFits = await wizard.locator('.dsh-setup-card').evaluate(card => {
+        const style = getComputedStyle(card);
+        const right = card.getBoundingClientRect().right - parseFloat(style.borderRightWidth) - parseFloat(style.paddingRight);
+        const log = card.querySelector('.dsh-setup-progress-log');
+        return log.clientWidth > 0 && log.scrollWidth > log.clientWidth &&
+          ['.dsh-setup-progress', '.dsh-setup-cancel', '.dsh-setup-progress-mirror', '.dsh-setup-disclosures', 'summary small']
+            .every(selector => card.querySelector(selector).getBoundingClientRect().right <= right + 1);
+      });
+      assert.ok(layoutFits, 'Long download filenames must truncate within the setup card and leave the controls and log count visible.');
       await variants('m13-progress', wizard);
       await wizard.getByRole('button', { name: '取消', exact: true }).click();
       await wizard.getByRole('button', { name: '重新安装', exact: true }).click();

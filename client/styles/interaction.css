@@ -626,7 +626,7 @@ body[data-ds-dark-theme] .skillnet-shell .dsh-setup-card {
 }
 
 .skillnet-shell .dsh-setup-progress {
-  display: grid; gap: 10px; padding: 14px 16px;
+  display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; padding: 14px 16px;
   border: 1px solid color-mix(in srgb, var(--sn-positive) 24%, var(--sn-dialog-border));
   border-radius: 12px;
   background: color-mix(in srgb, var(--sn-positive-bg) 42%, var(--sn-dialog-surface));

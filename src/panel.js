@@ -15805,7 +15805,7 @@ function Panel({ onUseSkill, onRouteDraft, pickDirectory }) {
     setVisitedSettings(true);
     setTab("settings");
   } }, "设置")));
-  return /* @__PURE__ */ skillnetElement("div", { "data-skillnet-build": "0.7.2", "data-workbench-polish": workbenchPolish || void 0, className: `skillnet-shell ${tab !== "workbench" ? "dsh-other-page" : ""}` }, /* @__PURE__ */ skillnetElement("style", null, skillnet_styles_default), /* @__PURE__ */ skillnetElement(RuntimeGate, null, /* @__PURE__ */ skillnetElement(
+  return /* @__PURE__ */ skillnetElement("div", { "data-skillnet-build": "0.7.3", "data-workbench-polish": workbenchPolish || void 0, className: `skillnet-shell ${tab !== "workbench" ? "dsh-other-page" : ""}` }, /* @__PURE__ */ skillnetElement("style", null, skillnet_styles_default), /* @__PURE__ */ skillnetElement(RuntimeGate, null, /* @__PURE__ */ skillnetElement(
     LibraryWorkbench,
     {
       pickDirectory,
@@ -15829,7 +15829,7 @@ function apply(ctx) {
     let timer;
     const report = async () => {
       try {
-        await api("client-ready", { revision: "0.7.2" }, AbortSignal.timeout(5e3));
+        await api("client-ready", { revision: "0.7.3" }, AbortSignal.timeout(5e3));
       } catch {
         if (!stopped) timer = setTimeout(report, 1500);
       }

@@ -14,7 +14,7 @@
   </p>
 
   <p>
-    <a href="https://www.npmjs.com/package/skillnet-dsh/v/0.7.2"><img src="https://img.shields.io/badge/npm-0.7.2-078b6b?logo=npm&logoColor=white" alt="skillnet-dsh 0.7.2 on npm"></a>
+    <a href="https://www.npmjs.com/package/skillnet-dsh/v/0.7.3"><img src="https://img.shields.io/badge/npm-0.7.3-078b6b?logo=npm&logoColor=white" alt="skillnet-dsh 0.7.3 on npm"></a>
     <a href="https://github.com/deepseek-ai/deepseek-harness"><img src="https://img.shields.io/badge/DSH-0.2.2--rc.5-1d7660" alt="DeepSeek Harness 0.2.2-rc.5"></a>
     <a href="https://pypi.org/project/skillnet-ai/"><img src="https://img.shields.io/badge/skillnet--ai-0.1.5-223744?logo=pypi&logoColor=white" alt="skillnet-ai 0.1.5"></a>
     <a href="https://arxiv.org/abs/2603.04448"><img src="https://img.shields.io/badge/arXiv-2603.04448-b31b1b?logo=arxiv&logoColor=white" alt="arXiv 2603.04448"></a>
@@ -74,6 +74,7 @@
 
 ## 📢 动态
 
+- **[2026-12]** **v0.7.3** 修复初始化卡片被长下载文件名撑宽的问题。展开安装日志可查看完整文件名。
 - **[2026-12]** 📦 **`skillnet-dsh` v0.7.2** 发布至 [npm](https://www.npmjs.com/package/skillnet-dsh) —— 新增技能库目录重连、按任务分组自定义模型接口、免密向量服务支持、创建记录草稿持续编辑、预览缓存 7 天自动清理、多版本 Python 并存检测，以及工作区与 Python 适配层模块化拆分。
 - **[2026-12]** ✨ **v0.7.1** —— 包名与加载器标识统一为 `skillnet-dsh`，新增跨库直接加载、路由开关、4 阶段实时建图监控与自适应并发控制、应用内插件更新、常驻 Python 运行时及国内镜像回退。
 - **[2026-11]** 🧭 **v0.7.0** —— 新增近 30 天使用情况统计、跨库快捷选技器及深浅主题界面打磨。

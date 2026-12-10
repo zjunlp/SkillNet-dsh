@@ -14,7 +14,7 @@
   </p>
 
   <p>
-    <a href="https://www.npmjs.com/package/skillnet-dsh/v/0.7.2"><img src="https://img.shields.io/badge/npm-0.7.2-078b6b?logo=npm&logoColor=white" alt="skillnet-dsh 0.7.2 on npm"></a>
+    <a href="https://www.npmjs.com/package/skillnet-dsh/v/0.7.3"><img src="https://img.shields.io/badge/npm-0.7.3-078b6b?logo=npm&logoColor=white" alt="skillnet-dsh 0.7.3 on npm"></a>
     <a href="https://github.com/deepseek-ai/deepseek-harness"><img src="https://img.shields.io/badge/DSH-0.2.2--rc.5-1d7660" alt="DeepSeek Harness 0.2.2-rc.5"></a>
     <a href="https://pypi.org/project/skillnet-ai/"><img src="https://img.shields.io/badge/skillnet--ai-0.1.5-223744?logo=pypi&logoColor=white" alt="skillnet-ai 0.1.5"></a>
     <a href="https://arxiv.org/abs/2603.04448"><img src="https://img.shields.io/badge/arXiv-2603.04448-b31b1b?logo=arxiv&logoColor=white" alt="arXiv 2603.04448"></a>
@@ -74,6 +74,7 @@
 
 ## 📢 News
 
+- **[2026-12]** **v0.7.3** keeps long download filenames inside the setup card and shows the full filename in the installation log.
 - **[2026-12]** 📦 **`skillnet-dsh` v0.7.2** published on [npm](https://www.npmjs.com/package/skillnet-dsh) — adds library directory reconnection, task-grouped custom model endpoints, keyless embedding support, editable creation drafts, 7-day preview cache expiration, side-by-side Python discovery, and modularized workspace and Python adapters.
 - **[2026-12]** ✨ **v0.7.1** — renamed package and plugin loader ID to `skillnet-dsh`, added direct cross-library skill loading, routing toggle, live 4-stage graph build monitor with adaptive concurrency, in-app plugin updates, persistent Python runtime, and China mirror fallback.
 - **[2026-11]** 🧭 **v0.7.0** — added the 30-day usage summary, cross-library quick skill picker, and UI polish across light and dark themes.

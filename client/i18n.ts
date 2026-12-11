@@ -51,7 +51,7 @@ const patterns = Object.entries(english).flatMap(([key, value]) => {
     slots.push(Number(part.slice(1, -1)))
     return countOnly ? '([\\d,.]+)' : '([\\s\\S]*?)'
   }).join('') + '$')
-  const fieldList = key === '请先在设置中配置：{0}' || key === '建图需要先配置向量模型（缺少：{0}）。'
+  const fieldList = key === '请先在设置中配置：{0}' || key === '建图需要先配置向量模型（缺少：{0}）。' || key === '技能库已变更（{0}），点击更新图谱'
   return [{ regex, slots, value, fieldList, literalLength: key.replace(/\{\d+\}/g, '').length }]
 }).sort((a, b) => b.literalLength - a.literalLength)
 

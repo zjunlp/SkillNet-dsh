@@ -99,8 +99,10 @@ export function useWorkspace() {
   const [error, setError] = useState<string | null>(null)
   const [loading, setLoading] = useState(false)
   const [restoring, setRestoring] = useState(!initial)
-  const operation = useRef<AbortController | null>(null)
+  const operation = useRef<{ controller: AbortController, read: boolean } | null>(null)
   const background = useRef<AbortController | null>(null)
+  const queuedRefreshes = useRef(new Map<string, LocalLibrary | undefined>())
+  const [refreshVersion, wakeRefresh] = useState(0)
   const currentView = useRef({ collection, sourceId, selectedSkillId, analysisRevision: localData?.analysisRevision })
   currentView.current = { collection, sourceId, selectedSkillId, analysisRevision: localData?.analysisRevision }
 
@@ -133,13 +135,15 @@ export function useWorkspace() {
     )
   }
 
-  // Every asynchronous user action passes through one gate. Controls cannot launch
-  // overlapping reads/writes, and unmounted or superseded requests cannot publish state.
-  const run = async (work: (signal: AbortSignal) => Promise<() => void>) => {
-    if (operation.current || restoring) return false
+  // A new navigation can supersede a read. Writes still own the gate until
+  // completion because cancelling the client does not undo a server-side change.
+  const run = async (work: (signal: AbortSignal) => Promise<() => void>, read = false) => {
+    if (restoring || (operation.current && (!read || !operation.current.read))) return false
+    operation.current?.controller.abort()
     background.current?.abort()
     const controller = new AbortController()
-    operation.current = controller
+    const request = { controller, read }
+    operation.current = request
     setLoading(true)
     setError(null)
     try {
@@ -152,7 +156,7 @@ export function useWorkspace() {
         setError(cause instanceof Error ? cause.message : "无法加载技能库。")
       return false
     } finally {
-      if (!controller.signal.aborted) {
+      if (operation.current === request) {
         operation.current = null
         setLoading(false)
       }
@@ -165,7 +169,7 @@ export function useWorkspace() {
     const restore = async () => {
       try {
         if (initial) {
-          const libraries = await loadLocalLibraries()
+          const libraries = await loadLocalLibraries(controller.signal)
           if (controller.signal.aborted) return
           setLocalLibraries(libraries)
           const saved = libraries.find(item => item.id === initial.collection)
@@ -200,7 +204,7 @@ export function useWorkspace() {
     void restore()
     return () => {
       controller.abort()
-      operation.current?.abort()
+      operation.current?.controller.abort()
       operation.current = null
       background.current = null
     }
@@ -215,7 +219,7 @@ export function useWorkspace() {
   }, [restoring, dataset, localData, localLibraries, importedDatasets, collection, sourceId, selectedSkillId])
 
   const refreshConnections = () => run(async signal => {
-    const libraries = await loadLocalLibraries()
+    const libraries = await loadLocalLibraries(signal)
     const current = libraries.find(item => item.id === collection)
     const next = current?.issue ? libraries.find(item => !item.issue) : undefined
     const data = next && await readLocalLibrary(next, signal)
@@ -228,13 +232,27 @@ export function useWorkspace() {
   const showPersonalLibrary = () => select(empty, 'personal', 'personal')
   const openLocalLibrary = (library: LocalLibrary) =>
     run(async (signal) => {
+      queuedRefreshes.current.delete(library.id)
       const result = await readLocalLibrary(library, signal)
       const canonical = result.connection || library
       return () => {
         setLocalLibraries(previous => previous.map(item => item.id === library.id ? canonical : item))
-        selectLocal(canonical, result, library.id === collection ? selectedSkillId : '')
+        const view = currentView.current
+        selectLocal(canonical, result, library.id === view.collection ? view.selectedSkillId : '')
       }
-    })
+    }, true)
+  const refreshLocalLibrary = (library: LocalLibrary, reconnected = false) => {
+    if (reconnected || !queuedRefreshes.current.has(library.id)) {
+      queuedRefreshes.current.set(library.id, reconnected ? library : undefined)
+    }
+    wakeRefresh(version => version + 1)
+  }
+  useEffect(() => {
+    if (loading || restoring || operation.current || !queuedRefreshes.current.has(collection)) return
+    const library = queuedRefreshes.current.get(collection) || localLibraries.find(item => item.id === collection)
+    queuedRefreshes.current.delete(collection)
+    if (library && !library.issue) void openLocalLibrary(library)
+  }, [collection, loading, localLibraries, refreshVersion, restoring])
   const connect = async (sourcePath: string, signal: AbortSignal) => {
     if (!sourcePath.trim()) throw new Error("请输入技能目录路径。")
     const existing = localLibraries.find(
@@ -257,28 +275,36 @@ export function useWorkspace() {
     }
   }
   const connectLocalLibrary = (path: string) => run((signal) => connect(path.trim(), signal))
-  useEffect(() => {
-    const reconnected = (event: Event) => {
-      const data = (event as CustomEvent<LocalLibraryData>).detail
-      const library = data.connection
-      if (!library) return
+  const events = {
+    reconnected(data: LocalLibraryData | undefined) {
+      const library = data?.connection
+      if (!library || typeof library.id !== 'string' || typeof library.sourcePath !== 'string' || typeof library.name !== 'string') return
       setLocalLibraries(previous => previous.map(item => item.id === library.id ? library : item))
-      if (collection === library.id || collection === 'personal') selectLocal(library, data, selectedSkillId)
-    }
-    const refresh = (event: Event) => {
-      const connection = (event as CustomEvent).detail
-      if (!connection?.sourcePath) return
-      const library = { ...connection, id: `local:${connection.id}` } as LocalLibrary
-      if (library.id === collection) void openLocalLibrary(library)
-      else setLocalLibraries(previous => previous.some(item => item.id === library.id) ? previous : [...previous, library])
-    }
-    const navigate = (event: Event) => {
-      const connection = (event as CustomEvent).detail
-      if (!connection?.id || typeof connection.sourcePath !== 'string') return
+      if (!operation.current && !restoring && data && Array.isArray(data.source?.skills) && (collection === 'personal' || collection === library.id)) {
+        queuedRefreshes.current.delete(library.id)
+        background.current?.abort()
+        selectLocal(library, data, selectedSkillId)
+      } else refreshLocalLibrary(library, true)
+    },
+    refresh(connection: LocalLibrary | undefined) {
+      if (typeof connection?.id !== 'string' || typeof connection.sourcePath !== 'string' || typeof connection.name !== 'string') return
+      const library = { ...connection, id: `local:${connection.id}` }
+      setLocalLibraries(previous => previous.some(item => item.id === library.id) ? previous : [...previous, library])
+      refreshLocalLibrary(library)
+    },
+    navigate(connection: LocalLibrary | undefined) {
+      if (typeof connection?.id !== 'string' || typeof connection.sourcePath !== 'string') return
       const library = localLibraries.find(item => item.id === `local:${connection.id}` && comparablePath(item.sourcePath) === comparablePath(connection.sourcePath))
       if (library) void openLocalLibrary(library)
       else setError('该技能库已断开。请在管理中重新连接。')
-    }
+    },
+  }
+  const eventHandlers = useRef(events)
+  eventHandlers.current = events
+  useEffect(() => {
+    const reconnected = (event: Event) => eventHandlers.current.reconnected((event as CustomEvent).detail)
+    const refresh = (event: Event) => eventHandlers.current.refresh((event as CustomEvent).detail)
+    const navigate = (event: Event) => eventHandlers.current.navigate((event as CustomEvent).detail)
     window.addEventListener('skillnet-reconnected', reconnected)
     window.addEventListener('skillnet-library-changed', refresh)
     window.addEventListener('skillnet-open-library', navigate)
@@ -287,7 +313,7 @@ export function useWorkspace() {
       window.removeEventListener('skillnet-library-changed', refresh)
       window.removeEventListener('skillnet-open-library', navigate)
     }
-  })
+  }, [])
   const createPersonalLibrary = () =>
     run(async (signal) => connect(await createDefaultLibrary(signal), signal))
   const createLibrary = (name: string) =>
@@ -323,6 +349,7 @@ export function useWorkspace() {
         warning = "已断开当前连接，但未能保存更改，重新打开后可能仍会显示。"
       })
       return () => {
+        queuedRefreshes.current.delete(collection)
         setLocalLibraries((previous) => previous.filter((item) => item.id !== collection))
         showPersonalLibrary()
         setError(warning)
@@ -361,17 +388,20 @@ export function useWorkspace() {
       }
     })
   const changeLibrary = (name: string) => {
-    if (operation.current || restoring) return
+    if (restoring || (operation.current && !operation.current.read)) return
     background.current?.abort()
     setError(null)
+    const local = localLibraries.find((item) => item.id === name)
+    if (local) { void openLocalLibrary(local); return }
+    operation.current?.controller.abort()
+    operation.current = null
+    setLoading(false)
     if (name === 'personal') {
       showPersonalLibrary()
       return
     }
-    const local = localLibraries.find((item) => item.id === name)
     const imported = importedDatasets.find((item) => item.id === name)
-    if (local) void openLocalLibrary(local)
-    else if (imported) select(imported.dataset, name, 'imported')
+    if (imported) select(imported.dataset, name, 'imported')
   }
 
   return {
@@ -388,6 +418,7 @@ export function useWorkspace() {
     loading,
     restoring,
     openLocalLibrary,
+    refreshLocalLibrary,
     connectLocalLibrary,
     refreshConnections,
     createPersonalLibrary,

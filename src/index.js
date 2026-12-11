@@ -13,6 +13,7 @@ import { previewDocument } from './document-preview.js';
 import { readFeatures } from './features.js';
 import { createRuntimeSetup } from './runtime-setup.js';
 import { createPluginUpdate, updateError } from './plugin-update.js';
+import { parseConfigObject } from './storage.js';
 
 export const name = 'skillnet';
 export const inject = ['connection', 'tools', 'commands', 'subprocess', 'skills', 'workingDirectory', 'jobs', 'credentials', 'agents', 'sessions', 'sessionController', 'workspaceRegistry', 'systemPrompt', 'agentDefaultModel', 'llm'];
@@ -55,8 +56,11 @@ export function apply(ctx, config = {}) {
   const loadedAt = new Date().toISOString();
   let clientBuild = null, disposed = false, updateHold = false;
   const newBackend = () => createBackend(ctx.subprocess, config, { getPython: setup.resolvePython });
-  const backend = (...args) => {
+  function assertAvailable() {
     if (updateHold) throw updateError('UPDATE_IN_PROGRESS', 'SkillNet 正在更新。');
+  }
+  const backend = (...args) => {
+    assertAvailable();
     return activeBackend(...args);
   };
   const setup = createRuntimeSetup(ctx.subprocess, config, { async onReady() {
@@ -75,7 +79,7 @@ export function apply(ctx, config = {}) {
   const updater = createPluginUpdate({
     home: library.home, host: () => updateHost,
     async prepare() {
-      if (setup.busy() || activeBackend.busy()) throw updateError('RUNTIME_BUSY', 'SkillNet 有任务在运行。');
+      if (setup.busy() || workspace.busy() || activeBackend.busy()) throw updateError('RUNTIME_BUSY', 'SkillNet 有任务在运行。');
       updateHold = true;
       const resume = () => {
         if (disposed) return;
@@ -113,10 +117,16 @@ export function apply(ctx, config = {}) {
       catch (error) { setRouting(false); throw error; }
     }
   }
-  workspace = createWorkspace(ctx, backend, library, hostModel, { onRoutingChanged: setRouting });
+  workspace = createWorkspace(ctx, backend, library, hostModel, { onRoutingChanged: setRouting, assertAvailable });
   let routingEnabled = true;
-  try { routingEnabled = JSON.parse(readFileSync(join(library.home, 'skillnet/settings.json'), 'utf8')).routing_enabled !== false; }
-  catch (error) { if (error.code !== 'ENOENT') ctx.logger?.warn('SkillNet 无法读取自动路由设置。'); }
+  const settingsFile = join(library.home, 'skillnet/settings.json');
+  try { routingEnabled = parseConfigObject(readFileSync(settingsFile), settingsFile).routing_enabled !== false; }
+  catch (error) {
+    if (error.code !== 'ENOENT') {
+      routingEnabled = false;
+      ctx.logger?.warn(error.code === 'INVALID_CONFIG' ? error.message : 'SkillNet 无法读取自动路由设置。');
+    }
+  }
   setRouting(routingEnabled);
   ctx.effect(() => () => { routesDisposed = true; setRouting(false); });
   ctx.effect(() => {

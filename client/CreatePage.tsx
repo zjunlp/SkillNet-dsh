@@ -4,7 +4,7 @@ import { api } from './api'
 import { Select } from './Select'
 import { customAnalysisModel, ModelChoice } from './ModelChoice'
 import { TaskList } from './TaskList'
-import type { ModelTarget } from './ModelChoice'
+import type { ModelContexts, ModelTarget } from './ModelChoice'
 import { useFeatures } from './features'
 
 const sources = { prompt: '需求描述', conversation: 'DSH 对话', trajectory: '任务记录', document: '文档', github: 'GitHub 仓库' }
@@ -15,7 +15,7 @@ export function CreatePage({ active, target, onTarget }: { active: boolean, targ
   const [maxFiles, setMaxFiles] = useState('50')
   const [type, setType] = useState<Source>('prompt')
   const [inputs, setInputs] = useState<Record<Source, string>>({ prompt: '', conversation: '', trajectory: '', document: '', github: '' })
-  const [contexts, setContexts] = useState<any>(null)
+  const [contexts, setContexts] = useState<ModelContexts | null>(null)
   const [sourceSessionId, setSourceSessionId] = useState('')
   const [documentName, setDocumentName] = useState('')
   const [documentTruncated, setDocumentTruncated] = useState(false)
@@ -35,7 +35,8 @@ export function CreatePage({ active, target, onTarget }: { active: boolean, targ
   const readController = useRef<AbortController | null>(null)
   const locked = submitting || running || Boolean(pendingTaskId)
   const content = inputs[type]
-  const selectedModel = target.sessionId ? contexts?.sessions.find((item: any) => item.sessionId === target.sessionId) : null
+  const sessions = contexts?.sessions || []
+  const selectedModel = target.sessionId ? sessions.find(item => item.sessionId === target.sessionId) : null
   const modelLabel = target.modelSource === 'sdk' ? customAnalysisModel : selectedModel?.selection?.model || (!target.sessionId && contexts?.default?.model) || (target.sessionId ? '所选 DSH 对话的模型' : 'DSH 默认模型')
   useEffect(() => () => readController.current?.abort(), [])
   useEffect(() => {
@@ -123,7 +124,7 @@ export function CreatePage({ active, target, onTarget }: { active: boolean, targ
         {type === 'conversation' && <div className="dsh-create-conversation">
           <label><span>来源对话</span><Select compact aria-label="来源对话" value={sourceSessionId} onValueChange={value => {
             readController.current?.abort(); readController.current = null; setReading(false); setSourceSessionId(value); setInputs(previous => ({ ...previous, conversation: '' })); setError('')
-          }}><option value="" disabled>{contexts ? '请选择来源对话' : '正在读取对话列表…'}</option>{contexts?.sessions.map((item: any) => <option key={item.sessionId} value={item.sessionId}>{item.title}</option>)}</Select></label>
+          }}><option value="" disabled>{contexts ? '请选择来源对话' : '正在读取对话列表…'}</option>{sessions.map(item => <option key={item.sessionId} value={item.sessionId}>{item.title}</option>)}</Select></label>
           <button type="button" disabled={reading || !sourceSessionId} onClick={() => void readConversation()}>{reading ? '正在读取…' : '读取对话'}</button>
         </div>}
         {type === 'document' && <div className="dsh-create-upload" data-dragging={dragging} onDragOver={event => {
@@ -160,6 +161,12 @@ export function CreatePage({ active, target, onTarget }: { active: boolean, targ
     {error && <p className="error-banner" role="alert">{error}</p>}
     <div ref={result}><TaskList revision={revision} latestTaskId={latestTaskId} onlyAction="create" enabled={active} onRunningChange={setRunning}
       onComplete={task => { if (task.id === latestTaskId) setScrollToDraft(true) }}
-      onSettled={task => setPendingTaskId(current => current === task.id ? null : current)} /></div>
+      onSettled={task => setPendingTaskId(current => current === task.id ? null : current)}
+      onMissing={id => {
+        if (id !== latestTaskId) return
+        setPendingTaskId(current => current === id ? null : current)
+        setLatestTaskId(undefined)
+        setError('找不到创建任务，可重新生成。')
+      }} /></div>
   </main>
 }

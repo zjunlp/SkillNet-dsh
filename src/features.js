@@ -1,6 +1,6 @@
-import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import names from './feature-names.json' with { type: 'json' };
+import { readConfigObject } from './storage.js';
 
 export function resolveFeatures(settings, disabled = '') {
   const overrides = new Set(disabled.toLowerCase().split(',').map(value => value.trim()));
@@ -11,8 +11,6 @@ export function resolveFeatures(settings, disabled = '') {
 }
 
 export async function readFeatures(home, disabled = process.env.DSH_SKILLNET_DISABLE_FEATURES || '') {
-  let settings;
-  try { settings = JSON.parse(await readFile(join(home, 'skillnet', 'settings.json'), 'utf8')); }
-  catch (error) { if (error.code !== 'ENOENT') throw error; }
-  return resolveFeatures(settings?.features, disabled);
+  const settings = await readConfigObject(join(home, 'skillnet', 'settings.json'), {});
+  return resolveFeatures(settings.features, disabled);
 }

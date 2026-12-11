@@ -4,7 +4,8 @@ import { basename, dirname, isAbsolute, join, relative, resolve, sep } from 'nod
 import { createHash, randomUUID } from 'node:crypto';
 import { setTimeout } from 'node:timers/promises';
 import { samePath } from './library-paths.js';
-import { createMutationQueue, writeJsonAtomic } from './storage.js';
+import { createMutationQueue, readConfigObject, writeJsonAtomic } from './storage.js';
+import { validWorkspaceState } from './workspace/state.js';
 import { createPreviewCache } from './preview-cache.js';
 import { resolveDshHome } from './runtime-paths.js';
 
@@ -229,10 +230,8 @@ export function createLibrary(run, skills, config = {}) {
     return settled;
   }
   async function managedConnections() {
-    try {
-      const state = JSON.parse(await readFile(join(data, 'workspace.json'), 'utf8'));
-      return new Map((state.libraries || []).filter(item => item.managed).map(item => [item.id, item.sourcePath]));
-    } catch (error) { if (error.code === 'ENOENT') return new Map(); throw error; }
+    const state = await readConfigObject(join(data, 'workspace.json'), {}, validWorkspaceState);
+    return new Map((state.libraries || []).filter(item => item.managed).map(item => [item.id, item.sourcePath]));
   }
   async function reconcile(record, connections) {
     let relocated = false;
@@ -416,7 +415,7 @@ export function createLibrary(run, skills, config = {}) {
       return { ...record, exists: Boolean(existsAsPackage), native: existsAsPackage ? await verify(record, signal, false, args.cwd, scope) : null };
     }));
     const snapshot = await skills.snapshot({ cwd: args.cwd || undefined, signal, scope });
-    return { installed: installed.sort((a, b) => b.installedAt.localeCompare(a.installedAt)), catalog: snapshot.skills, complete: snapshot.complete, home, warnings };
+    return { installed: installed.sort((a, b) => String(b.installedAt ?? '').localeCompare(String(a.installedAt ?? ''))), catalog: snapshot.skills, complete: snapshot.complete, home, warnings };
   }
   async function inspectInstalled(args, signal) {
     const record = await installation(args.id);
@@ -460,7 +459,9 @@ export function createLibrary(run, skills, config = {}) {
     signal?.throwIfAborted();
     const truncated = length > limit;
     let text;
-    try { text = new TextDecoder('utf-8', { fatal: true }).decode(buffer.subarray(0, Math.min(length, limit))); }
+    try {
+      text = new TextDecoder('utf-8', { fatal: true }).decode(buffer.subarray(0, Math.min(length, limit)), { stream: truncated });
+    }
     catch { return { file: args.file, binary: true, text: '', truncated }; }
     return text.includes('\0') ? { file: args.file, binary: true, text: '', truncated } : { file: args.file, binary: false, text, truncated };
   }

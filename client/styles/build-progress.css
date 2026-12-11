@@ -145,6 +145,42 @@ body[data-ds-dark-theme] .skillnet-shell .dsh-build-strip {
   background: color-mix(in srgb, var(--sn-positive-bg) 82%, var(--sn-positive) 18%);
   border-color: var(--sn-positive);
 }
+.skillnet-shell .compact-workbench .graph-panel-actions button.dsh-graph-action[data-stale="true"] {
+  gap: 7px;
+  padding-inline: 12px 9px;
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--sn-primary) 22%, transparent);
+}
+.skillnet-shell .compact-workbench .graph-panel-actions button.dsh-graph-action[data-stale="true"]:hover:not(:disabled) {
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--sn-primary) 28%, transparent);
+}
+body[data-ds-dark-theme] .skillnet-shell .compact-workbench .graph-panel-actions button.dsh-graph-action[data-stale="true"] {
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--sn-accent) 28%, transparent);
+}
+body[data-ds-dark-theme] .skillnet-shell .compact-workbench .graph-panel-actions button.dsh-graph-action[data-stale="true"]:hover:not(:disabled) {
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--sn-accent) 36%, transparent);
+}
+.skillnet-shell .panel-title button.dsh-graph-action .dsh-graph-action-badge,
+.skillnet-shell button.dsh-graph-action .dsh-graph-action-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  min-width: 19px;
+  height: 19px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.22);
+  color: var(--sn-primary-text);
+  font-size: 11.5px;
+  font-weight: 650;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+body[data-ds-dark-theme] .skillnet-shell .panel-title button.dsh-graph-action .dsh-graph-action-badge,
+body[data-ds-dark-theme] .skillnet-shell button.dsh-graph-action .dsh-graph-action-badge {
+  background: rgba(233, 245, 241, 0.18);
+  color: var(--sn-primary-text);
+}
 
 /* Live graph build monitor dialog */
 .skillnet-shell .dsh-use-dialog.dsh-build-dialog {

@@ -21,6 +21,11 @@ class AnalysisRateLimitError(Exception):
     """A graph build exhausted its single-request retries."""
 
 
+def set_output(output):
+    global _output
+    _output = output
+
+
 def progress_frame(message, detail):
     with _host_write:
         print(json.dumps({'type': 'analysis-progress', 'progress': message, 'detail': detail}, ensure_ascii=False),
@@ -41,17 +46,19 @@ def host_reply(request_id):
             _host_reading = True
         # One waiting worker reads the pipe. Other workers can take their own
         # reply while the reader is waiting for a different model request.
+        reply_id = None
         try:
             reply = json.loads(_input.readline())
-            reply_id = reply['id']
+            if isinstance(reply, dict) and isinstance(reply.get('id'), str) and reply['id']:
+                reply_id = reply['id']
         except (ValueError, TypeError, KeyError, OSError):
+            pass
+        finally:
             with _host_ready:
-                _host_closed = True
-                _host_reading = False
-                _host_ready.notify_all()
-        else:
-            with _host_ready:
-                _host_replies[reply_id] = reply
+                if reply_id is None:
+                    _host_closed = True
+                else:
+                    _host_replies[reply_id] = reply
                 _host_reading = False
                 _host_ready.notify_all()
 

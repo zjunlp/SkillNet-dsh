@@ -1,9 +1,10 @@
 import { existsSync, readFileSync } from 'node:fs';
-import { lstat, mkdir, readdir, realpath, rename, rm, writeFile } from 'node:fs/promises';
+import { lstat, mkdir, readdir, realpath, rm, writeFile } from 'node:fs/promises';
 import { randomUUID } from 'node:crypto';
 import { homedir } from 'node:os';
 import { delimiter, isAbsolute, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { replaceFile } from './storage.js';
 
 export const expectedSdkVersion = '0.1.5';
 export const packageRoot = fileURLToPath(new URL('../', import.meta.url));
@@ -74,12 +75,14 @@ export function runtimePaths(config = {}, root = packageRoot) {
         const temp = join(current, `${id}.active`);
         try {
           await writeFile(temp, id, { flag: 'wx' });
-          await rename(temp, join(current, 'active'));
+          await replaceFile(temp, join(current, 'active'));
         } finally { await rm(temp, { force: true }).catch(() => {}); }
       },
       async discard() {
         const actual = await realpath(folder).catch(() => null);
-        if (actual && relative(current, actual) === id) await rm(folder, { recursive: true, force: true });
+        if (actual && relative(current, actual) === id) {
+          await rm(folder, { recursive: true, force: true, maxRetries: 3, retryDelay: 50 });
+        }
       },
     };
   }

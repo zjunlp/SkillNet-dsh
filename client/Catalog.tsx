@@ -20,6 +20,21 @@ import { GraphUpdateLink, installationLocation, installationsFrom, notifyInstall
 import type { Installation } from './installationManagement'
 const evaluationNames: Record<string, string> = { safety: '安全性', completeness: '完整性', executability: '可执行性', cost_awareness: '成本意识', maintainability: '可维护性' }
 type InstallTarget = { id: string, name: string }
+const previewReadMs = 30_000
+const catalogReadMs = 65_000
+const packageReadMs = 185_000
+
+export function packageDetail(value: any) {
+  if (typeof value?.name !== 'string' || typeof value.source !== 'string') {
+    throw new Error('技能包返回的数据格式不正确。')
+  }
+  const messages = (items: unknown) => Array.isArray(items) ? items.filter(item => typeof item === 'string') : []
+  return { ...value, files: messages(value.files), validation: {
+    valid: value.validation?.valid === true,
+    errors: value.validation ? messages(value.validation.errors) : ['缺少技能包校验结果，无法安装。'],
+    warnings: messages(value.validation?.warnings),
+  } }
+}
 
 function catalogReadFailure(error: any) {
   const message = String(error?.message || error)
@@ -56,16 +71,28 @@ let lastDiscovery: { filters: typeof defaultFilters, result: any } | undefined
 let initialCatalog: any = null
 let initialCatalogExpiresAt = 0
 let initialCatalogRequest: Promise<any> | null = null
+function readCatalogResult(value: any) {
+  if (!Array.isArray(value?.skills) || !Number.isInteger(value.page) ||
+      value.skills.some((skill: any) => typeof skill?.skill_name !== 'string' || typeof skill.skill_url !== 'string')) {
+    throw new Error('目录服务返回的数据格式不正确。')
+  }
+  return value
+}
 function invalidateInitialCatalog() {
   initialCatalog = null
   initialCatalogExpiresAt = 0
   initialCatalogRequest = null
 }
 
+export function resetCatalogResult() {
+  if (lastDiscovery) lastDiscovery = { ...lastDiscovery, result: null }
+  invalidateInitialCatalog()
+}
+
 function readInitialCatalog() {
   if (initialCatalog && Date.now() < initialCatalogExpiresAt) return Promise.resolve(initialCatalog)
   if (!initialCatalogRequest) {
-    const request = api('discover').then(value => {
+    const request = api('discover', {}, AbortSignal.timeout(catalogReadMs)).then(readCatalogResult).then(value => {
       if (initialCatalogRequest === request) {
         initialCatalog = value
         initialCatalogExpiresAt = Date.now() + 300_000
@@ -112,14 +139,15 @@ export function Catalog({ preview, target, clearPreview, onUseSkill, active = tr
   const [browseBusy, setBrowseBusy] = useState(false)
   const [browseError, setBrowseError] = useState('')
   const { inventory, error: inventoryError } = useInstallationInventory(active && !previewOnly)
-  const [detail, setDetail] = useState<any>(preview)
+  const [detail, setDetail] = useState<any>(null)
   const [packageCopies, setPackageCopies] = useState<Installation[]>([])
   const [packageOpen, setPackageOpen] = useState(Boolean(preview))
-  const [packageName, setPackageName] = useState(preview?.name || '')
+  const [packageName, setPackageName] = useState(typeof preview?.name === 'string' ? preview.name : '')
   const [packageLoading, setPackageLoading] = useState(false)
   const [packageError, setPackageError] = useState('')
   const [packageAction, setPackageAction] = useState<'view' | 'download'>(preview ? 'download' : 'view')
   const [file, setFile] = useState<any>(null)
+  const [fileLoading, setFileLoading] = useState(false)
   const [location, setLocation] = useState<FindingLocation | null>(null)
   const [packageTab, setPackageTab] = useState<'read' | 'source' | 'files'>('read')
   const [copyStatus, setCopyStatus] = useState('')
@@ -132,19 +160,29 @@ export function Catalog({ preview, target, clearPreview, onUseSkill, active = tr
   const [installTarget, setInstallTarget] = useState('')
   const searchController = useRef<AbortController | null>(null)
   const packageController = useRef<AbortController | null>(null)
+  const fileController = useRef<AbortController | null>(null)
+  const packageSelection = useRef(0)
   const acting = useRef(false)
   const resultVersion = useRef(0)
   useEffect(() => () => searchController.current?.abort(), [])
-  useEffect(() => () => { packageController.current?.abort(); packageController.current = null }, [])
+  useEffect(() => () => {
+    packageController.current?.abort(); packageController.current = null
+    fileController.current?.abort(); fileController.current = null
+  }, [])
+  useEffect(() => { if (!active) clearFile() }, [active])
   useEffect(() => {
     if (!previewOnly && !result) void browse()
     return () => { resultVersion.current++ }
   }, [previewOnly])
   useEffect(() => {
     if (preview) {
+      packageSelection.current++
       packageController.current?.abort(); packageController.current = null
-      setDetail(preview); setPackageName(preview.name); setPackageError(''); setPackageLoading(false)
-      setFile(null); setError(''); setNotice(''); setPackageCopies([]); setPackageAction('download'); setPackageOpen(true)
+      clearFile()
+      setPackageName(typeof preview.name === 'string' ? preview.name : '技能包内容'); setPackageError(''); setPackageLoading(false)
+      try { setDetail(packageDetail(preview)) }
+      catch (error) { setDetail(null); setPackageError(packageReadFailure(error)) }
+      setError(''); setNotice(''); setPackageCopies([]); setPackageAction('download'); setPackageOpen(true)
     }
   }, [preview])
   const previewId = detail?.validation.valid ? detail.previewId : null
@@ -172,8 +210,10 @@ export function Catalog({ preview, target, clearPreview, onUseSkill, active = tr
     const controller = new AbortController()
     void api('install-targets', {}, controller.signal).then(value => {
       if (controller.signal.aborted) return
-      setInstallTargets({ previewId, targets: onlyPersonal ? value.targets.filter((item: InstallTarget) => !item.id) : value.targets })
-      setInstallTarget(onlyPersonal ? '' : value.currentId)
+      if (!Array.isArray(value?.targets)) throw new Error('技能库返回的数据格式不正确。')
+      const targets = value.targets.filter((item: InstallTarget) => typeof item?.id === 'string' && typeof item.name === 'string')
+      setInstallTargets({ previewId, targets: onlyPersonal ? targets.filter((item: InstallTarget) => !item.id) : targets })
+      setInstallTarget(onlyPersonal ? '' : value.currentId || '')
     }).catch(cause => {
       if (!controller.signal.aborted) setInstallTargets({ previewId, targets: [], error: cause.message })
     })
@@ -193,8 +233,8 @@ export function Catalog({ preview, target, clearPreview, onUseSkill, active = tr
       if (refresh) invalidateInitialCatalog()
       const value = await (!refresh && !filter && page === 1
         ? readInitialCatalog()
-        : api('discover', { page, category: filter, ...(refresh ? { refresh: true } : {}) }))
-      if (version === resultVersion.current) setResult(value)
+        : api('discover', { page, category: filter, ...(refresh ? { refresh: true } : {}) }, AbortSignal.timeout(catalogReadMs)))
+      if (version === resultVersion.current) setResult(readCatalogResult(value))
     } catch (e: any) { if (version === resultVersion.current) setBrowseError(catalogReadFailure(e)) }
     finally { if (version === resultVersion.current) setBrowseBusy(false) }
   }
@@ -209,8 +249,8 @@ export function Catalog({ preview, target, clearPreview, onUseSkill, active = tr
       try {
         // The public vector API returns one ranked list and ignores page numbers.
         const paging = searchParams.mode === 'vector' ? { limit: searchDefaults.max_limit.vector } : { page, limit: catalogPageSize }
-        const value = await api('search', { ...searchParams, ...paging }, controller.signal)
-        if (!controller.signal.aborted && version === resultVersion.current) setResult({ ...value, searchParams })
+        const value = await api('search', { ...searchParams, ...paging }, AbortSignal.any([controller.signal, AbortSignal.timeout(catalogReadMs)]))
+        if (!controller.signal.aborted && version === resultVersion.current) setResult({ ...readCatalogResult(value), searchParams })
       }
       catch (e: any) { if (!controller.signal.aborted && version === resultVersion.current) throw new Error(catalogReadFailure(e)) }
       finally { if (searchController.current === controller) searchController.current = null }
@@ -225,34 +265,54 @@ export function Catalog({ preview, target, clearPreview, onUseSkill, active = tr
     if (acting.current || packageController.current) return
     const controller = new AbortController()
     packageController.current = controller
-    setPackageName(name); setPackageAction(action); setPackageOpen(true); setPackageLoading(true); setPackageError(''); setDetail(null); setFile(null); setPackageCopies([])
+    clearFile()
+    setPackageName(name); setPackageAction(action); setPackageOpen(true); setPackageLoading(true); setPackageError(''); setDetail(null); setPackageCopies([])
     await act(async () => {
       try {
-        const value = await load(controller.signal)
-        if (!controller.signal.aborted && packageController.current === controller) setDetail(value)
+        const value = await load(AbortSignal.any([controller.signal, AbortSignal.timeout(packageReadMs)]))
+        if (!controller.signal.aborted && packageController.current === controller) setDetail(packageDetail(value))
       } catch (e: any) { if (!controller.signal.aborted) setPackageError(packageReadFailure(e)) }
       finally { if (packageController.current === controller) { packageController.current = null; setPackageLoading(false) } }
     })
   }
   function closePackage() {
+    packageSelection.current++
     packageController.current?.abort(); packageController.current = null
-    setPackageOpen(false); setPackageLoading(false); setDetail(null); setFile(null); setPackageCopies([]); clearPreview()
+    clearFile()
+    setPackageOpen(false); setPackageLoading(false); setDetail(null); setPackageCopies([]); clearPreview()
   }
   function viewInstalled(record: Installation) {
     return openPackage(record.name, signal => api('installed', { id: record.id }, signal))
   }
-  function openFile(name: string, line?: number) {
+  function clearFile() {
+    fileController.current?.abort(); fileController.current = null
+    setFile(null); setFileLoading(false)
+  }
+  async function openFile(name: string, line?: number) {
+    clearFile()
+    if (!detail) return
     const next = typeof line === 'number' ? { file: name, line } : null
     if (name === 'SKILL.md' && next) {
-      setFile(null); setLocation(next)
+      setLocation(next)
       if (discoverAndDialogPolish) setPackageTab('source')
       return
     }
-    void act(async () => {
-      setFile(await api('file', { previewId: detail.previewId, id: detail.installationId, file: name }))
+    const controller = new AbortController()
+    fileController.current = controller
+    setFileLoading(true); setError(''); setLocation(null)
+    if (discoverAndDialogPolish) setPackageTab('files')
+    try {
+      const value = await api('file', { previewId: detail.previewId, id: detail.installationId, file: name },
+        AbortSignal.any([controller.signal, AbortSignal.timeout(previewReadMs)]))
+      if (controller.signal.aborted) return
+      if (typeof value?.file !== 'string' || typeof value.text !== 'string') throw new Error('技能包返回的数据格式不正确。')
+      setFile(value)
       setLocation(next)
-      if (discoverAndDialogPolish) setPackageTab('files')
-    })
+    } catch (error) {
+      if (!controller.signal.aborted) setError(packageReadFailure(error))
+    } finally {
+      if (fileController.current === controller) { fileController.current = null; setFileLoading(false) }
+    }
   }
   const { skills: visible, pagination } = result ? catalogPage(result) : { skills: [] }
   async function copyPackageSource() {
@@ -263,14 +323,14 @@ export function Catalog({ preview, target, clearPreview, onUseSkill, active = tr
   }
   const packageFiles = detail && <div className="dsh-package-files"><div className="dsh-file-list" role="group" aria-label="选择文件">
     {detail.files.map((name: string) => <button type="button" key={name} aria-pressed={file?.file === name} disabled={busy} onClick={() => openFile(name)}>{name}</button>)}
-  </div>{file && <div><h3>{file.file}</h3>{!file.binary && (discoverAndDialogPolish || (injectionDetails && location?.file === file.file))
+  </div>{fileLoading && <p role="status">正在读取文件…</p>}{file && <div><h3>{file.file}</h3>{!file.binary && (discoverAndDialogPolish || (injectionDetails && location?.file === file.file))
     ? <PackageSource source={file.text} file={file.file} line={location?.file === file.file ? location?.line : undefined} />
     : <pre>{file.binary ? '二进制文件' : file.text}</pre>}{file.truncated && <p>仅显示前 256 KiB。</p>}</div>}</div>
   function inspect(skill: any, copies: Installation[], action: 'view' | 'download' = 'view') {
     if (acting.current || packageController.current) return
     if (action === 'view' && copies.length === 1) return viewInstalled(copies[0])
     if (action === 'view' && copies.length > 1) {
-      setDetail(null); setPackageName(skill.skill_name); setPackageError(''); setFile(null)
+      clearFile(); setDetail(null); setPackageName(skill.skill_name); setPackageError('')
       setNotice(''); setError(''); setPackageCopies(copies); setPackageAction('view'); setPackageOpen(true)
       return
     }
@@ -282,15 +342,18 @@ export function Catalog({ preview, target, clearPreview, onUseSkill, active = tr
   async function install() {
     if (!destination || !previewId) return
     await act(async () => {
+      const selection = packageSelection.current
+      clearFile()
       const args = destination.id ? { previewId, libraryId: destination.id } : { previewId, scope: 'user' }
       const value = await api('install', args)
+      notifyInstallationsChanged(value.connection)
+      if (selection !== packageSelection.current) return
       const graphUpdate = value.reused ? null : { connection: value.connection, libraryName: value.libraryName }
       setDetail({ ...detail, previewId: null, installationId: value.id, native: value.native, record: value, graphUpdate })
       onInstalled?.(value)
       const installed = value.reused ? `「${value.libraryName}」中已安装此技能。` : `已安装到「${value.libraryName}」。`
       if (!conversation) setNotice(installed)
       if (value.connectionWarning) setError(`技能库刷新失败：${value.connectionWarning}`)
-      notifyInstallationsChanged(value.connection)
     })
   }
   async function addToConversation() {
@@ -314,7 +377,7 @@ export function Catalog({ preview, target, clearPreview, onUseSkill, active = tr
       </label> : <p role="status">正在读取技能库…</p>}
     <button type="button" className="primary-button" disabled={busy || editing || !destination || !detail.validation.valid} onClick={() => void install()}>确认安装</button>
   </div> : conversation && detail.installationId ? <div className="dsh-package-install">
-    <p role="status">{detail.record.reused ? '个人技能库中已安装此技能。' : '已安装到个人技能库。'}</p>
+    <p role="status">{detail.record?.reused ? '个人技能库中已安装此技能。' : '已安装到个人技能库。'}</p>
     <p>技能将添加到对话草稿，可在发送前编辑。</p>
     <button type="button" className="primary-button" disabled={busy} onClick={() => void addToConversation()}>添加到对话草稿</button>
   </div> : null)
@@ -413,9 +476,10 @@ export function Catalog({ preview, target, clearPreview, onUseSkill, active = tr
       </div>}
       {editing ? <DraftEditor source={detail.source} busy={busy} onCancel={() => setEditing(false)}
         onSave={source => void act(async () => {
+          const selection = packageSelection.current
           const value = await api('preview-update', { previewId: detail.previewId, originalSource: detail.source, source })
-          if (!value) return
-          setDetail(value); setFile(null); setLocation(null); setEditing(false); setPreviewRevision(revision => revision + 1)
+          if (!value || selection !== packageSelection.current) return
+          clearFile(); setDetail(packageDetail(value)); setLocation(null); setEditing(false); setPreviewRevision(revision => revision + 1)
         })} /> : discoverAndDialogPolish ? <div className="dsh-package-viewer">
         <div className="dsh-package-tabs">
           <div className="dsh-package-tab-group" role="group" aria-label="浏览技能包">
@@ -433,7 +497,7 @@ export function Catalog({ preview, target, clearPreview, onUseSkill, active = tr
         {injectionDetails && location?.file === 'SKILL.md' ? <PackageSource source={detail.source} file="SKILL.md" line={location.line} /> : <pre>{detail.source}</pre>}
         <details open={injectionDetails && location?.file !== 'SKILL.md' && Boolean(location) ? true : undefined}><summary><ChevronRight size={14} strokeWidth={1.9} className="dsh-disclosure-chevron" aria-hidden="true" /><span>技能包文件</span></summary>{packageFiles}</details>
       </>}
-      {detail.catalog?.evaluation && <details className="dsh-package-assessment"><summary><ChevronRight size={14} strokeWidth={1.9} className="dsh-disclosure-chevron" aria-hidden="true" /><span>质量评估</span></summary><div className="dsh-package-assessment-list">{Object.entries(detail.catalog.evaluation).filter(([key]) => evaluationNames[key]).map(([key, value]: [string, any]) => <section key={key}><h3>{evaluationNames[key]} <EvaluationLevel value={value} /></h3><p translate="no">{value.reason}</p></section>)}</div></details>}
+      {detail.catalog?.evaluation && <details className="dsh-package-assessment"><summary><ChevronRight size={14} strokeWidth={1.9} className="dsh-disclosure-chevron" aria-hidden="true" /><span>质量评估</span></summary><div className="dsh-package-assessment-list">{Object.entries(detail.catalog.evaluation).filter(([key, value]) => evaluationNames[key] && value && typeof value === 'object').map(([key, value]: [string, any]) => <section key={key}><h3>{evaluationNames[key]} <EvaluationLevel value={value} /></h3><p translate="no">{typeof value.reason === 'string' ? value.reason : ''}</p></section>)}</div></details>}
       {packageAction === 'view' && installation}
     </section>}
     </PackageDialog>}

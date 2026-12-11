@@ -65,12 +65,13 @@ export function createHostModel(ctx) {
   }
   async function invoke(model, request, signal, onSession) {
     const callerSignal = signal;
-    const deadline = request.timeout_ms ? AbortSignal.timeout(request.timeout_ms) : null;
-    if (deadline) signal = AbortSignal.any([...(signal ? [signal] : []), deadline]);
+    const timeoutMs = request.timeout_ms ?? (request.method === 'explore' ? 300_000 : 180_000);
+    const deadline = AbortSignal.timeout(timeoutMs);
+    signal = AbortSignal.any([...(signal ? [signal] : []), deadline]);
     const failure = error => {
-      if (!deadline?.aborted || callerSignal?.aborted) return error;
+      if (!deadline.aborted || callerSignal?.aborted) return error;
       const label = request.label ? `${plain(request.label)}：` : '';
-      const timeout = new Error(`${label}DSH 模型调用超时（${request.timeout_ms / 1000} 秒），已停止本次调用。`, { cause: error });
+      const timeout = new Error(`${label}DSH 模型调用超时（${timeoutMs / 1000} 秒），已停止本次调用。`, { cause: error });
       timeout.name = 'TimeoutError';
       return timeout;
     };
@@ -108,16 +109,22 @@ export function createHostModel(ctx) {
         });
       },
     }).catch(error => { owned.delete(sessionId); throw failure(error); });
-    const cancel = () => handle.agent.cancel('SkillNet 作业已取消');
-    signal?.addEventListener('abort', cancel, { once: true });
+    const interrupted = Promise.withResolvers();
+    const cancel = () => {
+      interrupted.reject(signal.reason);
+      void Promise.resolve().then(() => handle.agent.cancel('SkillNet 作业已取消')).catch(() => {});
+    };
+    signal.addEventListener('abort', cancel, { once: true });
     try {
-      signal?.throwIfAborted();
-      await onSession?.(sessionId);
-      signal?.throwIfAborted();
-      await handle.agent.followup(userMessage(request.prompt));
-      if (signal?.aborted) { await cancel(); signal.throwIfAborted(); }
-      await handle.agent.whenIdle();
-      signal?.throwIfAborted();
+      await Promise.race([interrupted.promise, (async () => {
+        signal.throwIfAborted();
+        await onSession?.(sessionId);
+        signal.throwIfAborted();
+        await handle.agent.followup(userMessage(request.prompt));
+        signal.throwIfAborted();
+        await handle.agent.whenIdle();
+      })()]);
+      signal.throwIfAborted();
       const session = ctx.sessions.get(sessionId);
       const events = session.snapshotEvents();
       const ending = events.findLast(event => event.type === 'turn/end');
@@ -147,7 +154,7 @@ export function createHostModel(ctx) {
     } catch (error) {
       throw failure(error);
     } finally {
-      signal?.removeEventListener('abort', cancel);
+      signal.removeEventListener('abort', cancel);
       try { await handle.dispose(); } finally { owned.delete(sessionId); }
     }
   }

@@ -1,6 +1,5 @@
 """Durable conversation analysis steps using SkillNet 0.1.5 algorithms."""
 import json
-import sqlite3
 import tempfile
 from pathlib import Path
 
@@ -11,9 +10,10 @@ from skillnet_ai.core.validation import validate_profile
 from skillnet_ai.router.index import build_bm25, publish
 from skillnet_ai.router.wiki import materialize_wiki, numbered
 
-from embedding import sdk_embeddings
+from analysis_cache import cached_judgment, cached_profile, cached_vector, inspect_cache, normalize_vectors, open_cache
 from analysis_state import (OUTPUT_LANGUAGE_GUIDE, configuration, pointer, profile_cache_key,
                             relation_cache_key, resume_model_key, save)
+from library_sources import read_analysis_sources
 
 
 def plan(request, client):
@@ -22,11 +22,14 @@ def plan(request, client):
 
     source_path, index = Path(request['sourcePath']).resolve(), Path(request['indexPath']).resolve()
     options, embedding, config = configuration(request, client)
-    sources = sdk.read_skills(source_path)
+    sources, skipped = read_analysis_sources(source_path)
     snapshot, graph = None, None
     if (index / 'CURRENT').exists():
-        snapshot, graph = load_snapshot(index)
-        validate_snapshot_evidence(graph)
+        try:
+            snapshot, graph = load_snapshot(index)
+            validate_snapshot_evidence(graph)
+        except (OSError, ValueError):
+            snapshot, graph = None, None
     previous = {s.skill_id: s for s in graph.skills} if graph else {}
     current = {s.skill_id: s for s in sources}
     added, removed = current.keys() - previous.keys(), previous.keys() - current.keys()
@@ -34,29 +37,22 @@ def plan(request, client):
     result = {'added': len(added), 'modified': len(modified), 'removed': len(removed),
               'unchanged': len(current) - len(added) - len(modified), 'total': len(sources),
               'reusableProfiles': 0, 'pendingProfiles': len(sources), 'upToDate': False}
-    cache_path = index / 'cache.sqlite'
-    connection = sqlite3.connect(cache_path.as_uri() + '?mode=ro', uri=True) if cache_path.is_file() else None
-    try:
-        def cached(namespace, key):
-            if connection is None:
-                return None
-            row = connection.execute('SELECT value FROM results WHERE namespace=? AND key=?',
-                                     (namespace, json.dumps(key, sort_keys=True))).fetchone()
-            return row[0] if row else None
+    if skipped:
+        result['skippedSources'] = skipped
 
+    def read(cached):
         skills = []
         for source in sources:
-            value = cached('profile', profile_cache_key(config['model_key'], source))
-            if value is None:
-                continue
-            profile = SkillProfile.model_validate_json(value)
-            validate_profile(profile, source.source)
-            skills.append(AnalyzedSkill(**source.model_dump(), profile=profile))
+            profile = cached_profile(cached('profile', profile_cache_key(config['model_key'], source)), source)
+            if profile is not None:
+                skills.append(AnalyzedSkill(**source.model_dump(), profile=profile))
         result['reusableProfiles'] = len(skills)
-        result['pendingProfiles'] -= len(skills)
+        result['pendingProfiles'] = len(sources) - len(skills)
         changes = [f'{label} {result[key]} 项' for key, label in [('added', '新增'), ('modified', '修改'), ('removed', '删除')] if result[key]]
+        if skipped:
+            changes.append(f'跳过 {len(skipped)} 项无法读取的技能')
         result['summary'] = '，'.join([*changes, f'复用 {len(skills)} 项画像', *([f'待分析 {result["pendingProfiles"]} 项'] if result['pendingProfiles'] else [])])
-        if graph is None or added or removed or modified:
+        if graph is None or added or removed or modified or skipped:
             return result
         if any(source.path != previous[source.skill_id].path for source in sources):
             return result
@@ -69,6 +65,8 @@ def plan(request, client):
         except (FileNotFoundError, ValueError):
             published_config = None
         if published_config is not None:
+            if isinstance(published_config, dict):
+                published_config.pop('reused_snapshot', None)
             result['upToDate'] = published_config == config
             if result['upToDate']:
                 result.update(reusableProfiles=len(sources), pendingProfiles=0, summary=f'复用 {len(sources)} 项画像')
@@ -83,23 +81,22 @@ def plan(request, client):
             bm25 = Path(temporary) / 'bm25.sqlite'
             build_bm25(skills, bm25)
             texts = sdk.embedding_texts(skills)
-            vectors = [cached('embedding', [embedding.base_url, embedding.model, text.text]) for text in texts]
-            if any(value is None for value in vectors):
+            vectors = [cached_vector(cached('embedding', [embedding.base_url, embedding.model, text.text])) for text in texts]
+            if not vectors or any(value is None for value in vectors) or len({len(value) for value in vectors}) != 1:
                 return result
-            pairs = sdk.candidate_pairs(skills, texts, sdk.normalize([json.loads(value) for value in vectors]), bm25, options.candidate_limit)
+            pairs = sdk.candidate_pairs(skills, texts, normalize_vectors(vectors), bm25, options.candidate_limit)
             relations = []
             for pair in pairs:
                 first, second = by_id[pair.first], by_id[pair.second]
-                value = cached('relation', relation_cache_key(config['model_key'], first, second))
+                value = cached_judgment(cached('relation', relation_cache_key(config['model_key'], first, second)), first, second)
                 if value is None:
                     return result
-                relations.extend(sdk.normalize_relations(RelationJudgment.model_validate_json(value), first, second))
+                relations.extend(sdk.normalize_relations(value, first, second))
         canonical = lambda values: sorted(json.dumps(value.model_dump(), sort_keys=True) for value in values)
         result['upToDate'] = canonical(relations) == canonical(graph.relations)
         return result
-    finally:
-        if connection is not None:
-            connection.close()
+
+    return inspect_cache(index / 'cache.sqlite', read)
 
 
 def execute(request, client):
@@ -112,7 +109,11 @@ def execute(request, client):
     if index == source_path or index in source_path.parents:
         raise ValueError('分析目录不能替换技能库或其上级目录。')
     read_library(str(source_path))
-    current = sdk.read_skills(source_path)
+    current, skipped = read_analysis_sources(source_path)
+    if skipped:
+        raise ValueError(f'{len(skipped)} 项技能无法读取。请先修正这些技能，或通过面板查看建图诊断。')
+    if not current:
+        raise ValueError('该技能库中没有可用于建图的 SKILL.md。')
     if state_path.exists():
         state = json.loads(state_path.read_text(encoding='utf-8'))
         config['model_key'] = model_key = resume_model_key(state['model_key'], model_key)
@@ -137,7 +138,7 @@ def execute(request, client):
                  'previous_pointer': pointer(index),
                  'stage': tempfile.mkdtemp(prefix='snapshot-', dir=index)}
         save(state_path, state)
-    cache = sdk.ModelCache(index / 'cache.sqlite')
+    cache = open_cache(index / 'cache.sqlite')
     by_source = {s.skill_id: s for s in sources}
 
     def profile_key(source):
@@ -290,12 +291,10 @@ def execute(request, client):
     for source in sources:
         if source.skill_id in state['profiles']:
             continue
-        cached = cache.get('profile', profile_key(source))
-        if cached is None:
+        profile = cached_profile(cache.get('profile', profile_key(source)), source)
+        if profile is None:
             state['pending'] = {'stepId': f'profile:{source.skill_id}', 'kind': 'profile', 'skillId': source.skill_id}
             return waiting()
-        profile = SkillProfile.model_validate_json(cached)
-        validate_profile(profile, source.source)
         state['profiles'][source.skill_id] = profile.model_dump()
         state['profile_hits'] += 1
         save(state_path, state)
@@ -307,9 +306,8 @@ def execute(request, client):
         (stage / 'bm25.sqlite').unlink(missing_ok=True)
         build_bm25(skills, stage / 'bm25.sqlite')
         import numpy as np
-        with sdk_embeddings(sdk, embedding):
-            texts, matrix, hits = sdk.build_vectors(embedding, skills, cache, timeout=options.timeout,
-                                                    retries=options.request_retries, batch_size=options.embedding_batch_size)
+        from graph_build import build_vectors
+        texts, matrix, hits = build_vectors(skills, embedding, cache, options)
         pairs = sdk.candidate_pairs(skills, texts, matrix, stage / 'bm25.sqlite', options.candidate_limit)
         np.savez(stage / 'embeddings.npz', ids=np.asarray([s.skill_id for s in skills]), vectors=matrix[:len(skills)])
         state['embedding_hits'] = hits
@@ -319,12 +317,10 @@ def execute(request, client):
         if str(i) in state['judgments']:
             continue
         first, second, key = relation_data(pair)
-        cached = cache.get('relation', key)
-        if cached is None:
+        judgment = cached_judgment(cache.get('relation', key), first, second)
+        if judgment is None:
             state['pending'] = {'stepId': f'relation:{i}', 'kind': 'relation', 'pairIndex': i}
             return waiting()
-        judgment = RelationJudgment.model_validate_json(cached)
-        sdk.normalize_relations(judgment, first, second)
         state['judgments'][str(i)] = judgment.model_dump()
         state['relation_hits'] += 1
         save(state_path, state)

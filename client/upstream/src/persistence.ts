@@ -97,8 +97,12 @@ export function clearImport(id: string): Promise<void> {
     return () => undefined
   })
 }
-export function loadLocalLibraries(): Promise<LocalLibrary[]> {
-  return api('libraries').then(items => items.map((item: LocalLibrary) => ({ ...item, id: `local:${item.id}` })))
+export async function loadLocalLibraries(signal?: AbortSignal): Promise<LocalLibrary[]> {
+  const timeout = AbortSignal.timeout(15_000)
+  const items = await api('libraries', {}, signal ? AbortSignal.any([signal, timeout]) : timeout)
+  if (!Array.isArray(items)) throw new Error('技能库返回的数据格式不正确。')
+  return items.flatMap(item => typeof item?.id === 'string' && typeof item.name === 'string' && typeof item.sourcePath === 'string'
+    ? [{ ...item, id: `local:${item.id}` }] : [])
 }
 export async function removeLocalLibrary(id: string): Promise<void> {
   await api('workspace-forget', { libraryId: id.replace(/^local:/, '') })

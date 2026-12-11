@@ -86,6 +86,7 @@ export default function App({ pickDirectory, logoUrl = '/skillnet.png', headerAc
     loading,
     restoring,
     openLocalLibrary,
+    refreshLocalLibrary,
     connectLocalLibrary,
     refreshConnections,
     createPersonalLibrary,
@@ -297,7 +298,7 @@ export default function App({ pickDirectory, logoUrl = '/skillnet.png', headerAc
       setHighlight({ collection, ids: visibleIds })
       setViewMode('graph'); selectSkill(visibleIds[0])
     },
-    refresh: () => { if (currentLibrary) void openLocalLibrary(currentLibrary) } }
+    refresh: () => { if (currentLibrary) refreshLocalLibrary(currentLibrary) } }
   const visibleGraph = located?.length ? { ...graphDataset, skills: [...new Map([
     ...graphDataset.skills.map(skill => [skill.id, skill] as const),
     ...dataset.skills.filter(skill => located.includes(skill.id)).map(skill => [skill.id, skill] as const),
@@ -489,16 +490,6 @@ export default function App({ pickDirectory, logoUrl = '/skillnet.png', headerAc
         </fieldset>
         {localLibraries.filter(item => item.issue).map(item => <ReconnectLibrary key={item.id} library={item} pickDirectory={pickDirectory} />)}
         {renderActions?.(workbenchContext)}
-        {collection.startsWith('local:') &&
-          localData?.analysis &&
-          localData &&
-          (localData.changedSkills > 0 ||
-            localData.removedSkills > 0 ||
-            localData.addedSkills > 0) && (
-            <div className="stale-banner" role="status">
-              技能库已变更（新增 {localData.addedSkills} 项，修改 {localData.changedSkills} 项，移除 {localData.removedSkills} 项）。选择「更新图谱」以同步这些变更。
-            </div>
-          )}
         {localData?.analysisError && (
           <div className="stale-banner" role="status">
             无法加载分析结果： {localData.analysisError} 仍可浏览当前技能文件。

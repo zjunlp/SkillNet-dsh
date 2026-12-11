@@ -1,7 +1,7 @@
 """Explicit, bounded checks. Return status only, never raw network errors."""
 
+from concurrent.futures import ThreadPoolExecutor
 from importlib.metadata import version
-import math
 from pathlib import Path
 from time import monotonic
 import sys
@@ -11,6 +11,7 @@ from openai import APIConnectionError, APIStatusError, APITimeoutError, OpenAI
 from skillnet_ai import SkillNetClient
 from skillnet_ai.core.config import DEFAULT_SEARCH_URL, model_endpoint, resolve_settings
 
+from analysis_cache import normalize_vectors, valid_vector
 from embedding import EmbeddingEndpoint
 
 FREE_CHECKS = ("environment", "catalog", "github")
@@ -33,19 +34,6 @@ def github(settings):
             "resetAt": int(quota["reset"]) * 1000, "authenticated": bool(token)}
 
 
-def _valid_vector(values):
-    return (
-        isinstance(values, list)
-        and len(values) > 0
-        and all(
-            isinstance(item, (int, float))
-            and not isinstance(item, bool)
-            and math.isfinite(item)
-            for item in values
-        )
-    )
-
-
 def model(kind, settings):
     try:
         endpoint = EmbeddingEndpoint.from_settings(settings) if kind == "embedding" else model_endpoint(settings, "analysis")
@@ -59,24 +47,31 @@ def model(kind, settings):
                 data = client.embeddings.create(model=endpoint.model, input="ping")
             except ValueError:
                 return {"ok": False, "message": "接口未返回向量。"}
-            vector = data.data[0].embedding if getattr(data, "data", None) else None
+            vector = getattr(data.data[0], 'embedding', None) if getattr(data, 'data', None) else None
             if not vector:
                 return {"ok": False, "message": "接口未返回向量。"}
-            if not _valid_vector(vector):
+            if not valid_vector(vector):
+                return {"ok": False, "message": "接口返回的向量格式无效。"}
+            try:
+                normalize_vectors([vector])
+            except ValueError:
                 return {"ok": False, "message": "接口返回的向量格式无效。"}
             return {"dimensions": len(vector)}
         data = client.chat.completions.create(model=endpoint.model, messages=[{"role": "user", "content": "Reply OK."}],
                                               max_tokens=8)
-        if not data.choices or data.choices[0].message.content is None:
+        choice = data.choices[0] if getattr(data, 'choices', None) else None
+        content = getattr(getattr(choice, 'message', None), 'content', None)
+        if not isinstance(content, str) or not content.strip():
             return {"ok": False, "message": "接口未返回文本。"}
         return {}
 
 
 def diagnose(request, settings=None):
-    checks = request.get("checks", FREE_CHECKS)
+    allowed = {*FREE_CHECKS, 'embedding', 'llm'}
+    checks = list(dict.fromkeys(check for check in request.get('checks', FREE_CHECKS) if check in allowed))
     settings = settings or resolve_settings()
-    results = {}
-    for check in checks:
+
+    def run(check):
         started = monotonic()
         try:
             if check == "environment":
@@ -86,13 +81,11 @@ def diagnose(request, settings=None):
                 data = {}
             elif check == "github":
                 data = github(settings)
-            elif check in {"embedding", "llm"}:
-                data = model(check, settings)
             else:
-                continue
-            results[check] = {"ok": True, **data, "ms": round((monotonic() - started) * 1000)}
+                data = model(check, settings)
+            return {"ok": True, **data, "ms": round((monotonic() - started) * 1000)}
         except (requests.Timeout, APITimeoutError):
-            results[check] = {"ok": False, "message": "连接超时。"}
+            return {"ok": False, "message": "连接超时。"}
         except (requests.HTTPError, APIStatusError) as error:
             status = getattr(error.response, "status_code", None)
             message = {
@@ -101,9 +94,13 @@ def diagnose(request, settings=None):
                 404: "接口地址或模型名称不存在，请检查后重试。",
                 429: "请求过于频繁或额度不足，请稍后重试。",
             }.get(status, "服务返回错误。")
-            results[check] = {"ok": False, "message": message}
+            return {"ok": False, "message": message}
         except (requests.RequestException, APIConnectionError):
-            results[check] = {"ok": False, "message": "无法连接，请检查地址和网络。"}
+            return {"ok": False, "message": "无法连接，请检查地址和网络。"}
         except Exception:
-            results[check] = {"ok": False, "message": "检查未完成，请检查设置后重试。"}
-    return results
+            return {"ok": False, "message": "检查未完成，请检查设置后重试。"}
+
+    if len(checks) < 2:
+        return {check: run(check) for check in checks}
+    with ThreadPoolExecutor(max_workers=len(checks)) as pool:
+        return dict(zip(checks, pool.map(run, checks), strict=True))

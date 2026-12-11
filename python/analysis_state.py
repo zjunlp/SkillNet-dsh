@@ -2,6 +2,10 @@
 
 import json
 import os
+import tempfile
+from contextlib import suppress
+from pathlib import Path
+from time import sleep
 
 from skillnet_ai.core.config import model_endpoint
 from skillnet_ai.core.models import AnalysisOptions
@@ -20,9 +24,24 @@ OUTPUT_LANGUAGE_GUIDE = (
 
 def save(path, value):
     path.parent.mkdir(parents=True, exist_ok=True)
-    temporary = path.with_suffix('.tmp')
-    temporary.write_text(json.dumps(value, ensure_ascii=False), encoding='utf-8')
-    os.replace(temporary, path)
+    temporary = None
+    try:
+        with tempfile.NamedTemporaryFile(mode='w', encoding='utf-8', dir=path.parent, prefix='.skillnet-',
+                                         suffix='.tmp', delete=False) as stream:
+            temporary = Path(stream.name)
+            json.dump(value, stream, ensure_ascii=False)
+        for attempt in range(3):
+            try:
+                os.replace(temporary, path)
+                return
+            except PermissionError:
+                if os.name != 'nt' or attempt == 2:
+                    raise
+                sleep(0.05 * (attempt + 1))
+    finally:
+        if temporary is not None:
+            with suppress(OSError):
+                temporary.unlink(missing_ok=True)
 
 
 def pointer(index):

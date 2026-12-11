@@ -183,6 +183,16 @@
     "技能库": "Library",
     "技能库「{0}」": "Library “{0}”",
     "技能库返回的数据格式不正确。": "The library returned invalid data.",
+    "读取技能库超时，请重试。": "Reading the library timed out. Try again.",
+    "技能包返回的数据格式不正确。": "The skill package returned invalid data.",
+    "缺少技能包校验结果，无法安装。": "The package has no validation result and cannot be installed.",
+    "正在读取文件…": "Reading the file…",
+    "找不到创建任务，可重新生成。": "The creation task could not be found. You can generate it again.",
+    "SkillNet 无法显示此页面。": "SkillNet could not display this page.",
+    "无法读取模型列表。": "Could not load the model list.",
+    "目录服务返回的数据格式不正确。": "The catalog service returned invalid data.",
+    "已跳过 {0} 个无法读取的技能，图谱不完整。": "Skipped {0} unreadable skills. The graph is incomplete.",
+    "查看跳过的技能": "View skipped skills",
     "技能库名称": "Library name",
     "技能库刷新失败：{0}": "Library refresh failed ({0})",
     "技能来源路径或版本不存在（404），请检查仓库中的技能文件。": "Source path or revision missing (404). Check the repository.",
@@ -1021,6 +1031,10 @@
     "草稿已被其他窗口修改。请复制当前编辑内容，重新打开草稿后再保存。": "The draft was changed in another window. Copy your edits and reopen the draft before saving.",
     "草稿记录无效。": "The draft record is invalid.",
     "保存 API 密钥前，请填写对应的模型接口地址。": "Enter the model endpoint URL before saving its API key.",
-    "预览缓存目录包含链接。": "The preview cache directory contains a symbolic link."
+    "预览缓存目录包含链接。": "The preview cache directory contains a symbolic link.",
+    "新增 {0} 项": "{0} added",
+    "修改 {0} 项": "{0} modified",
+    "移除 {0} 项": "{0} removed",
+    "技能库已变更（{0}），点击更新图谱": "Library updated ({0}). Click to update graph."
   }
 }

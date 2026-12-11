@@ -1,8 +1,8 @@
-import { mkdir, readFile } from 'node:fs/promises';
+import { mkdir } from 'node:fs/promises';
 import { join } from 'node:path';
 import { randomUUID } from 'node:crypto';
 import { pathKey } from './library-paths.js';
-import { writeJsonAtomic } from './storage.js';
+import { readConfigObject, writeJsonAtomic } from './storage.js';
 import { userMessage } from './host-model.js';
 import { analysisMode, requireEmbedding } from './analysis-embedding.js';
 
@@ -51,8 +51,9 @@ export function createAnalysisConversation(ctx, { root, selected, configured, ho
     return join(directory, `${id}.json`);
   };
   async function read(id) {
-    try { return JSON.parse(await readFile(path(id), 'utf8')); }
-    catch (error) { if (error.code === 'ENOENT') throw new Error('这个对话没有绑定建图任务，请从技能库点击建图。'); throw error; }
+    const record = await readConfigObject(path(id), null, record => record.sessionId === id);
+    if (!record) throw new Error('这个对话没有绑定建图任务，请从技能库点击建图。');
+    return record;
   }
   async function save(record) {
     await mkdir(directory, { recursive: true });
@@ -63,8 +64,8 @@ export function createAnalysisConversation(ctx, { root, selected, configured, ho
     await writeJsonAtomic(target, { sessionId: record.sessionId });
   }
   async function latest(item) {
-    try { return JSON.parse(await readFile(join(directory, `latest-${item.id}.json`), 'utf8')).sessionId; }
-    catch (error) { if (error.code === 'ENOENT') return null; throw error; }
+    const record = await readConfigObject(join(directory, `latest-${item.id}.json`), null, record => isGraphSession(record.sessionId));
+    return record?.sessionId ?? null;
   }
   async function syncWorkspaceTitles(libraries) {
     const names = new Map(libraries.map(item => [pathKey(item.sourcePath), item.name]));
@@ -214,5 +215,6 @@ export function createAnalysisConversation(ctx, { root, selected, configured, ho
     if (!id?.startsWith('skillnet-analysis-')) return;
     if (!['skillnet_analyze', 'skillnet_analyze_submit'].includes(execution.name)) return '当前建图对话只使用 skillnet_analyze 和 skillnet_analyze_submit，技能源码和规范会随步骤直接返回。';
   });
-  return { draft, step, status, confirm, cancel, syncWorkspaceTitles };
+  const busy = () => ctx.agents?.list?.().some(agent => isGraphSession(agent.id) && agent.status === 'running') ?? false;
+  return { draft, step, status, confirm, cancel, syncWorkspaceTitles, busy };
 }

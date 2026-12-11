@@ -14,7 +14,7 @@
   </p>
 
   <p>
-    <a href="https://www.npmjs.com/package/skillnet-dsh/v/0.7.3"><img src="https://img.shields.io/badge/npm-0.7.3-078b6b?logo=npm&logoColor=white" alt="skillnet-dsh 0.7.3 on npm"></a>
+    <a href="https://www.npmjs.com/package/skillnet-dsh/v/0.7.4"><img src="https://img.shields.io/badge/npm-0.7.4-078b6b?logo=npm&logoColor=white" alt="skillnet-dsh 0.7.4 on npm"></a>
     <a href="https://github.com/deepseek-ai/deepseek-harness"><img src="https://img.shields.io/badge/DSH-0.2.2--rc.5-1d7660" alt="DeepSeek Harness 0.2.2-rc.5"></a>
     <a href="https://pypi.org/project/skillnet-ai/"><img src="https://img.shields.io/badge/skillnet--ai-0.1.5-223744?logo=pypi&logoColor=white" alt="skillnet-ai 0.1.5"></a>
     <a href="https://arxiv.org/abs/2603.04448"><img src="https://img.shields.io/badge/arXiv-2603.04448-b31b1b?logo=arxiv&logoColor=white" alt="arXiv 2603.04448"></a>

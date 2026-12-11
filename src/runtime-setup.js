@@ -42,6 +42,8 @@ const supported = version => {
   const [major, minor] = String(version || '').split('.').map(Number);
   return major > 3 || major === 3 && minor >= 10;
 };
+const readinessTimeoutMs = process.platform === 'win32' ? 25_000 : 9_000;
+const unconfirmedExit = 'PROCESS_EXIT_UNCONFIRMED';
 
 export function createRuntimeSetup(subprocess, config = {}, { root = packageRoot, onReady = async () => {} } = {}) {
   const paths = runtimePaths(config, root);
@@ -73,8 +75,10 @@ export function createRuntimeSetup(subprocess, config = {}, { root = packageRoot
       return reader;
     }) : [];
     const closed = readers.map(reader => once(reader, 'close').catch(() => {}));
+    let settled = false;
     try {
       const result = await handle.done;
+      settled = true;
       signal.throwIfAborted();
       if (closed.length) await Promise.race([Promise.all(closed), new Promise(resolve => setTimeout(resolve, 300))]);
       if (result?.exitCode !== 0) {
@@ -84,12 +88,26 @@ export function createRuntimeSetup(subprocess, config = {}, { root = packageRoot
         throw err;
       }
       return onProgress ? '' : handle.collected.stdout.readFrom(0).text;
-    } finally { for (const reader of readers) reader.close(); }
+    } finally {
+      for (const reader of readers) reader.close();
+      if (!settled || signal.aborted) {
+        try { await handle.terminate?.(); } catch { /* The host can already be stopping the process. */ }
+      }
+      try { await handle.waitForExit?.(); }
+      catch (cause) {
+        throw Object.assign(new Error('无法确认 Python 子进程已退出，已保留本次环境目录。', { cause }), { code: unconfirmedExit });
+      }
+    }
   }
   async function probe(argv, caller) {
-    const signal = AbortSignal.any([...(caller ? [caller] : []), AbortSignal.timeout(9000)]);
+    const deadline = AbortSignal.timeout(readinessTimeoutMs);
+    const signal = caller ? AbortSignal.any([caller, deadline]) : deadline;
     try { return JSON.parse(await command([...argv, '-c', interpreter], signal)); }
-    catch { caller?.throwIfAborted(); return null; }
+    catch (error) {
+      if (error.code === unconfirmedExit) throw error;
+      caller?.throwIfAborted();
+      return deadline.aborted ? { timedOut: true } : null;
+    }
   }
   async function uvAvailable(signal) {
     try {
@@ -99,10 +117,14 @@ export function createRuntimeSetup(subprocess, config = {}, { root = packageRoot
   }
   const ready = info => supported(info?.version) && info?.sdk === expectedSdkVersion;
   async function select(candidates, signal) {
-    let available;
+    let available, timedOut;
     for (const candidate of candidates) {
       const info = await probe(candidate.command, signal);
       if (ready(info)) return { candidate, info, available: info };
+      if (info?.timedOut) {
+        if (candidate.source !== 'system') timedOut ??= candidate;
+        continue;
+      }
       if (candidate.source === 'override' || candidate.source === 'system' && (!available || !supported(available.version))) {
         available = info ?? available;
       }
@@ -114,14 +136,14 @@ export function createRuntimeSetup(subprocess, config = {}, { root = packageRoot
         if (supported(info?.version)) { available = info; break; }
       }
     }
-    return { candidate: null, info: null, available };
+    return { candidate: null, info: null, available, timedOut };
   }
   async function resolvePython(signal) {
     const candidates = paths.candidates();
     const key = JSON.stringify(candidates);
     if (detected?.key === key) return detected.python;
-    const { info, available } = await select(candidates, signal);
-    const python = (info ?? available)?.path ?? candidates[0].command[0];
+    const { info, available, timedOut } = await select(candidates, signal);
+    const python = info?.path ?? timedOut?.command[0] ?? available?.path ?? candidates[0].command[0];
     if (info) detected = { key, python };
     return python;
   }
@@ -129,12 +151,15 @@ export function createRuntimeSetup(subprocess, config = {}, { root = packageRoot
     const candidates = paths.candidates();
     const override = candidates[0].source === 'override';
     const venvExists = candidates.some(({ source }) => source === 'persistent' || source === 'legacy');
-    const [{ info, available }, uvFound] = await Promise.all([select(candidates, signal), uvAvailable(signal)]);
+    const [{ info, available, timedOut }, uvFound] = await Promise.all([select(candidates, signal), uvAvailable(signal)]);
     detected = info ? { key: JSON.stringify(candidates), python: info.path } : undefined;
-    const canInstall = !override && (supported(available?.version) || uvFound);
+    const canInstall = !override && !timedOut && (supported(available?.version) || uvFound);
     let reason, guidance;
     if (!info) {
-      if (override && supported(available?.version)) {
+      if (timedOut) {
+        reason = '现有 Python 环境检测超时。';
+        guidance = '已保留现有 Python 环境，请稍等后点击「重新检测」。';
+      } else if (override && supported(available?.version)) {
         reason = '指定的 Python 环境缺少可用的 SkillNet 依赖。';
         guidance = `请在该环境中安装 skillnet-ai[ui,graph,dsh]==${expectedSdkVersion}，然后点击「重新检测」。`;
       }
@@ -177,11 +202,22 @@ export function createRuntimeSetup(subprocess, config = {}, { root = packageRoot
         try {
           if (!before.ready) {
             generation = await paths.newGeneration();
-            const { venv, python: local } = generation;
+            let useUv = before.uvFound;
             log('正在创建 Python 虚拟环境…');
-            if (before.uvFound) await command(['uv', 'venv', venv, '--python', supported(before.pythonVersion) ? before.pythonFound : '3.12'], signal, log);
-            else await command([before.pythonFound, '-m', 'venv', venv], signal, log);
-            const install = before.uvFound ? ['uv', 'pip', 'install', '--python', local] : [local, '-m', 'pip', 'install'];
+            if (useUv) {
+              try {
+                await command(['uv', 'venv', generation.venv, '--python', supported(before.pythonVersion) ? before.pythonFound : '3.12'], signal, log);
+              } catch (error) {
+                if (signal.aborted || error.code === unconfirmedExit || !supported(before.pythonVersion)) throw error;
+                log('uv 未能创建环境，改用系统 Python 重试。');
+                await generation.discard();
+                generation = await paths.newGeneration();
+                useUv = false;
+              }
+            }
+            if (!useUv) await command([before.pythonFound, '-m', 'venv', generation.venv], signal, log);
+            const local = generation.python;
+            const install = useUv ? ['uv', 'pip', 'install', '--python', local] : [local, '-m', 'pip', 'install'];
             for (let index = 0; index < mirrors.length; index++) {
               const source = mirrors[index];
               log(index === 0 ? `正在安装依赖（${source.name}）…` : `正在自动切换至${source.name}重试安装…`);
@@ -190,15 +226,20 @@ export function createRuntimeSetup(subprocess, config = {}, { root = packageRoot
                 lastInstallError = null;
                 break;
               } catch (error) {
-                if (signal.aborted) throw error;
+                if (signal.aborted || error.code === unconfirmedExit) throw error;
                 lastInstallError = error;
                 if (error?.detail) log(`安装失败（${source.name}）：${error.detail}`);
               }
             }
             if (lastInstallError) throw lastInstallError;
             log('正在验证 SkillNet SDK 和依赖组件…');
-            const checked = await probe([local], signal);
+            let checked = await probe([local], signal);
+            if (checked?.timedOut) {
+              log('首次启动 Python 超时，正在重新检测已安装的环境。');
+              checked = await probe([local], signal);
+            }
             if (!ready(checked)) {
+              if (checked?.timedOut) throw Object.assign(new Error('本次依赖已安装，但 Python 验证连续超时，已保留该环境。'), { code: 'RUNTIME_PROBE_TIMEOUT' });
               log('未能加载所需版本的 SkillNet SDK 或依赖组件。');
               throw new Error('SkillNet 依赖校验未通过。');
             }
@@ -210,9 +251,11 @@ export function createRuntimeSetup(subprocess, config = {}, { root = packageRoot
           current.status = 'completed';
           log('Python 环境已就绪。');
         } catch (error) {
-          if (!published) await generation?.discard().catch(() => {});
+          if (!published && ![unconfirmedExit, 'RUNTIME_PROBE_TIMEOUT'].includes(error.code)) await generation?.discard().catch(() => {});
+          detected = undefined;
           current.status = current.controller.signal.aborted ? 'cancelled' : 'failed';
-          current.error = timeout.aborted ? '安装超时，请查看安装日志后重试。'
+          current.error = [unconfirmedExit, 'RUNTIME_PROBE_TIMEOUT'].includes(error.code) ? error.message
+            : timeout.aborted ? '安装超时，请查看安装日志后重试。'
             : current.status === 'cancelled' ? '已取消安装。'
             : error === lastInstallError ? '已尝试所有下载源，依赖仍未安装成功。请查看安装日志，如遇连接错误，可切换下载源或检查代理。'
             : '安装未完成。请查看安装日志后重试。';
@@ -249,7 +292,8 @@ export function createRuntimeSetup(subprocess, config = {}, { root = packageRoot
           (path && !outside(await realpath(root), path))) throw new Error('手动配置的 Python 位于插件目录内。');
       return;
     }
-    const { candidate, info } = await select(candidates, signal);
+    const { candidate, info, timedOut } = await select(candidates, signal);
+    if (timedOut?.source === 'legacy') throw new Error('旧版 Python 环境检测超时，请重新检测后再更新插件。');
     if (candidate?.source !== 'legacy') return;
     const generation = await paths.newGeneration();
     try {
@@ -257,8 +301,9 @@ export function createRuntimeSetup(subprocess, config = {}, { root = packageRoot
       // are copied, since venv scripts embed the old absolute path.
       await command([info.path, '-m', 'venv', '--without-pip', generation.venv], signal);
       const target = await probe([generation.python], signal);
+      if (!target?.site) throw new Error('无法验证新建的 Python 环境，请重新检测后再更新插件。');
       const sourceSite = await realpath(info.site);
-      const targetSite = await realpath(target?.site);
+      const targetSite = await realpath(target.site);
       if (outside(await realpath(join(root, '.venv')), sourceSite) || outside(await realpath(generation.venv), targetSite)) {
         throw new Error('Python 依赖目录超出虚拟环境。');
       }
@@ -267,7 +312,7 @@ export function createRuntimeSetup(subprocess, config = {}, { root = packageRoot
       signal.throwIfAborted();
       await generation.publish();
     } catch (error) {
-      await generation.discard().catch(() => {});
+      if (error.code !== unconfirmedExit) await generation.discard().catch(() => {});
       throw error;
     }
   }

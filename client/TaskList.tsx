@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { AlertCircle, ArrowUpRight, Check, ChevronRight, Clock, Copy, Loader2, Play } from 'lucide-react'
-import { api } from './api'
+import { api, ApiError } from './api'
 import { useFeatures } from './features'
 import { formatBuildDuration, resolveTaskDurationSeconds, summarizeBuildTask } from './BuildProgress'
 import { EvaluationReport } from './EvaluationReport'
@@ -12,6 +12,16 @@ const batchStatuses: Record<string, string> = { completed: '已评估', failed: 
 const activePollIntervals = [200, 400, 800, 1500, 3000]
 const recentActions = new Set(['analyze', 'route', 'create', 'evaluate-batch'])
 const isRunning = (task: any) => task.status === 'running' || task.status === 'stopping'
+
+export function SkippedSources({ items }: { items: unknown }) {
+  const skipped = Array.isArray(items)
+    ? items.filter(item => typeof item?.id === 'string' && typeof item.message === 'string') : []
+  if (!skipped.length) return null
+  return <div className="dsh-analyze-pending">
+    <p role="status">已跳过 {skipped.length} 个无法读取的技能，图谱不完整。</p>
+    <details><summary>查看跳过的技能</summary><ul>{skipped.map(item => <li key={item.id} translate="no">{item.id}：{item.message}</li>)}</ul></details>
+  </div>
+}
 
 type TaskListProps = {
   revision: number
@@ -27,6 +37,7 @@ type TaskListProps = {
   onRunningChange?: (running: boolean) => void
   onActiveTaskChange?: (task: any | null) => void
   onSettled?: (task: any, wasRunning: boolean) => void
+  onMissing?: (id: string) => void
   onPick?: (id: string) => void
   onLocate?: (ids: string[]) => void
   onRetryProfiles?: () => void
@@ -38,7 +49,7 @@ type TaskListProps = {
 
 export function TaskList({
   revision, latestTaskId, sourcePath, onlyAction, skillId, enabled = true, compact = false, showHistory = false,
-  onUse, onComplete, onRunningChange, onActiveTaskChange, onSettled, onPick, onLocate,
+  onUse, onComplete, onRunningChange, onActiveTaskChange, onSettled, onMissing, onPick, onLocate,
   onRetryProfiles, onRetryRelations, onRetryBatch, onConfigureEmbedding, retryDisabled,
 }: TaskListProps) {
   const { remoteEvaluateAndCreateExtras } = useFeatures()
@@ -60,6 +71,7 @@ export function TaskList({
   const pollNow = useRef<(() => void) | undefined>(undefined)
   const readSequence = useRef(0)
   const settled = useRef(onSettled); settled.current = onSettled
+  const missing = useRef(onMissing); missing.current = onMissing
   const seen = useRef(new Set<string>())
   const pending = useRef(new Set<string>())
   const complete = useRef(onComplete); complete.current = onComplete
@@ -87,12 +99,29 @@ export function TaskList({
       inFlight = true
       let active = Boolean(latestTaskId)
       try {
-        const result = await api('tasks', { limit: 30, sourcePath, action: onlyAction, skillId }, controller.signal)
+        const result = await api('tasks', { limit: 30, sourcePath, action: onlyAction, skillId },
+          AbortSignal.any([controller.signal, AbortSignal.timeout(15_000)]))
         if (controller.signal.aborted) return
         const latest = latestTaskId ?? (recentActions.has(onlyAction || '') ? result.items[0]?.id : undefined)
         const values = result.items.filter((task: any) => isRunning(task) || task.id === latest || pending.current.has(task.id))
+        // Latest jobs can fall out of the paged list while other jobs are
+        // submitted. Only a direct lookup can establish whether they ended.
+        let latestFromLookup: any
+        if (latestTaskId && !seen.current.has(latestTaskId) && !values.some((task: any) => task.id === latestTaskId)) {
+          try {
+            latestFromLookup = await api('task', { id: latestTaskId }, AbortSignal.any([controller.signal, AbortSignal.timeout(15_000)]))
+            if (controller.signal.aborted) return
+            values.unshift(latestFromLookup)
+          } catch (error) {
+            if (controller.signal.aborted) return
+            if (!(error instanceof ApiError) || (error.code !== 'TASK_NOT_FOUND' && error.message !== '任务不存在或不属于当前会话。')) throw error
+            seen.current.add(latestTaskId)
+            pending.current.delete(latestTaskId)
+            missing.current?.(latestTaskId)
+          }
+        }
         const running = values.filter(isRunning)
-        active = running.length > 0 || Boolean(latestTaskId && !values.some((task: any) => task.id === latestTaskId))
+        active = running.length > 0
         setTasks(running)
         if (showHistory) setHistory(result.items.filter((task: any) => !isRunning(task)))
         if (persistentEvaluation && (!evaluationLoaded || !running.length || values.some((task: any) => !isRunning(task) && !seen.current.has(task.id)))) {
@@ -104,7 +133,8 @@ export function TaskList({
         for (const task of values) {
           if (isRunning(task)) pending.current.add(task.id)
           else if (!seen.current.has(task.id)) {
-            const resultDetail = await api('task', { id: task.id }, controller.signal)
+            const resultDetail = task === latestFromLookup ? task : await api('task', { id: task.id },
+              AbortSignal.any([controller.signal, AbortSignal.timeout(15_000)]))
             if (controller.signal.aborted) return
             if (seen.current.has(task.id)) continue
             if (showHistory) setHistoryDetails(prev => ({ ...prev, [task.id]: resultDetail }))
@@ -243,6 +273,7 @@ export function TaskList({
             <span>相似 {record.result.relation_counts?.similar_to || 0}</span>
           </div>
         </div>
+        <SkippedSources items={record.result.skipped_sources} />
         {record.result.pending_profiles?.length > 0 && <div className="dsh-analyze-pending">
           <span>{record.result.pending_profiles.length} 项技能分析失败：{record.result.pending_profiles.join('、')}</span>
           {isLatest && onRetryProfiles && <button type="button" disabled={retryDisabled} onClick={onRetryProfiles}>重试分析</button>}

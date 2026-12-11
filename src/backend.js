@@ -3,10 +3,11 @@ import { createInterface } from 'node:readline';
 import { packageRoot as root, runtimePaths } from './runtime-paths.js';
 
 const protocolLimit = 24 * 1024 * 1024;
+const localLibraryLimit = 48 * 1024 * 1024;
 const localActions = new Set(['local-library', 'settings', 'check', 'validate', 'analysis-plan']);
 const actionTimeoutMs = {
   analyze: 3_600_000, create: 3_600_000, evaluate: 3_600_000, 'review-sample': 3_600_000,
-  'analysis-step': 600_000, route: 720_000, inspect: 180_000, discover: 60_000, search: 60_000,
+  'analysis-step': 600_000, route: 720_000, inspect: 180_000, discover: 60_000, search: 60_000, diagnose: 45_000,
 };
 const sendLine = (handle, value) => new Promise((resolve, reject) => {
   handle.stdin.write(JSON.stringify(value) + '\n', 'utf8', error => error ? reject(error) : resolve());
@@ -14,6 +15,30 @@ const sendLine = (handle, value) => new Promise((resolve, reject) => {
 
 export function pythonExecutable(config = {}) {
   return runtimePaths(config).candidates()[0].command[0];
+}
+
+function startupError(handle, operation) {
+  // Native stderr may include paths, provider configuration or credentials.
+  // Recognize actionable startup failures without forwarding the raw buffer.
+  const stderr = handle.collected?.stderr?.readFrom(0)?.text || '';
+  const missing = stderr.match(/ModuleNotFoundError: No module named ['"]([\w.]+)['"]/);
+  if (missing) return new Error(`SkillNet Python 环境缺少依赖：${missing[1]}。请重新检查运行环境。`);
+  if (/DLL load failed|cannot open shared object file/i.test(stderr)) {
+    return new Error('SkillNet Python 无法加载本机依赖。请重新检查运行环境。');
+  }
+  return new Error(`SkillNet ${operation}进程未返回有效结果。请检查 Python 运行环境后重试。`);
+}
+
+function restoreGraphSource(data) {
+  if (!data?.sharedSourceText) return;
+  const current = new Map(data.source.skills.map(skill => [skill.id, skill.source]));
+  for (const skill of data.graph.skills) {
+    if (Object.hasOwn(skill, 'source')) continue;
+    const text = current.get(skill.skill_id);
+    if (typeof text !== 'string') throw new Error('SkillNet 技能库通信缺少图谱引用的技能正文。');
+    skill.source = text;
+  }
+  delete data.sharedSourceText;
 }
 
 // Every read still scans the current files and index.
@@ -29,11 +54,13 @@ function createLocalService(subprocess, getPython) {
       stdio: { stdin: 'pipe', stdout: 'pipe', stderr: { maxBytes: 16 * 1024 } },
       env: { PYTHONUTF8: '1', PYTHONIOENCODING: 'utf-8' }, graceMs: 500, signal: abort.signal,
     });
-    const state = { handle, lines: createInterface({ input: handle.stdout, crlfDelay: Infinity }), pending: null, stopping: null };
+    const state = { handle, lines: createInterface({ input: handle.stdout, crlfDelay: Infinity }),
+      pending: null, stopping: null, response: null };
     state.stop = reason => {
       if (state.stopping) return state.stopping;
       if (worker === state) worker = null;
       const pending = state.pending; state.pending = null;
+      state.response = null;
       pending?.(reason);
       abort.abort(reason);
       state.stopping = Promise.allSettled([
@@ -45,14 +72,32 @@ function createLocalService(subprocess, getPython) {
     state.lines.on('line', line => {
       try {
         if (!state.pending || Buffer.byteLength(line) > protocolLimit) throw new Error('SkillNet 技能库通信数据无效或超过大小限制。');
-        const value = JSON.parse(line);
+        let value = JSON.parse(line);
+        const response = state.response;
+        if (value?.type === 'local-library-part') {
+          if (response.action !== 'local-library' || typeof value.text !== 'string' || !value.text ||
+              response.parts.length >= 128) throw new Error('SkillNet 技能库分段通信数据无效。');
+          response.bytes += Buffer.byteLength(value.text);
+          if (response.bytes > localLibraryLimit) throw new Error('SkillNet 技能库通信数据超过大小限制。');
+          response.parts.push(value.text);
+          return;
+        }
+        if (value?.type === 'local-library-end') {
+          if (!response.parts.length) throw new Error('SkillNet 技能库分段通信数据不完整。');
+          value = JSON.parse(response.parts.join(''));
+        } else if (response.parts.length) {
+          throw new Error('SkillNet 技能库分段通信提前结束。');
+        }
+        if (typeof value?.ok !== 'boolean') throw new Error('SkillNet 技能库通信结果无效。');
+        if (value.ok && response.action === 'local-library') restoreGraphSource(value.data);
         const pending = state.pending; state.pending = null;
+        state.response = null;
         pending(null, value);
       } catch (error) { void state.stop(error); }
     });
     state.lines.on('error', error => { void state.stop(error); });
     handle.stdin.on('error', error => { void state.stop(error); });
-    handle.done.then(() => state.stop(new Error('SkillNet 技能库读取进程已退出，请重试。')), error => state.stop(error));
+    handle.done.then(() => state.stop(startupError(handle, '本地读取')), error => state.stop(error));
     worker = state;
     return state;
   }
@@ -65,6 +110,7 @@ function createLocalService(subprocess, getPython) {
       try {
         value = await new Promise((resolve, reject) => {
           const cancel = () => { void state.stop(signal.reason); };
+          state.response = { action: request.action, parts: [], bytes: 0 };
           state.pending = (error, result) => {
             signal.removeEventListener('abort', cancel);
             if (error) reject(error); else resolve(result);
@@ -283,7 +329,8 @@ export function createBackend(subprocess, config = {}, { getPython = () => pytho
         })();
         await Promise.all([read, completion]);
         signal.throwIfAborted();
-        if (!result?.ok) throw new Error(result?.error?.message || 'SkillNet 模型作业未完成。');
+        if (!result) throw startupError(handle, '模型作业');
+        if (!result.ok) throw new Error(result.error?.message || 'SkillNet 模型作业未完成。');
         return result.data;
       }
       await handle.done;
@@ -294,7 +341,7 @@ export function createBackend(subprocess, config = {}, { getPython = () => pytho
       try {
         result = JSON.parse(output.text);
       } catch {
-        throw new Error('无法启动 SkillNet 后端，请在所配置的 Python 环境中安装 requirements.txt 依赖。');
+        throw startupError(handle, '后端');
       }
       if (!result.ok) throw new Error(result.error?.message || 'SkillNet 操作失败。');
       return result.data;

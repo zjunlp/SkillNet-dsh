@@ -58,16 +58,35 @@ function ModelOperationDialog({ context, target, disabled, onClose, onConfirm }:
   </dialog>
 }
 
-function GraphAction({ context, busy, running, percent, onStart, onInspect }: {
+export function graphChangeSummary(localData: WorkbenchContext['localData'] | undefined) {
+  if (!localData?.analysis) return { pending: 0, detail: '' }
+  const added = Math.max(0, Number(localData.addedSkills) || 0)
+  const changed = Math.max(0, Number(localData.changedSkills) || 0)
+  const removed = Math.max(0, Number(localData.removedSkills) || 0)
+  const parts: string[] = []
+  if (added > 0) parts.push(`新增 ${added} 项`)
+  if (changed > 0) parts.push(`修改 ${changed} 项`)
+  if (removed > 0) parts.push(`移除 ${removed} 项`)
+  return { pending: added + changed + removed, detail: parts.join('、') }
+}
+
+export function GraphAction({ context, busy, running, percent, onStart, onInspect }: {
   context: WorkbenchContext, busy: boolean, running: boolean, percent?: number, onStart: () => void, onInspect?: () => void
 }) {
+  const { pending, detail } = graphChangeSummary(context.localData)
+  const stale = !busy && !running && pending > 0
+  const staleTip = stale ? `技能库已变更（${detail}），点击更新图谱` : undefined
+  const label = busy ? '正在检查…' : running ? (typeof percent === 'number' ? `建图中 ${percent}%` : '建图中') : context.localData?.analysis ? '更新图谱' : '建图'
   return <button type="button" className="dsh-workbench-action dsh-graph-action"
     data-running={running ? 'true' : undefined}
-    title={running ? '查看实时建图进度' : '检查技能库并启动后台建图'}
+    data-stale={stale ? 'true' : undefined}
+    title={running ? '查看实时建图进度' : staleTip || '检查技能库并启动后台建图'}
+    aria-label={staleTip}
     disabled={busy || (!running && !context.localData?.source.skills.length)}
     onClick={running && onInspect ? onInspect : onStart}>
     {running ? <Loader2 size={15} strokeWidth={2} className="dsh-progress-icon" aria-hidden="true" /> : <Share2 size={18} strokeWidth={1.8} aria-hidden="true" />}
-    {busy ? '正在检查…' : running ? (typeof percent === 'number' ? `建图中 ${percent}%` : '建图中') : context.localData?.analysis ? '更新图谱' : '建图'}
+    {label}
+    {stale && <span className="dsh-graph-action-badge" aria-hidden="true">{pending}</span>}
   </button>
 }
 
@@ -116,6 +135,7 @@ export function LibraryWorkbench({
   const [buildDialogKey, setBuildDialogKey] = useState<string | null>(null)
   const [stoppingBuildIds, setStoppingBuildIds] = useState<string[]>([])
   const starting = useRef(new Set<string>())
+  const viewedLibrary = useRef<WorkbenchContext['library']>(undefined)
   const [errors, setErrors] = useState<Record<string, string>>({})
   const [notices, setNotices] = useState<Record<string, string>>({})
   const [openGraph, setOpenGraph] = useState<string | null>(null)
@@ -202,6 +222,7 @@ export function LibraryWorkbench({
     noticeTimer.current = setTimeout(() => setNotice(null), 3500)
   }
   function configureFor(context: WorkbenchContext) {
+    if (viewedLibrary.current?.id !== context.library?.id || viewedLibrary.current?.sourcePath !== context.library?.sourcePath) return
     setEmbeddingSetup({ mode: context.localData?.analysis ? 'update' : 'build', context })
   }
   async function start(context: WorkbenchContext, action: WorkbenchAction, { retryTaskId, query, confirmedEmbedding = false }: { retryTaskId?: string, query?: string, confirmedEmbedding?: boolean } = {}) {
@@ -290,6 +311,7 @@ export function LibraryWorkbench({
         disabled={!context.localData?.source.skills.length}
         onClick={() => { clearNotice(); setBatchOpen(true) }}><ListChecks size={14} strokeWidth={1.85} aria-hidden="true" />批量评估</button>}
       renderOptions={context => {
+        viewedLibrary.current = context.library
         if (!context.library) return null
         const batchKey = jobKey(context, 'evaluate-batch')
         const evaluating = busy[batchKey] || running[batchKey]
@@ -385,7 +407,9 @@ export function LibraryWorkbench({
         const pending = embeddingSetup.context
         setEmbedding(summary)
         setEmbeddingSetup(null)
-        if (pending) void start(pending, 'analyze', { confirmedEmbedding: true })
+        if (pending?.library && viewedLibrary.current?.id === pending.library.id && viewedLibrary.current?.sourcePath === pending.library.sourcePath) {
+          void start(pending, 'analyze', { confirmedEmbedding: true })
+        }
       }} />}
     {confirmation && <ModelOperationDialog context={confirmation.context} target={target} disabled={Boolean(busy[jobKey(confirmation.context, confirmation.action)] || running[jobKey(confirmation.context, confirmation.action)])} onClose={() => setConfirmation(null)} onConfirm={() => { setConfirmation(null); void start(confirmation.context, confirmation.action) }} />}
     {useSelection && <ConversationDraftDialog selection={useSelection} onClose={() => setUseSelection(null)}

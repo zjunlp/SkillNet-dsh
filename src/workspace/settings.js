@@ -97,8 +97,8 @@ export function createWorkspaceSettings(ctx, run, home, { read, save, serial }, 
       const settings = await read('settings.json', {});
       if (settings.routing_enabled !== enabled) {
         await save('settings.json', { ...settings, routing_enabled: enabled });
-        await onRoutingChanged?.(enabled);
       }
+      await onRoutingChanged?.(enabled);
       return { enabled };
     });
   }

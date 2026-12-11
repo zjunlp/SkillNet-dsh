@@ -9,6 +9,9 @@ from types import SimpleNamespace
 
 from analysis_state import relation_cache_key
 from host_protocol import ANALYSIS_HOST_TIMEOUT_MS, host_result
+from analysis_cache import cached_judgment
+from openai import APIStatusError
+
 from model_response import (RejectedOutput, parse_host_response, repair_record, request_json,
                             structured_host_response, validate_record)
 
@@ -128,11 +131,14 @@ def batch_decisions(system, anchor, batch, blocks, timeout_ms, infer):
             'prompt': json.dumps(payload, ensure_ascii=False), 'max_turns': 1,
             'timeout_ms': timeout_ms, 'label': f'批量判断关系：{anchor}（{len(batch)} 个候选）',
         })
-    except RuntimeError as error:
-        if not CONTEXT_LIMIT.search(str(error)):
+    except (APIStatusError, RuntimeError) as error:
+        if isinstance(error, APIStatusError) and error.status_code not in (400, 413, 422):
+            raise
+        if not (CONTEXT_LIMIT.search(str(error)) or getattr(error, 'code', None) == 'context_length_exceeded'):
             raise
         return {}
-    return parse_batch_decisions(response['content'], candidates, truncated=response.get('truncated', False))
+    content = response.get('content') if isinstance(response, dict) else None
+    return parse_batch_decisions(content, candidates, truncated=response.get('truncated', False)) if isinstance(content, str) else {}
 
 
 def prefill_relations(cache, skills, pairs, model_key, options, *, allow_unresolved=False, pending_pairs=None, infer=host_result,
@@ -145,8 +151,9 @@ def prefill_relations(cache, skills, pairs, model_key, options, *, allow_unresol
     by_id = {skill.skill_id: skill for skill in skills}
     keys = {}
     for pair in pairs:
-        key = relation_cache_key(model_key, by_id[pair.first], by_id[pair.second])
-        if cache.get('relation', key) is None:
+        first, second = by_id[pair.first], by_id[pair.second]
+        key = relation_cache_key(model_key, first, second)
+        if cached_judgment(cache.get('relation', key), first, second) is None:
             keys[pair] = key
     if progress:
         hits = len(pairs) - len(keys)

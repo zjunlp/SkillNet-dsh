@@ -1,11 +1,13 @@
-import { mkdir, readFile } from 'node:fs/promises';
+import { mkdir } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
-import { createMutationQueue, writeJsonAtomic } from '../storage.js';
+import { createMutationQueue, readConfigObject, writeJsonAtomic } from '../storage.js';
+
+export const validWorkspaceState = state => state.libraries === undefined || Array.isArray(state.libraries) &&
+  state.libraries.every(item => item && typeof item.id === 'string' && typeof item.sourcePath === 'string');
 
 export function createWorkspaceState(root) {
-  async function read(name, fallback) {
-    try { return JSON.parse(await readFile(join(root, name), 'utf8')); }
-    catch (error) { if (error.code === 'ENOENT') return fallback; throw error; }
+  function read(name, fallback) {
+    return readConfigObject(join(root, name), fallback, name === 'workspace.json' ? validWorkspaceState : undefined);
   }
   async function save(name, value) {
     const path = join(root, name);

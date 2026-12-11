@@ -29,12 +29,15 @@ def _omit_authorization(request):
     request.headers.pop('Authorization', None)
 
 
-def batch_vectors(client, model, texts):
-    response = client.embeddings.create(model=model, input=texts)
-    rows = sorted(response.data, key=lambda row: row.index)
+def batch_vectors(client, model, texts, *, timeout=None):
+    response = client.embeddings.create(model=model, input=texts, **({'timeout': timeout} if timeout is not None else {}))
+    rows = getattr(response, 'data', None)
+    if not rows or any(type(getattr(row, 'index', None)) is not int for row in rows):
+        raise ValueError('向量服务未返回有效数据。')
+    rows = sorted(rows, key=lambda row: row.index)
     if [row.index for row in rows] != list(range(len(texts))):
         raise ValueError('向量服务返回的序号与输入不一致。')
-    return [row.embedding for row in rows]
+    return [getattr(row, 'embedding', None) for row in rows]
 
 
 @contextmanager

@@ -1,5 +1,6 @@
 """SkillNet 0.1.5 download transport fixes; retain its publication and validation."""
 
+import hashlib
 import stat
 import tempfile
 from concurrent.futures import ThreadPoolExecutor, wait
@@ -9,6 +10,7 @@ from zipfile import BadZipFile, ZipFile
 
 import requests
 from skillnet_ai.downloader import GitHubAPIError, SkillDownloader
+from skill_validation import validate_utf8_skill
 
 
 ARCHIVE_LIMIT = 64 * 1024 * 1024
@@ -45,12 +47,31 @@ class GitHubDownloader(SkillDownloader):
         super().__init__(*args, **kwargs)
         self.last_response = None
         self.archive_files = {}
+        self.blob_ids = {}
+        self.active_file = None
 
     def _request_with_retry(self, url, *args, **kwargs):
         original = urlsplit(url)
         for _ in range(4):
-            response = super()._request_with_retry(url, *args, **kwargs)
+            try:
+                response = super()._request_with_retry(url, *args, **kwargs)
+            except requests.exceptions.ChunkedEncodingError:
+                # The pinned SDK retries connection failures but not a cut body.
+                try:
+                    response = super()._request_with_retry(url, *args, **kwargs)
+                except requests.exceptions.ChunkedEncodingError:
+                    response = None
             self.last_response = response
+            if response is not None and response.status_code == 200:
+                if original.hostname == 'api.github.com' and '/contents/' in original.path and not kwargs.get('raw'):
+                    try:
+                        items = response.json()
+                    except ValueError:
+                        items = []
+                    for item in items if isinstance(items, list) else [items]:
+                        if isinstance(item, dict) and item.get('type') == 'file' and item.get('sha'):
+                            self.blob_ids[item['path']] = item['sha']
+                self._validate_mirror(url, response)
             if response is None or response.status_code not in (301, 302, 307, 308):
                 return response
             target = urljoin(url, response.headers.get('location', ''))
@@ -66,22 +87,43 @@ class GitHubDownloader(SkillDownloader):
             url = target
         raise ValueError('GitHub 重定向次数过多，已停止读取。')
 
+    def _validate_mirror(self, url, response):
+        prefix = f"{self.mirror_url.rstrip('/')}/" if self.mirror_url else None
+        if not self.active_file or not prefix or not url.startswith(prefix + 'https://raw.githubusercontent.com/'):
+            return
+        path = self.active_file
+        expected = self.blob_ids.get(path)
+        body = response.content
+        if expected:
+            actual = hashlib.sha1(f'blob {len(body)}\0'.encode() + body, usedforsecurity=False).hexdigest()
+            if actual == expected:
+                return
+            response.close()
+            raise ValueError('GitHub 镜像返回的文件与仓库版本不匹配，未安装该技能。')
+        mime = response.headers.get('content-type', '').split(';')[0].strip().lower()
+        prefix_bytes = body[:512].lstrip().lower()
+        if Path(path).suffix.lower() not in ('.htm', '.html', '.xhtml') and (
+                mime in ('text/html', 'application/xhtml+xml') or prefix_bytes.startswith((b'<!doctype html', b'<html'))):
+            response.close()
+            raise ValueError('GitHub 镜像返回了网页，未安装该技能。')
+
     def _get_file_tree(self, owner, repo, ref, dir_path):
         try:
             return super()._get_file_tree(owner, repo, ref, dir_path)
         except GitHubAPIError:
             response = self.last_response
-            # Only a confirmed anonymous API rate limit uses public codeload.
-            # Authentication failures and missing revisions keep their errors.
-            if response is not None and rate_limited(response) and not self.api_token:
+            # Public codeload keeps exactly the same ref after a transport
+            # failure or anonymous quota exhaustion. Never use it for auth errors.
+            if not self.api_token and (response is None or rate_limited(response)):
+                problem = 'GitHub API 无法连接' if response is None else 'GitHub API 暂时限流'
                 try:
                     return self._archive_tree(owner, repo, ref, dir_path)
                 except requests.RequestException:
-                    raise ValueError('GitHub API 暂时限流，官方归档也无法连接，请稍后重试。') from None
+                    raise ValueError(f'{problem}，官方归档也无法连接，请稍后重试。') from None
                 except BadZipFile:
-                    raise ValueError('GitHub API 暂时限流，官方归档内容无效，请稍后重试。') from None
+                    raise ValueError(f'{problem}，官方归档内容无效，请稍后重试。') from None
                 except ValueError as error:
-                    raise ValueError('GitHub API 暂时限流；官方归档读取也未完成：' + str(error)) from None
+                    raise ValueError(f'{problem}；官方归档读取也未完成：{error}') from None
             raise ValueError(request_failure(response)) from None
 
     def _archive_tree(self, owner, repo, ref, dir_path):
@@ -135,7 +177,11 @@ class GitHubDownloader(SkillDownloader):
             destination.parent.mkdir(parents=True, exist_ok=True)
             destination.write_bytes(self.archive_files[path])
             return True
-        downloaded = super()._download_single_file(owner, repo, ref, dir_path, file_info, folder_name, target_dir)
+        self.active_file = path
+        try:
+            downloaded = super()._download_single_file(owner, repo, ref, dir_path, file_info, folder_name, target_dir)
+        finally:
+            self.active_file = None
         if not downloaded:
             raise ValueError(request_failure(self.last_response))
         return True
@@ -144,7 +190,19 @@ class GitHubDownloader(SkillDownloader):
 def download_skill(client, url, target_dir):
     downloader = GitHubDownloader(api_token=client.github_token, mirror_url=client.settings.github_mirror)
     try:
-        return downloader.download(url, target_dir=target_dir, require_skill=True)
+        parent = Path(target_dir).expanduser().resolve()
+        _, _, _, _, name = downloader._parse_github_url(url)
+        target = parent / name
+        downloader._check_destination(target, False)
+        parent.mkdir(parents=True, exist_ok=True)
+        with tempfile.TemporaryDirectory(prefix='.dsh-skillnet-download-', dir=parent) as staging:
+            package = Path(downloader.download(url, target_dir=staging))
+            result = validate_utf8_skill(package)
+            if not result['valid']:
+                raise ValueError('Downloaded skill is invalid: ' + '; '.join(result['errors']))
+            downloader._check_destination(target, False)
+            package.rename(target)
+            return str(target)
     finally:
         downloader.session.close()
 

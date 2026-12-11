@@ -1,5 +1,6 @@
 """Isolated model jobs, a reusable library reader, and serial bridged routing."""
 
+import codecs
 import contextlib
 import importlib.metadata
 import os
@@ -71,21 +72,9 @@ def execute(request):
         del fields['json_mode'], fields['skillnet_api_url']
         return {"fields": fields, "checks": checks}
     if action == "local-library":
-        from skillnet_ai.web.library import read_library
-        import hashlib
-        index = Path(request.get('indexPath') or Path(request['sourcePath']) / '.skillnet')
-        current = index / 'CURRENT'
-        revision = current.read_text(encoding='utf8').strip() if current.is_file() else None
-        data = read_library(request["sourcePath"], request.get("indexPath"))
-        if data['graph'] and data['addedSkills'] and revision and Path(revision).name == revision and revision.startswith('snapshot-'):
-            meta = index / revision / 'analysis-config.json'
-            if meta.is_file() and current.read_text(encoding='utf8').strip() == revision:
-                pending = json.loads(meta.read_text(encoding='utf8')).get('pending_profiles', {})
-                graphed = {skill['skill_id'] for skill in data['graph']['skills']}
-                known = [skill['id'] for skill in data['source']['skills'] if skill['id'] not in graphed
-                         and pending.get(skill['id']) == hashlib.sha256(skill['source'].encode()).hexdigest()]
-                data['pendingProfiles'] = known
-                data['addedSkills'] -= len(known)
+        from library_sources import read_workspace_library
+
+        data = read_workspace_library(request["sourcePath"], request.get("indexPath"))
         if data.get('analysisError'):
             data['analysisError'] = chinese_message(data['analysisError'])
         data['warnings'] = [chinese_message(item) for item in data['warnings']]
@@ -202,7 +191,7 @@ def execute(request):
             raw = stream.read(256 * 1024 + 1)
         truncated = len(raw) > 256 * 1024
         try:
-            text = raw[:256 * 1024].decode("utf-8-sig")
+            text = codecs.getincrementaldecoder("utf-8-sig")().decode(raw[:256 * 1024], final=not truncated)
             if "\x00" in text:
                 raise UnicodeError()
         except UnicodeError:
@@ -212,8 +201,8 @@ def execute(request):
 
 
 def validate_package(root):
-    from skillnet_ai.core.validation import validate_skill
-    validation = validate_skill(root)
+    from skill_validation import validate_utf8_skill
+    validation = validate_utf8_skill(root)
     for key in ('errors', 'warnings'):
         validation[key] = [chinese_message(message) for message in validation[key]]
     return validation
@@ -224,7 +213,10 @@ def describe(root, url=None):
 
     root = Path(root)
     validation = validate_package(root)
-    source = (root / "SKILL.md").read_text(encoding="utf-8-sig")
+    try:
+        source = (root / "SKILL.md").read_text(encoding="utf-8-sig")
+    except (OSError, UnicodeError):
+        source = ""
     try:
         metadata = parse_frontmatter(source)
     except ValueError:
@@ -296,8 +288,42 @@ def request_secrets(overrides):
             if isinstance(overrides.get(key), str)]
 
 
-def respond(line, local_service=False, route_service=False):
+def write_result(result, output, *, library=False):
+    if library and result["ok"] and result["data"]["graph"]:
+        data = result["data"]
+        current = {skill["id"]: skill["source"] for skill in data["source"]["skills"]}
+        for skill in data["graph"]["skills"]:
+            if current.get(skill["skill_id"]) == skill["source"]:
+                del skill["source"]
+                data["sharedSourceText"] = True
+    wire = json.dumps(result, ensure_ascii=False, separators=(",", ":"))
+    if library:
+        if len(wire.encode("utf-8")) > 48 * 1024 * 1024:
+            result = {"ok": False, "data": None, "error": {"type": "ValueError",
+                      "message": "技能库读取结果过大。请选择较小的技能库。"}}
+            wire = json.dumps(result, ensure_ascii=False)
+        elif len(wire) > 1024 * 1024:
+            for start in range(0, len(wire), 1024 * 1024):
+                part = wire[start:start + 1024 * 1024]
+                print(json.dumps({"type": "local-library-part", "text": part}, ensure_ascii=False), file=output, flush=True)
+            wire = '{"type":"local-library-end"}'
+    print(wire, file=output, flush=True)
+
+
+def response_message(exc, secrets):
+    if isinstance(exc, ModuleNotFoundError):
+        name = exc.name if exc.name and all(part.isidentifier() for part in exc.name.split('.')) else '未知模块'
+        return f"SkillNet Python 环境缺少依赖：{name}。请重新检查运行环境。"
+    try:
+        from skillnet_ai.core.config import redact
+        return chinese_message(redact(str(exc), *secrets))
+    except Exception:
+        return f"SkillNet 后端操作失败（{type(exc).__name__}）。请检查 Python 运行环境。"
+
+
+def respond(line, local_service=False, route_service=False, output=None):
     secrets = []
+    library = False
     try:
         request = json.loads(line)
         if not isinstance(request, dict):
@@ -307,6 +333,7 @@ def respond(line, local_service=False, route_service=False):
         if local_service and request.get('action') not in ('local-library', 'settings', 'check', 'validate', 'analysis-plan', 'document-preview'):
             raise ValueError('这个进程仅支持 SkillNet 本地操作。')
         if request.get('action') == 'local-library':
+            library = local_service
             request = {key: request[key] for key in ('action', 'sourcePath', 'indexPath') if key in request}
         if route_service and (request.get('action') != 'route' or not request.get('_host_model')):
             raise ValueError('这个进程仅支持当前 DSH 模型的技能路由。')
@@ -314,14 +341,12 @@ def respond(line, local_service=False, route_service=False):
             data = execute(request)
         result = {"ok": True, "data": data, "error": None}
     except Exception as exc:
-        from skillnet_ai.core.config import redact
-
         result = {
             "ok": False,
             "data": None,
-            "error": {"type": type(exc).__name__, "message": chinese_message(redact(str(exc), *secrets))},
+            "error": {"type": type(exc).__name__, "message": response_message(exc, secrets)},
         }
-    print(json.dumps(result, ensure_ascii=False), flush=True)
+    write_result(result, output or sys.stdout, library=library)
     return 0 if result["ok"] else 1
 
 
@@ -334,14 +359,20 @@ def normalize_proxy_bypass():
 
 
 def main():
+    from host_protocol import set_output
+
     normalize_proxy_bypass()
     local = '--local-service' in sys.argv[1:]
     route = '--route-service' in sys.argv[1:]
-    if local or route:
-        while line := sys.stdin.readline():
-            respond(line, local_service=local, route_service=route)
-        return 0
-    return respond(sys.stdin.readline())
+    sys.stdout.flush()
+    with os.fdopen(os.dup(1), 'w', encoding='utf-8', newline='\n', buffering=1) as output:
+        os.dup2(2, 1)
+        set_output(output)
+        if local or route:
+            while line := sys.stdin.readline():
+                respond(line, local_service=local, route_service=route, output=output)
+            return 0
+        return respond(sys.stdin.readline(), output=output)
 
 
 if __name__ == "__main__":

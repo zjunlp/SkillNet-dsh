@@ -41,18 +41,22 @@ export function unifiedLibrary(data: LocalLibraryData): Dataset {
 }
 
 async function localRequest(action: 'create' | 'read' | 'reconnect', body: object, signal?: AbortSignal): Promise<unknown> {
+  const timeout = AbortSignal.timeout(30_000)
   const response = await fetch(`api/skillnet/workspace-${action}`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(body),
-    signal,
+    signal: signal ? AbortSignal.any([signal, timeout]) : timeout,
+  }).catch(error => {
+    if (timeout.aborted && !signal?.aborted) throw new Error('读取技能库超时，请重试。')
+    throw error
   })
   if (!response.headers.get('content-type')?.includes('application/json')) {
     throw new Error('无法连接 SkillNet 插件后端。')
   }
   const value = await response.json()
-  if (!response.ok || !value.ok)
-    throw new Error(value.error?.message || "无法读取本地技能库。")
+  if (!response.ok || !value?.ok)
+    throw new Error(value?.error?.message || "无法读取本地技能库。")
   return value.data
 }
 
@@ -70,6 +74,7 @@ export async function initialLibraryPath(): Promise<string | null> {
 
 export async function createDefaultLibrary(signal: AbortSignal): Promise<string> {
   const value = (await localRequest('create', {}, signal)) as { sourcePath: string }
+  if (typeof value?.sourcePath !== 'string') throw new Error('技能库返回的数据格式不正确。')
   return value.sourcePath
 }
 
@@ -97,27 +102,30 @@ export async function readLocalLibrary(
   ) as LocalResponse)
 }
 
-function parseLocalResponse(value: LocalResponse): LocalLibraryData {
-  if (!value.source || !Array.isArray(value.source.skills))
+export function parseLocalResponse(value: LocalResponse): LocalLibraryData {
+  if (value?.source?.kind !== 'source' || typeof value.source.title !== 'string' ||
+      !Array.isArray(value.source.relations) || !Array.isArray(value.source.skills) ||
+      value.source.skills.some(skill => !skill || [skill.id, skill.name, skill.description, skill.source, skill.path].some(field => typeof field !== 'string')))
     throw new Error("技能库返回的数据格式不正确。")
   let analysis: Dataset | null = null
-  let analysisError = value.analysisError
+  let analysisError = typeof value.analysisError === 'string' ? value.analysisError : null
   try {
     if (value.graph) analysis = parseSnapshot(value.graph, `${value.name} / 分析结果`)
   } catch (error) {
     analysisError = error instanceof Error ? error.message : "分析快照格式不正确。"
   }
   return {
-    connection: value.connection ? { ...value.connection, id: `local:${value.connection.id}` } : undefined,
+    connection: typeof value.connection?.id === 'string' && typeof value.connection.name === 'string' && typeof value.connection.sourcePath === 'string'
+      ? { ...value.connection, id: `local:${value.connection.id}` } : undefined,
     source: value.source,
     analysis,
-    analysisRevision: value.analysisRevision || null,
+    analysisRevision: typeof value.analysisRevision === 'string' ? value.analysisRevision : null,
     analysisMode: analysis ? (value.graph as { embedding_model?: string }).embedding_model === '' ? 'model' : 'vector' : null,
     analysisError,
     analysisStatus: analysisError ? 'error' : analysis ? 'ready' : 'missing',
-    warnings: value.warnings,
-    changedSkills: value.changedSkills,
-    removedSkills: value.removedSkills,
-    addedSkills: value.addedSkills,
+    warnings: Array.isArray(value.warnings) ? value.warnings.filter(message => typeof message === 'string') : [],
+    changedSkills: value.changedSkills > 0 && Number.isSafeInteger(value.changedSkills) ? value.changedSkills : 0,
+    removedSkills: value.removedSkills > 0 && Number.isSafeInteger(value.removedSkills) ? value.removedSkills : 0,
+    addedSkills: value.addedSkills > 0 && Number.isSafeInteger(value.addedSkills) ? value.addedSkills : 0,
   }
 }

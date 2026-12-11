@@ -47,8 +47,14 @@ export function createWorkspaceJobs(ctx, { root, run, library, hostModel, connec
   const { selected, workspaceState } = connections;
   const { configured, settings } = configuration;
   const activeAnalysis = new Map();
+  const running = new Set();
   const publishDraft = createMutationQueue();
-  async function taskStatus(task) {
+  function track(done) {
+    running.add(done);
+    const finish = () => running.delete(done);
+    void done.then(finish, finish);
+  }
+  async function taskStatus(task, withResult = false) {
     // Finished records outlive DSH's in-memory registry. Reading their saved
     // results must not depend on a job still being retained by the host.
     if (!['running', 'stopping'].includes(task.status)) return { ...task, progress: task.progress ?? null };
@@ -56,9 +62,13 @@ export function createWorkspaceJobs(ctx, { root, run, library, hostModel, connec
     try { live = ctx.jobs.get(task.id, task.owner); }
     catch (error) { if (error.message !== `unknown job ${task.id}`) throw error; }
     if (!live) {
-      Object.assign(task, { status: 'failed', error: 'DSH 已重启或作业已退出，这个任务已中断。请重新运行。', finishedAt: new Date().toISOString() });
-      if (task.action === 'analyze') finishBuildProgress(task);
-      await taskStore.write(task);
+      await taskStore.interrupt(task.id, current => {
+        Object.assign(current, { status: 'failed', error: 'DSH 已重启或作业已退出，这个任务已中断。请重新运行。', finishedAt: new Date().toISOString() });
+        if (current.action === 'analyze') finishBuildProgress(current);
+        return current;
+      });
+      const current = await taskStore.get(task.id, task.owner, withResult);
+      return { ...current, progress: current.progress ?? null };
     }
     const analysis = activeAnalysis.get(task.id);
     if (live && analysis) {
@@ -70,7 +80,7 @@ export function createWorkspaceJobs(ctx, { root, run, library, hostModel, connec
     return { ...task, progress: live?.progress || task.progress || null };
   }
   async function getTask(id, owner) {
-    const task = await taskStatus(await taskStore.get(id, owner));
+    const task = await taskStatus(await taskStore.get(id, owner), true);
     if (task.action === 'create' && task.result?.drafts) {
       for (const draft of task.result.drafts) {
         if (!draft.previewId) continue;
@@ -347,7 +357,13 @@ export function createWorkspaceJobs(ctx, { root, run, library, hostModel, connec
     const lock = action === 'analyze' ? pathKey(item.indexPath) : null;
     if (lock && locks.has(lock)) throw new Error('这个技能库正在建图。');
     if (lock) locks.add(lock);
-    let releasePreview;
+    let releasePreview, handedOff = false;
+    // The caller owns cleanup until DSH accepts the job. After handoff the
+    // background job retains the lock through its terminal record write.
+    function release() {
+      try { releasePreview?.(); }
+      finally { if (lock) locks.delete(lock); }
+    }
     try {
       if (request.previewId !== undefined) {
         releasePreview = await library.previews.retain(request.previewId);
@@ -414,6 +430,7 @@ export function createWorkspaceJobs(ctx, { root, run, library, hostModel, connec
           }
           job.updateProgress(initial);
           const done = (async () => {
+            let jobError;
             try {
               await taskStore.write(record);
               initialized.resolve();
@@ -438,7 +455,7 @@ export function createWorkspaceJobs(ctx, { root, run, library, hostModel, connec
               record.status = 'completed';
               if (action === 'route' && record.result?.skills) await recordUsage('route_recommended', record.result.skills.map(skill => usagePick(item, skill)));
             } catch (error) {
-              initialized.reject(error);
+              jobError = error;
               record.status = controller.signal.aborted ? 'killed' : 'failed';
               record.error = controller.signal.aborted ? '作业已取消。' : error.name === 'TimeoutError' && error.message === 'The operation was aborted due to timeout' ? `${actionNames[action]}执行超时，已完成的缓存与已有图谱保留。` : error.message;
             } finally {
@@ -450,9 +467,9 @@ export function createWorkspaceJobs(ctx, { root, run, library, hostModel, connec
               }
               try { await taskStore.write(record); }
               finally {
-                releasePreview?.();
                 if (analysis) activeAnalysis.delete(record.id);
-                if (lock) locks.delete(lock);
+                try { release(); }
+                finally { if (jobError) initialized.reject(jobError); }
               }
             }
             // Source versions are for handoff validation, not model output.
@@ -464,12 +481,14 @@ export function createWorkspaceJobs(ctx, { root, run, library, hostModel, connec
             if (action === 'analyze') delete visibleRecord.modelSessions;
             return { status: record.status, detail: record.error, result: JSON.stringify(visibleRecord) };
           })();
+          track(done);
           return { done, cancel: () => controller.abort() };
         },
       });
+      handedOff = true;
       await initialized.promise;
       return { id, action, status: 'running' };
-    } catch (error) { releasePreview?.(); if (lock) locks.delete(lock); throw error; }
+    } catch (error) { if (!handedOff) release(); throw error; }
   }
   async function publish(args, signal) {
     return publishDraft(async () => {
@@ -567,5 +586,6 @@ export function createWorkspaceJobs(ctx, { root, run, library, hostModel, connec
     await ctx.jobs.kill(task.id, task.owner, '已从 SkillNet 面板取消');
     return getTask(task.id);
   }
-  return { start, cancel, tasks, getTask, latestEvaluation, publish, editDraft, reviewSample, captureRouteModel, prepare };
+  return { start, cancel, tasks, getTask, latestEvaluation, publish, editDraft, reviewSample, captureRouteModel, prepare,
+    busy: () => Boolean(running.size || locks.size || evaluationBatches.size) };
 }

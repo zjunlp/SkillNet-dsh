@@ -11,7 +11,8 @@ import { EvaluationReport } from './EvaluationReport'
 import { EvaluationLevel } from './WorkbenchPolish'
 import { MarkdownPreview } from './MarkdownPreview'
 import { DraftEditor } from './DraftEditor'
-import { catalogPage, catalogPageSize, categories, starLabel } from './catalogPresentation'
+import { translateUI } from './i18n'
+import { catalogPage, catalogPageSize, categories, categoryLabel, starLabel } from './catalogPresentation'
 import searchDefaults from '../src/search-defaults.json'
 import type { ModelTarget } from './ModelChoice'
 import { Select } from './Select'
@@ -322,10 +323,10 @@ export function Catalog({ preview, target, clearPreview, onUseSkill, active = tr
     } catch { setCopyStatus('复制失败，请重试') }
   }
   const packageFiles = detail && <div className="dsh-package-files"><div className="dsh-file-list" role="group" aria-label="选择文件">
-    {detail.files.map((name: string) => <button type="button" key={name} aria-pressed={file?.file === name} disabled={busy} onClick={() => openFile(name)}>{name}</button>)}
-  </div>{fileLoading && <p role="status">正在读取文件…</p>}{file && <div><h3>{file.file}</h3>{!file.binary && (discoverAndDialogPolish || (injectionDetails && location?.file === file.file))
+    {detail.files.map((name: string) => <button type="button" key={name} aria-pressed={file?.file === name} disabled={busy} onClick={() => openFile(name)} translate="no">{name}</button>)}
+  </div>{fileLoading && <p role="status">正在读取文件…</p>}{file && <div><h3 translate="no">{file.file}</h3>{!file.binary && (discoverAndDialogPolish || (injectionDetails && location?.file === file.file))
     ? <PackageSource source={file.text} file={file.file} line={location?.file === file.file ? location?.line : undefined} />
-    : <pre>{file.binary ? '二进制文件' : file.text}</pre>}{file.truncated && <p>仅显示前 256 KiB。</p>}</div>}</div>
+    : <pre>{file.binary ? translateUI('二进制文件') : file.text}</pre>}{file.truncated && <p>仅显示前 256 KiB。</p>}</div>}</div>
   function inspect(skill: any, copies: Installation[], action: 'view' | 'download' = 'view') {
     if (acting.current || packageController.current) return
     if (action === 'view' && copies.length === 1) return viewInstalled(copies[0])
@@ -394,7 +395,7 @@ export function Catalog({ preview, target, clearPreview, onUseSkill, active = tr
         <label className="dsh-filter-item"><span>分类</span><Select compact aria-label="技能分类" value={category} onValueChange={value => {
           changeFilters({ category: value, ...(!hasQuery && { browseCategory: value }) })
           if (!hasQuery) void browse(1, value)
-        }}><option value="">全部</option>{categories.map(item => <option key={item} value={item}>{item}</option>)}</Select></label>
+        }}><option value="">全部</option>{categories.map(item => <option key={item} value={item}>{categoryLabel(item)}</option>)}</Select></label>
         {(!hasQuery || searchMode === 'keyword') && <label className="dsh-filter-item"><span>排序</span><Select compact aria-label="排序" disabled={!hasQuery} value={hasQuery ? sort : 'stars'} onValueChange={sort => changeFilters({ sort })}>
           <option value="relevance">相关度</option><option value="stars">星标</option><option value="recent">最近更新</option>
         </Select></label>}
@@ -430,7 +431,7 @@ export function Catalog({ preview, target, clearPreview, onUseSkill, active = tr
         const source = <><FolderGit2 size={15} aria-hidden="true" /><span>{skill.repo_name || '来源仓库'}</span></>
         const copies = installationsFrom(inventory?.records || [], skill.skill_url)
         return <article className="dsh-card" key={skill.skill_url}>
-        <header className="dsh-catalog-card-heading"><h2 translate="no">{skill.skill_name}</h2>{discoverAndDialogPolish && skill.category && <span className="dsh-card-category">{skill.category}</span>}</header>
+        <header className="dsh-catalog-card-heading"><h2 translate="no">{skill.skill_name}</h2>{discoverAndDialogPolish && skill.category && <span className="dsh-card-category">{categoryLabel(skill.category)}</span>}</header>
         <p className="dsh-catalog-description" translate="no">{skill.skill_description}</p>
         <div className="dsh-catalog-meta">{repository ? <a className="dsh-catalog-repository" href={repository} target="_blank" rel="noreferrer" title={skill.repo_name}>{source}</a> : <span className="dsh-catalog-repository" title={skill.repo_name}>{source}</span>}<span className="dsh-catalog-stars" title={discoverAndDialogPolish ? Number(skill.stars ?? 0).toLocaleString('en-US') : '来源仓库星标'}><Star size={15} fill="currentColor" strokeWidth={1.6} aria-hidden="true" />{discoverAndDialogPolish ? starLabel(Number(skill.stars ?? 0)) : skill.stars}</span></div>
         {copies.length > 0 && <div className="dsh-evaluation dsh-installed-locations"><span>已安装于</span>
@@ -441,7 +442,7 @@ export function Catalog({ preview, target, clearPreview, onUseSkill, active = tr
             <summary><ListChecks size={14} aria-hidden="true" /><span>质量评估</span><ChevronDown size={14} aria-hidden="true" /></summary>
             <div className="dsh-evaluation">{Object.entries(skill.evaluation).filter(([key]) => evaluationNames[key]).map(([key, value]) => <span key={key}>{evaluationNames[key]} <EvaluationLevel value={value as string | { level?: string }} /></span>)}</div>
           </details>}
-          <div className="dsh-catalog-actions"><button type="button" aria-disabled={busy} onClick={() => void inspect(skill, copies)}>{copies.length ? '查看已安装版本' : '查看'}</button><button type="button" className="dsh-catalog-download" aria-disabled={busy} onClick={() => void inspect(skill, copies, 'download')}>安装</button></div>
+          <div className="dsh-catalog-actions"><button type="button" aria-disabled={busy} onClick={() => void inspect(skill, copies)}>{copies.length ? '查看已安装版本' : '查看'}</button><button type="button" className="dsh-catalog-download" aria-disabled={busy} onClick={() => void inspect(skill, copies, 'download')}>{copies.length ? '选择安装位置…' : '安装'}</button></div>
         </footer>
       </article>})}</div>
     </>}

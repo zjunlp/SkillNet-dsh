@@ -44,7 +44,55 @@ def chinese_message(message):
     return message
 
 
+@contextlib.contextmanager
+def sdk_output_language(request):
+    """Scope SDK 0.1.5's imported prompt constants to one worker operation.
+
+    Workers dispatch requests serially, including the persistent route service.
+    The SDK may run its own evaluation threads inside this scope.
+    """
+    action = request.get('action')
+    if request.get('_host_model') or action not in ('create', 'evaluate', 'route'):
+        yield
+        return
+
+    language = 'English' if request.get('outputLocale') == 'en-US' else 'Simplified Chinese'
+    guide = (f'\nWrite descriptions, explanations and reasons in {language}. Preserve schema keys, '
+             'enum values, identifiers, paths, commands, quoted source and evidence line numbers.')
+    if action == 'route':
+        from skillnet_ai.router import explorer
+        original = explorer.explorer_prompt
+        try:
+            explorer.explorer_prompt = lambda *a, **kw: original(*a, **kw) + guide
+            yield
+        finally:
+            explorer.explorer_prompt = original
+        return
+
+    if action == 'create':
+        from skillnet_ai import creator as module
+        guide += f' Write skill instructions in {language} unless the user explicitly requests a different language.'
+        names = ('CANDIDATE_METADATA_SYSTEM_PROMPT', 'SKILL_CONTENT_SYSTEM_PROMPT',
+                 'GITHUB_SKILL_SYSTEM_PROMPT', 'OFFICE_SKILL_SYSTEM_PROMPT', 'PROMPT_SKILL_SYSTEM_PROMPT')
+    else:
+        from skillnet_ai import evaluator as module
+        names = ('EVALUATION_SYSTEM_PROMPT',)
+    originals = {name: getattr(module, name) for name in names}
+    try:
+        for name, text in originals.items():
+            setattr(module, name, text + guide)
+        yield
+    finally:
+        for name, text in originals.items():
+            setattr(module, name, text)
+
+
 def execute(request):
+    with sdk_output_language(request):
+        return _execute(request)
+
+
+def _execute(request):
     action = request.get("action")
     if action == "document-preview":
         from document_preview import preview_document

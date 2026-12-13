@@ -182,6 +182,7 @@ export function RelationInspector({
           <button
             type="button"
             className="relation-skill-chip"
+            translate="no"
             title={sourceName}
             onClick={() => onSelectSkill(relation.source)}
           >
@@ -193,6 +194,7 @@ export function RelationInspector({
           <button
             type="button"
             className="relation-skill-chip"
+            translate="no"
             title={targetName}
             onClick={() => onSelectSkill(relation.target)}
           >

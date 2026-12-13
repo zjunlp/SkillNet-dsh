@@ -613,7 +613,7 @@ export default function App({ pickDirectory, logoUrl = '/skillnet.png', headerAc
                         aria-label={`${skill.name}${status ? `，${status}` : relationDataset.kind === 'snapshot' ? `，${count} 条关系` : ''}`}
                         title={skill.name}
                       >
-                        <span className="skill-row-name">{skill.name}</span>
+                        <span className="skill-row-name" translate="no">{skill.name}</span>
                         {status ? <span className="skill-row-count">{status}</span> : relationDataset.kind === 'snapshot' && (
                           <span className="skill-row-count" aria-hidden="true" title={`${count} 条关系`}>
                             <GitBranch size={14} /> {count}
@@ -751,15 +751,15 @@ export default function App({ pickDirectory, logoUrl = '/skillnet.png', headerAc
                             onClick={() => selectRelation(relation.id)}
                           >
                             <span className="relation-row-path">
-                              <strong>{relationSkillName(relation.source)}</strong>
+                              <strong translate="no">{relationSkillName(relation.source)}</strong>
                               <span>{relation.type === 'similar_to' ? '↔' : '→'}</span>
-                              <strong>{relationSkillName(relation.target)}</strong>
+                              <strong translate="no">{relationSkillName(relation.target)}</strong>
                             </span>
                             <span className="relation-row-detail">
                               <small className={`relation-badge ${relation.type}`}>
                                 {relationLabel(relation.type)}
                               </small>
-                              <span>
+                              <span translate="no">
                                 {relation.contexts[0]?.scenario ||
                                   relation.contexts[0]?.explanation}
                               </span>

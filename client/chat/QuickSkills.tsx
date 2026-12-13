@@ -109,7 +109,7 @@ function QuickSkills({ context, sessionId }: { context: any, sessionId?: string 
       </div>}
       <div className="dsh-skillnet-quick-items">{visible.map(skill => <button type="button" className="dsh-skillnet-quick-row" disabled={busy}
         key={skill.libraryId + '/' + skill.id} onClick={() => void pickOne(skill)}>
-        <span className="dsh-skillnet-quick-main"><strong>{skill.name}</strong><small>{searching || !activeLibrary ? skill.libraryName : skill.description || skill.libraryName}</small></span>
+        <span className="dsh-skillnet-quick-main"><strong translate="no">{skill.name}</strong><small translate={!searching && activeLibrary && skill.description ? 'no' : undefined}>{searching || !activeLibrary ? skill.libraryName : skill.description || skill.libraryName}</small></span>
       </button>)}</div>
       {unavailable.map(item => <ReconnectLibrary key={item.id} library={item} onDone={() => loadSkills(true)}
         pickDirectory={context.uiWorkspace.pickDirectory && (() => context.uiWorkspace.pickDirectory())} />)}

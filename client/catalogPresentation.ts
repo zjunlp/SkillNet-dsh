@@ -1,4 +1,12 @@
 export const categories = ['Development', 'AIGC', 'Productivity', 'Business', 'Research', 'Lifestyle', 'Data']
+// Filter values are the public API's category IDs. Localize only their labels.
+const categoryLabels: Record<string, string> = {
+  Development: '开发', AIGC: '生成式 AI', Productivity: '效率', Business: '商业', Research: '科研', Lifestyle: '生活', Data: '数据',
+}
+export function categoryLabel(id: string) {
+  return Object.hasOwn(categoryLabels, id) ? categoryLabels[id] : id
+}
+
 export const catalogPageSize = 18
 
 type CatalogResult<T> = {

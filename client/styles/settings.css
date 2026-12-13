@@ -19,6 +19,57 @@
   border-radius: 8px;
   background: var(--sn-dialog-muted);
 }
+.skillnet-shell .dsh-settings-page .dsh-language {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 20px;
+  margin-bottom: 14px;
+  padding-block: 14px;
+}
+.skillnet-shell .dsh-settings-page .dsh-language > header {
+  display: grid;
+  justify-items: start;
+  gap: 6px;
+  margin: 0;
+}
+.skillnet-shell .dsh-language p { margin: 0; color: var(--sn-dialog-secondary); font-size: 13px; }
+.skillnet-shell .dsh-language [role="group"] {
+  display: grid;
+  grid-template-columns: 1.35fr 1fr 1fr;
+  width: min(100%, 276px);
+  gap: 2px;
+  padding: 3px;
+  background: var(--sn-dialog-muted);
+  border-radius: 9px;
+}
+.skillnet-shell .dsh-settings-page .dsh-language [role="group"] button {
+  height: 32px;
+  min-height: 32px;
+  padding: 0 6px;
+  font: 500 13px/1.4 var(--sn-ui-font);
+  border-radius: 7px;
+  border: 1px solid transparent;
+  color: var(--sn-dialog-secondary);
+  background: transparent;
+}
+.skillnet-shell .dsh-settings-page .dsh-language [role="group"] button:hover:not(:disabled) {
+  color: var(--sn-dialog-text);
+}
+.skillnet-shell .dsh-settings-page .dsh-language [role="group"] button[aria-pressed="true"] {
+  background: var(--sn-positive-bg);
+  color: var(--sn-positive);
+  border-color: color-mix(in srgb, var(--sn-positive) 32%, transparent);
+  font-weight: 600;
+}
+@container skillnet-panel (max-width: 640px) {
+  .skillnet-shell .dsh-language [role="group"] { width: 100%; }
+}
+@container skillnet-panel (max-width: 320px) {
+  .skillnet-shell .dsh-language [role="group"] { grid-template-columns: 1fr; }
+}
+.skillnet-shell .dsh-language [role="alert"] { flex-basis: 100%; }
 .skillnet-shell .dsh-settings-primary {
   display: grid;
   width: 100%;

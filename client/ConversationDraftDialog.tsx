@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Check } from 'lucide-react'
 import { DialogHeader } from './DialogHeader'
 import { api } from './api'
-import { useHostLocale } from './i18n'
+import { translateUI, useHostLocale } from './i18n'
 import type { RouteDraft, SkillDraft, SkillDraftTarget } from './chatDraft'
 
 export type UseSelection = { kind: 'skill', sourcePath: string, skillId: string, libraryName: string, name: string } |
@@ -16,7 +16,7 @@ type SkillAvailability = { status: 'available' | 'unavailable', actualPath?: str
 
 export function ConversationDraftDialog({ selection, onClose, onUseSkill, onRouteDraft }: { selection: UseSelection, onClose: () => void,
   onUseSkill: (selection: SkillDraft) => void, onRouteDraft: (selection: RouteDraft) => void }) {
-  useHostLocale()
+  const language = useHostLocale()
   const dialog = useRef<HTMLDialogElement>(null)
   const pending = useRef(false)
   const [sessions, setSessions] = useState<any[]>([])
@@ -63,7 +63,7 @@ export function ConversationDraftDialog({ selection, onClose, onUseSkill, onRout
     pending.current = true; setBusy(true); setError(''); setBlocked(null)
     try {
       if (selection.kind === 'prompt') {
-        const prompt = ['请继续修改以下技能草稿。', changes.trim(), '', selection.source].join('\n')
+        const prompt = [translateUI('请继续修改以下技能草稿。'), changes.trim(), '', selection.source].join('\n')
         onRouteDraft({ sessionId, prompt })
         onClose()
         return
@@ -82,7 +82,7 @@ export function ConversationDraftDialog({ selection, onClose, onUseSkill, onRout
   return <dialog className="dsh-use-dialog" ref={dialog} aria-labelledby="dsh-use-heading" onClose={onClose} onCancel={event => { if (pending.current) event.preventDefault() }}>
     <form onSubmit={event => void submit(event)}>
       <DialogHeader id="dsh-use-heading" title={selection.kind === 'prompt' ? '在对话中继续修改' : isRoute ? '将任务添加到对话草稿' : '将技能添加到对话草稿'} disabled={busy} onClose={() => dialog.current?.close()} />
-      <h3 className="dsh-use-skills">{'names' in selection ? selection.names.join(selection.kind === 'compose' ? ' → ' : '、') : selection.name}</h3>
+      <h3 className="dsh-use-skills" translate="no">{'names' in selection ? selection.names.join(selection.kind === 'compose' ? ' → ' : language === 'en' ? ', ' : '、') : selection.name}</h3>
       <div className="dsh-destination">
         <div className="dsh-destination-header">
           <span>目标对话</span>

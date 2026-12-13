@@ -2,6 +2,7 @@ import { stat } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { createHash, randomUUID } from 'node:crypto';
 import { exploreLibraries } from '../federated-route.js';
+import { englishText } from '../localize.js';
 import { readFeatures } from '../features.js';
 import { unusedSince, usagePick } from '../usage-store.js';
 import { readDirectSkillPackage, resolveSkillSource, skillSourcePath, skillCandidatePath } from '../cross-library.js';
@@ -11,7 +12,10 @@ import { requiredText, routeLimit, vectorRouteIssue } from './requests.js';
 const librarySummary = ({ id, name }) => ({ id, name });
 const directLoadCodes = new Set(['native_missing', 'native_path_mismatch', 'installed_copy_unverified', 'installed_copy_stale']);
 const pickOrigin = (skill, items) => skill.library ? items.find(item => item.id === skill.library.id) : items[0];
-const directReference = (name, effectivePath, resourceDir) => `${name}（直接读取 ${effectivePath}，资源目录 ${resourceDir}）`;
+const displayLibrary = (name, english) => english && name === '我的技能库' ? 'My library' : name;
+const directReference = (name, effectivePath, resourceDir, english) => english
+  ? `${name} (read ${effectivePath} directly, resources in ${resourceDir})`
+  : `${name}（直接读取 ${effectivePath}，资源目录 ${resourceDir}）`;
 const loadingMessages = {
   scope_unavailable: '无法核验当前对话的技能作用域。',
   native_missing: '当前对话中找不到此技能的原生定义。',
@@ -112,12 +116,12 @@ export function createWorkspaceRouting(ctx, { library, hostModel, connections, c
     if (libraries.length > 1) {
       const groups = await routeLibraryGroups(libraries, signal);
       const choice = await exploreLibraries(groups, { query, k: 5, combine: false },
-        (payload, modelSignal) => hostModel.invoke(host, payload, modelSignal), signal);
+        (payload, modelSignal) => hostModel.invoke(host, { ...payload, outputLocale: args.outputLocale }, modelSignal), signal);
       item = libraries.find(library => library.id === choice.libraryId);
       if (!item) return { skills: [], reason: choice.reason };
     }
-    const { request } = await prepare({ action: 'route', libraryId: item.id, query, k: 5, retrievalMode: 'auto' }, { signal }, host);
-    const result = await configured(request, signal, (payload, modelSignal) => hostModel.invoke(host, payload, modelSignal));
+    const { request } = await prepare({ action: 'route', outputLocale: args.outputLocale, libraryId: item.id, query, k: 5, retrievalMode: 'auto' }, { signal }, host);
+    const result = await configured(request, signal, (payload, modelSignal) => hostModel.invoke(host, { ...payload, outputLocale: args.outputLocale }, modelSignal));
     const { current } = await routeContext({ libraryId: item.id, retrievalMode: request.retrievalMode, result }, signal);
     const skills = result.skills.flatMap(value => {
       const skill = current.source.skills.find(skill => skill.id === value.skill_id);
@@ -196,11 +200,14 @@ export function createWorkspaceRouting(ctx, { library, hostModel, connections, c
     const scenario = typeof args.scenario === 'string' ? args.scenario.trim().slice(0, 1000) : '';
     const hasDirect = references.some(reference => reference.loadMode === 'direct');
     // Native slash references start at the beginning of a line so DSH can recognize them.
+    const english = args.outputLocale === 'en-US';
     const lines = hasDirect ? references.map(({ name, loadMode, effectivePath, resourceDir }) => loadMode === 'native'
-      ? '/' + name : '- ' + directReference(name, effectivePath, resourceDir)) : [references.map(({ name }) => '/' + name).join(' ')];
-    const guide = hasDirect ? '请直接读取标注了路径的技能说明，再按上述顺序使用这些技能。' : '请按上述顺序使用这些技能。';
+      ? '/' + name : '- ' + directReference(name, effectivePath, resourceDir, english)) : [references.map(({ name }) => '/' + name).join(' ')];
+    const guide = english
+      ? (hasDirect ? 'Read the skill instructions at the paths above, then use the skills in the listed order.' : 'Use these skills in the listed order.')
+      : hasDirect ? '请直接读取标注了路径的技能说明，再按上述顺序使用这些技能。' : '请按上述顺序使用这些技能。';
     return { ready: true, sessionId: agent.id, usage: ids.map(id => usagePick(item, current.source.skills.find(skill => skill.id === id))),
-      prompt: [...lines, guide + (scenario ? `衔接场景：${scenario}` : '')].join('\n') };
+      prompt: [...lines, guide + (scenario ? (english ? ` Scenario: ${scenario}` : `衔接场景：${scenario}`) : '')].join('\n') };
   }
   async function routePick(item, skill, local) {
     // Keep the selection visible if its source disappeared or failed containment before preflight.
@@ -238,7 +245,8 @@ export function createWorkspaceRouting(ctx, { library, hostModel, connections, c
     }
     return result;
   }
-  async function inConversation(execution, operation) {
+  const versionWarning = '无法保留来源包版本，使用这些技能前需要重新路由。';
+  async function inConversation(execution, outputLocale, operation) {
     const { enabled } = await routingConfig();
     if (!enabled) throw new Error('自动路由已关闭，如需使用请在 SkillNet 面板开启。');
     const { agent, signal } = execution || {};
@@ -246,8 +254,15 @@ export function createWorkspaceRouting(ctx, { library, hostModel, connections, c
     signal.throwIfAborted();
     if (activeRoutes.has(agent)) throw new Error('当前对话已有技能路由正在处理，请等它结束。');
     activeRoutes.add(agent);
-    try { return await operation(agent, signal); }
-    finally { activeRoutes.delete(agent); }
+    try {
+      const response = await operation(agent, signal);
+      if (outputLocale !== 'en-US') return response;
+      // Localize the tool's guidance on read. A cached selection may be reused in another language.
+      const next = response.next.endsWith(versionWarning)
+        ? englishText(response.next.slice(0, -versionWarning.length)) + englishText(versionWarning)
+        : englishText(response.next);
+      return { ...response, next, blocked: response.blocked.map(issue => ({ ...issue, message: englishText(issue.message) })) };
+    } finally { activeRoutes.delete(agent); }
   }
   function routeLoadIssue(skill, code, actualPath) {
     return { skillId: skill.skill_id, name: skill.name, code, message: loadingMessages[code] || loadingMessages.native_check_failed,
@@ -340,7 +355,7 @@ export function createWorkspaceRouting(ctx, { library, hostModel, connections, c
     try { versions = await packageVersions(items, response.skills, signal); }
     catch {
       signal.throwIfAborted();
-      return { ...response, next: response.next + ' 无法保留来源包版本，使用这些技能前需要重新路由。' };
+      return { ...response, next: response.next + ' ' + versionWarning };
     }
     signal.throwIfAborted();
     const resumeId = randomUUID();
@@ -405,7 +420,7 @@ export function createWorkspaceRouting(ctx, { library, hostModel, connections, c
     const groups = await routeLibraryGroups(items, signal);
     const k = routeLimit(args.k, message);
     const combined = await exploreLibraries(groups, { query, k, combine: true },
-      (payload, modelSignal) => hostModel.invoke(host, payload, modelSignal), signal);
+      (payload, modelSignal) => hostModel.invoke(host, { ...payload, outputLocale: args.outputLocale }, modelSignal), signal);
     if (combined.narrow) return libraryClarification(agent, query, {
       libraries: items, reason: 'cross_library_scope_too_large', libraryReason: combined.reason,
     });
@@ -428,7 +443,7 @@ export function createWorkspaceRouting(ctx, { library, hostModel, connections, c
     return finishRoute(agent, signal, message?.id, items, routeResponse(null, request, picks, undefined, loading), cache, [key]);
   }
   async function routeConversation(args, execution) {
-    return inConversation(execution, async (agent, signal) => {
+    return inConversation(execution, args.outputLocale, async (agent, signal) => {
       const query = requiredText(args.query, '任务');
       const message = currentUserMessage(agent);
       const cache = routeCache(agent, message?.id);
@@ -442,7 +457,7 @@ export function createWorkspaceRouting(ctx, { library, hostModel, connections, c
         capturedHost = await captureRouteModel(execution);
         const groups = await routeLibraryGroups(resolved.libraries, signal);
         choice = await exploreLibraries(groups, { query, combine: false },
-          (payload, modelSignal) => hostModel.invoke(capturedHost, payload, modelSignal), signal);
+          (payload, modelSignal) => hostModel.invoke(capturedHost, { ...payload, outputLocale: args.outputLocale }, modelSignal), signal);
         if (choice.libraryId) resolved = await conversationLibrary({ libraryId: choice.libraryId }, signal);
         else resolved = { ...resolved, reason: 'uncertain_library', libraryReason: choice.reason };
       }
@@ -459,7 +474,7 @@ export function createWorkspaceRouting(ctx, { library, hostModel, connections, c
       }
       const k = routeLimit(args.k, message);
       const { item, request, host } = await prepare({ ...args, action: 'route', query, k, libraryId: resolved.item.id, retrievalMode: args.retrievalMode ?? 'auto' }, execution, capturedHost);
-      const result = await configured(request, signal, (payload, modelSignal) => hostModel.invoke(host, payload, modelSignal));
+      const result = await configured(request, signal, (payload, modelSignal) => hostModel.invoke(host, { ...payload, outputLocale: args.outputLocale }, modelSignal));
       const { current } = await routeContext({ libraryId: item.id, retrievalMode: request.retrievalMode, result }, signal);
       const picks = await routePicks(item, current, result.skills);
       signal.throwIfAborted();
@@ -472,7 +487,7 @@ export function createWorkspaceRouting(ctx, { library, hostModel, connections, c
     });
   }
   async function continueConversationRoute(args, execution) {
-    return inConversation(execution, async (agent, signal) => {
+    return inConversation(execution, args.outputLocale, async (agent, signal) => {
       const pending = recentRoutes.get(agent);
       if (!pending || pending.resumeId !== args.resumeId) throw new Error('当前对话没有这份可继续的选择结果，请重新路由。');
       const messageId = currentUserMessage(agent)?.id;
@@ -513,17 +528,20 @@ export function createWorkspaceRouting(ctx, { library, hostModel, connections, c
   async function useRoute(args, signal) {
     const { ready, ...handoff } = await prepareRouteHandoff(args, signal);
     if (!ready) return { accepted: false, ...handoff };
-    return hostModel.use({ query: handoff.query, skills: handoff.skills }, handoff.sessionId, signal);
+    return hostModel.use({ query: handoff.query, skills: handoff.skills }, handoff.sessionId, signal, args.outputLocale);
   }
   async function routeDraft(args, signal) {
     if (typeof args.sessionId !== 'string' || !args.sessionId.trim()) throw new Error('请先选择要使用的 DSH 对话。');
     const handoff = await prepareRouteHandoff(args, signal);
     if (!handoff.ready) return handoff;
     const hasDirect = handoff.skills.some(skill => skill.loadMode === 'direct');
+    const english = args.outputLocale === 'en-US';
     const references = handoff.skills.map(skill => '- ' + (skill.loadMode === 'direct'
-      ? directReference(skill.name, skill.skillPath, skill.path) : `${skill.name}（生效目录 ${skill.path}）`));
+      ? directReference(skill.name, skill.skillPath, skill.path, english)
+      : english ? `${skill.name} (active directory: ${skill.path})` : `${skill.name}（生效目录 ${skill.path}）`));
     const prompt = [
-      hasDirect ? `请使用工作台从「${handoff.libraryName}」选出的技能。直接读取标注了说明文件和资源目录的技能，通过原生 skill 工具加载其余技能，再继续任务。`
+      english ? `Use the skills selected from "${displayLibrary(handoff.libraryName, true)}". ${hasDirect ? 'Read the files marked for direct use. ' : ''}Load native skills with the skill tool and verify their directories before starting the task.`
+      : hasDirect ? `请使用工作台从「${handoff.libraryName}」选出的技能。直接读取标注了说明文件和资源目录的技能，通过原生 skill 工具加载其余技能，再继续任务。`
         : `请先加载工作台从「${handoff.libraryName}」为下列任务选出的技能，核对各技能的生效目录，再继续任务。`,
       ...references,
       '',
@@ -566,7 +584,9 @@ export function createWorkspaceRouting(ctx, { library, hostModel, connections, c
     }
     signal?.throwIfAborted();
     const direct = loadMode === 'direct';
-    const reference = direct ? `请直接读取并使用「${item.name}」技能库中的本地技能「${name}」（说明文件：${effectivePath}，资源目录：${resourceDir}）：` : `/${name} `;
+    const reference = !direct ? `/${name} ` : args.outputLocale === 'en-US'
+      ? `Read and use the local skill "${name}" in "${displayLibrary(item.name, true)}" (instructions: ${effectivePath}, resources: ${resourceDir}): `
+      : `请直接读取并使用「${item.name}」技能库中的本地技能「${name}」（说明文件：${effectivePath}，资源目录：${resourceDir}）：`;
     return { ready: true, sessionId: agent.id, reference, loadMode, ...(direct && { crossLibrary: true }), usage: [usagePick(item, skill)],
       skill: { name: skill.name, path: effectivePath, userInvocable: true,
         modelInvocable: direct && !entry ? policy.modelInvocable : (!direct || policy.modelInvocable) && entry.invocation?.modelInvocable === true } };

@@ -5,7 +5,7 @@ import { openRouteDraft, openSkillDraft } from '../chatDraft'
 import { SkillNetIcon } from '../SkillNetIcon'
 import { Catalog } from '../Catalog'
 import { starLabel } from '../catalogPresentation'
-import { useHostLocale } from '../i18n'
+import { translateUI, useHostLocale } from '../i18n'
 import { useFeatures } from '../features'
 import { ChatBoundary } from './ChatBoundary'
 import chatStyle from '../styles/chat-tools.css'
@@ -48,7 +48,7 @@ function routeLabel(status: string, skills: number, loaded: number, blocked: num
 }
 
 export function ChatToolView({ tool, context, css, ...props }: ToolProps & { tool: ToolName, context: any, css: string }) {
-  useHostLocale()
+  const language = useHostLocale()
   const { workbenchPolish } = useFeatures()
   const state = readToolView(tool, props)
   const search = tool === 'skillnet_search'
@@ -62,7 +62,7 @@ export function ChatToolView({ tool, context, css, ...props }: ToolProps & { too
   const skills = rows(state.result?.skills)
   const loaded = rows(state.result?.loaded)
   const blocked = rows(state.result?.blocked)
-  const library = string(record(state.result?.library)?.name) || rows(state.result?.libraries).map(item => string(item.name)).filter(Boolean).join('、')
+  const library = string(record(state.result?.library)?.name) || rows(state.result?.libraries).map(item => translateUI(string(item.name))).filter(Boolean).join(language === 'en' ? ', ' : '、')
   const badgeText = !state.result ? '无法读取结果'
     : search ? `找到 ${skills.length} 项技能`
       : routeLabel(status, skills.length, loaded.length, blocked.length)
@@ -88,7 +88,7 @@ export function ChatToolView({ tool, context, css, ...props }: ToolProps & { too
   function continueRoute() {
     if (!props.sessionId || !resume) return
     try {
-      openRouteDraft(context, { sessionId: props.sessionId, prompt: `请继续使用上次选中的技能执行任务（skillnet_route_continue，resumeId: ${resume}）。` })
+      openRouteDraft(context, { sessionId: props.sessionId, prompt: translateUI(`请继续使用上次选中的技能执行任务（skillnet_route_continue，resumeId: ${resume}）。`) })
       setError('')
     } catch (cause: any) { setError(cause.message) }
   }
@@ -139,7 +139,7 @@ export function ChatToolView({ tool, context, css, ...props }: ToolProps & { too
             <div className="dsh-skillnet-tool-item">
               <div className="dsh-skillnet-tool-head">
                 {!search && <i className="dsh-skillnet-tool-item-dot" data-tone={itemTone} aria-hidden="true" />}
-                <strong>{name}</strong>
+                <strong translate={language === 'en' ? 'no' : undefined}>{name}</strong>
                 {sourceLibrary && <span className="dsh-skillnet-tool-lib">{sourceLibrary}</span>}
               </div>
               {search && <small>{string(item.repo_name)} {typeof item.stars === 'number' ? starLabel(item.stars) + ' ★' : ''}</small>}

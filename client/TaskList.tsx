@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { AlertCircle, ArrowUpRight, Check, ChevronRight, Clock, Copy, Loader2, Play } from 'lucide-react'
+import { translateUI, useHostLocale } from './i18n'
 import { api, ApiError } from './api'
 import { useFeatures } from './features'
 import { formatBuildDuration, resolveTaskDurationSeconds, summarizeBuildTask } from './BuildProgress'
@@ -14,12 +15,13 @@ const recentActions = new Set(['analyze', 'route', 'create', 'evaluate-batch'])
 const isRunning = (task: any) => task.status === 'running' || task.status === 'stopping'
 
 export function SkippedSources({ items }: { items: unknown }) {
+  const language = useHostLocale()
   const skipped = Array.isArray(items)
     ? items.filter(item => typeof item?.id === 'string' && typeof item.message === 'string') : []
   if (!skipped.length) return null
   return <div className="dsh-analyze-pending">
     <p role="status">已跳过 {skipped.length} 个无法读取的技能，图谱不完整。</p>
-    <details><summary>查看跳过的技能</summary><ul>{skipped.map(item => <li key={item.id} translate="no">{item.id}：{item.message}</li>)}</ul></details>
+    <details><summary>查看跳过的技能</summary><ul>{skipped.map(item => <li key={item.id} translate="no">{item.id}{language === 'en' ? ': ' : '：'}{translateUI(item.message)}</li>)}</ul></details>
   </div>
 }
 
@@ -52,6 +54,7 @@ export function TaskList({
   onUse, onComplete, onRunningChange, onActiveTaskChange, onSettled, onMissing, onPick, onLocate,
   onRetryProfiles, onRetryRelations, onRetryBatch, onConfigureEmbedding, retryDisabled,
 }: TaskListProps) {
+  const language = useHostLocale()
   const { remoteEvaluateAndCreateExtras } = useFeatures()
   const [tasks, setTasks] = useState<any[] | null>(null)
   const [history, setHistory] = useState<any[]>([])
@@ -247,7 +250,7 @@ export function TaskList({
           {onConfigureEmbedding && /向量|embedding|\b40[13]\b|认证|API 密钥|API key|连接/i.test(record.error) &&
             <button type="button" onClick={onConfigureEmbedding}>检查向量模型配置</button>}
         </div>
-        <pre role="alert">{record.error}</pre>
+        <pre role="alert">{translateUI(record.error)}</pre>
       </div> : <p className="dsh-analyze-cancel-note" role="status">{record.error}</p>)}
       {record.resultError && <p role="alert">{record.resultError}</p>}
       {(record.status === 'killed' || record.status === 'failed') && hasSavedProgress && <div className="dsh-analyze-interrupted">
@@ -275,7 +278,7 @@ export function TaskList({
         </div>
         <SkippedSources items={record.result.skipped_sources} />
         {record.result.pending_profiles?.length > 0 && <div className="dsh-analyze-pending">
-          <span>{record.result.pending_profiles.length} 项技能分析失败：{record.result.pending_profiles.join('、')}</span>
+          <span>{record.result.pending_profiles.length} 项技能分析失败：{record.result.pending_profiles.join(language === 'en' ? ', ' : '、')}</span>
           {isLatest && onRetryProfiles && <button type="button" disabled={retryDisabled} onClick={onRetryProfiles}>重试分析</button>}
         </div>}
         {record.result.pending_relations > 0 && <div className="dsh-analyze-pending">
@@ -295,15 +298,15 @@ export function TaskList({
   }
   const routeSeconds = detail?.action === 'route' && detail.finishedAt ? (Date.parse(detail.finishedAt) - Date.parse(detail.startedAt)) / 1000 : NaN
   const routeDuration = Number.isFinite(routeSeconds) && routeSeconds >= 0
-    ? `作业耗时 ${routeSeconds.toLocaleString('zh-CN', { maximumFractionDigits: 1 })} 秒` : null
-  const routeSummary = [retrievalModes[detail?.retrievalMode], routeDuration].filter(Boolean).join(' · ')
+    ? `作业耗时 ${routeSeconds.toLocaleString(language, { maximumFractionDigits: 1 })} 秒` : null
+  const routeSummary = [retrievalModes[detail?.retrievalMode], routeDuration].filter((part): part is string => Boolean(part)).map(translateUI).join(' · ')
   if (!tasks?.length && !detail && !evaluation && !error && !history.length)
     return showHistory && tasks ? <p className="dsh-history-empty">暂无建图记录。</p> : null
   return <section className="dsh-tasks">
     {error && <p role="alert">{error}</p>}
     {tasks?.map(task => <div className="dsh-task" key={task.id}>
         <button type="button" onClick={() => void open(task.id)}>{task.action === 'analyze' && <Loader2 className="dsh-progress-icon" size={15} aria-hidden="true" />}{names[task.action]} <span>{states[cancelling.includes(task.id) ? 'stopping' : task.status]}</span></button>
-        <span>{task.error || task.progress || new Date(task.startedAt).toLocaleString()}</span>
+        <span>{task.error || task.progress || new Date(task.startedAt).toLocaleString(language)}</span>
         {['running', 'stopping'].includes(task.status) && <button disabled={task.status === 'stopping' || cancelling.includes(task.id)} onClick={() => void cancel(task.id)}>取消</button>}
       </div>)}
     {showHistory ? (history.length > 0 && <ul className="dsh-build-timeline" aria-label="建图历史列表">
@@ -320,7 +323,7 @@ export function TaskList({
               <ChevronRight size={14} strokeWidth={1.9} className="dsh-disclosure-chevron" aria-hidden="true" />
               <span className="dsh-task-state" data-state={item.status}>{states[item.status]}</span>
               {isLatest && <span className="dsh-history-latest">最新</span>}
-              <time dateTime={item.startedAt}>{new Date(item.startedAt).toLocaleString()}</time>
+              <time dateTime={item.startedAt}>{new Date(item.startedAt).toLocaleString(language)}</time>
               {duration !== undefined && <span className="dsh-history-duration"><Clock size={12} strokeWidth={1.8} aria-hidden="true" />{formatBuildDuration(duration)}</span>}
             </span>
             {summary.progressText && <span className="dsh-history-meta">{summary.progressText}</span>}
@@ -331,11 +334,11 @@ export function TaskList({
           </div>}
         </li>
       })}
-    </ul>) : detail && <section className="dsh-result" aria-label="作业结果"><div className="dsh-row"><h3>{detail.action === 'create' && detail.status === 'completed' ? '生成的草稿' : `${names[detail.action]} ${states[detail.status]}`}</h3>{detail.action !== 'route' && detail.action !== 'evaluate-batch' && <button type="button" onClick={() => setLatestDetail(null)}>关闭</button>}</div>
+    </ul>) : detail && <section className="dsh-result" aria-label="作业结果"><div className="dsh-row"><h3>{detail.action === 'create' && detail.status === 'completed' ? '生成的草稿' : `${translateUI(names[detail.action])} ${translateUI(states[detail.status])}`}</h3>{detail.action !== 'route' && detail.action !== 'evaluate-batch' && <button type="button" onClick={() => setLatestDetail(null)}>关闭</button>}</div>
       {detail.error && <p role="alert">{detail.error}</p>}
       {detail.resultError && <p role="alert">{detail.resultError}</p>}
       {detail.action === 'route' && <>
-        {detail.query && <p>{detail.query}</p>}
+        {detail.query && <p translate="no">{detail.query}</p>}
         {routeSummary && <p className="dsh-route-meta">{routeSummary}</p>}
       </>}
       {detail.result?.skills?.map((skill: any) => <button type="button" className="dsh-route-result" key={skill.skill_id} onClick={() => onPick?.(skill.skill_id)}><strong translate="no">{skill.name}</strong><span translate="no">{skill.reason}</span><ArrowUpRight size={16} aria-hidden="true" /></button>)}

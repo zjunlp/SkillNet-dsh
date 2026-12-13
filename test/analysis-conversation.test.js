@@ -370,6 +370,36 @@ test('an up-to-date graph does not create a conversation, workspace or draft rec
   await assert.rejects(readFile(join(root, 'analysis-conversations')), { code: 'ENOENT' });
 });
 
+test('English and Chinese graph builds share sources but never reuse the other language’s profiles or decisions', async t => {
+  const f = await fixture(t);
+  const plan = outputLocale => f.step({ action: 'analysis-plan', outputLocale });
+  await finish(f, await f.step());
+  assert.equal((await plan('zh-CN')).upToDate, true);
+  const initial = await plan('en-US');
+  assert.equal(initial.upToDate, false);
+  assert.equal(initial.reusableProfiles, 0);
+  const step = args => f.step({ runPath: join(f.root, 'en'), outputLocale: 'en-US', ...args });
+  let value = await step();
+  const kinds = [];
+  while (value.status !== 'completed') {
+    const { task } = value;
+    kinds.push(task.kind);
+    assert.match(task.guide, /in English/);
+    assert.doesNotMatch(task.system, /简体中文/);
+    if (task.kind === 'relation') assert.match(task.system, /reasons in English/);
+    value = await step({ stepId: task.stepId, result: answer(task) });
+  }
+  assert.deepEqual(kinds, ['profile', 'profile', 'relation']);
+  assert.equal((await plan('en-US')).upToDate, true);
+  const back = await plan('zh-CN');
+  assert.equal(back.upToDate, false);
+  assert.equal(back.reusableProfiles, 2);
+  const reused = await f.step({ runPath: join(f.root, 'back') });
+  assert.equal(reused.status, 'completed');
+  assert.equal(reused.result.cache_hits.profiles, 2);
+  assert.equal(reused.result.cache_hits.relations, 1);
+});
+
 test('update planning reads current caches without publishing, detects changes and refuses another model', async t => {
   const f = await fixture(t);
   const check = changes => f.step({ action: 'analysis-plan', ...changes });

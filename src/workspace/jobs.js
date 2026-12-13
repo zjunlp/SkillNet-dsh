@@ -3,6 +3,7 @@ import { dirname, join } from 'node:path';
 import { randomUUID } from 'node:crypto';
 import { analysisMode, requiredEmbeddingFields, requireEmbedding } from '../analysis-embedding.js';
 import { createAnalysisPacer } from '../analysis-pacing.js';
+import { englishText } from '../localize.js';
 import { readFeatures } from '../features.js';
 import { matchesPath, pathKey } from '../library-paths.js';
 import { skillSourcePath } from '../cross-library.js';
@@ -19,6 +20,7 @@ const settingNames = {
   explorer_model: '路由模型名称',
 };
 const actionNames = { analyze: '建图', route: '任务路由', create: '创建技能', evaluate: '评估技能', 'evaluate-batch': '批量评估' };
+const englishActions = { analyze: 'Build graph', route: 'Match skills', create: 'Create skill', evaluate: 'Evaluate skill', 'evaluate-batch': 'Batch evaluation' };
 const buildProgressIntervalMs = 1_500;
 const elapsedSeconds = (startedAt, end = Date.now()) => Math.max(0, Math.round((end - Date.parse(startedAt)) / 100) / 10) || 0;
 
@@ -125,13 +127,15 @@ export function createWorkspaceJobs(ctx, { root, run, library, hostModel, connec
     const staged = action === 'evaluate' && args.previewId !== undefined;
     if (staged && !extras) throw new Error('当前未启用暂存包评估。');
     const item = action === 'create' || staged ? null : await selected(args);
-    const request = { action };
+    const request = { action, outputLocale: args.outputLocale ?? 'zh-CN' };
     let prior;
     if (action === 'analyze' && args.retryTaskId) {
       prior = await taskStore.get(args.retryTaskId, execution.agent?.id);
       if (prior.action !== action || prior.libraryId !== item.id || !prior.result?.pending_relations) {
         throw new Error('这个建图任务没有可重试的候选。');
       }
+      // Resume in the language of the original snapshot, including legacy Chinese runs.
+      request.outputLocale = prior.outputLocale ?? 'zh-CN';
       request.retrySnapshot = prior.result.snapshot;
       if (!request.retrySnapshot) {
         // Older results have no snapshot ID. Only bind the latest published task.
@@ -240,6 +244,8 @@ export function createWorkspaceJobs(ctx, { root, run, library, hostModel, connec
     if (prior && (prior.action !== 'evaluate-batch' || prior.libraryId !== item.id || ['running', 'stopping'].includes(prior.status))) {
       throw new Error('请选择本库已结束的批量评估作业。');
     }
+    const outputLocale = (prior ? prior.outputLocale : args.outputLocale) ?? 'zh-CN';
+    const english = outputLocale === 'en-US';
     const previousFailures = prior?.result?.items?.filter(value => value.status === 'failed').map(value => value.skillId);
     if (prior && !previousFailures?.length) throw new Error('这批评估没有可重试的失败项。');
 
@@ -272,15 +278,15 @@ export function createWorkspaceJobs(ctx, { root, run, library, hostModel, connec
     const initialized = Promise.withResolvers();
     let id;
     try {
-      id = ctx.jobs.start({ kind: 'skillnet-evaluate-batch', label: `SkillNet ${actionNames['evaluate-batch']} / ${item.name}`, owner: agent?.id, outputLimitBytes: 24 * 1024,
+      id = ctx.jobs.start({ kind: 'skillnet-evaluate-batch', label: `SkillNet ${(english ? englishActions : actionNames)['evaluate-batch']} / ${english && item.name === '我的技能库' ? 'My library' : item.name}`, owner: agent?.id, outputLimitBytes: 24 * 1024,
         run(job) {
           const controller = new AbortController();
           const items = queue.map(skillId => ({ skillId, status: 'unattempted' }));
           const result = { total: items.length, completed: 0, failed: 0, skipped: 0, unattempted: items.length, items };
-          const context = { owner: agent?.id, libraryId: item.id, sourcePath: item.sourcePath, modelSource, model, sessionId: host?.sessionId };
+          const context = { outputLocale, owner: agent?.id, libraryId: item.id, sourcePath: item.sourcePath, modelSource, model, sessionId: host?.sessionId };
           const record = { ...context, id: job.id, action: 'evaluate-batch', retryTaskId: prior?.id,
             status: 'running', startedAt: new Date().toISOString(), result };
-          job.updateProgress(`已处理 0 / ${result.total}`);
+          job.updateProgress(`${english ? 'Processed' : '已处理'} 0 / ${result.total}`);
           const done = (async () => {
             let jobError;
             try {
@@ -289,7 +295,7 @@ export function createWorkspaceJobs(ctx, { root, run, library, hostModel, connec
               const history = (prior || mode === 'missing') ? await taskStore.evaluationsBySkill(item.sourcePath, item.id) : null;
               for (const row of items) {
                 controller.signal.throwIfAborted();
-                job.updateProgress(`已处理 ${result.total - result.unattempted} / ${result.total} · 正在评估 ${row.skillId}`);
+                job.updateProgress(`${english ? 'Processed' : '已处理'} ${result.total - result.unattempted} / ${result.total} · ${english ? 'Evaluating' : '正在评估'} ${row.skillId}`);
                 const child = { ...context, id: `skillnet-evaluate-${randomUUID().replaceAll('-', '')}`,
                   action: 'evaluate', skillId: row.skillId, batchId: record.id, startedAt: new Date().toISOString(), modelSessions: [] };
                 let outcome;
@@ -304,9 +310,9 @@ export function createWorkspaceJobs(ctx, { root, run, library, hostModel, connec
                   else {
                     const cacheDir = join(root, 'artifacts', child.id, 'evaluation');
                     await mkdir(dirname(cacheDir), { recursive: true });
-                    const request = { action: 'evaluate', path: dirname(expected), sourcePath: item.sourcePath, indexPath: item.indexPath,
+                    const request = { action: 'evaluate', outputLocale, path: dirname(expected), sourcePath: item.sourcePath, indexPath: item.indexPath,
                       cache_dir: cacheDir, ...(host ? { _host_model: host.selection } : { evaluationSdkModel: model }) };
-                    const invoke = host ? (payload, modelSignal) => hostModel.invoke(host, payload, modelSignal, async id => { child.modelSessions.push(id); }) : undefined;
+                    const invoke = host ? (payload, modelSignal) => hostModel.invoke(host, { ...payload, outputLocale }, modelSignal, async id => { child.modelSessions.push(id); }) : undefined;
                     child.result = await evaluatePackage(request, child, controller.signal, invoke, sourceVersion);
                     outcome = 'completed';
                   }
@@ -326,7 +332,7 @@ export function createWorkspaceJobs(ctx, { root, run, library, hostModel, connec
                 result[outcome]++;
                 result.unattempted--;
                 await taskStore.write(record);
-                job.updateProgress(`已处理 ${result.total - result.unattempted} / ${result.total}`);
+                job.updateProgress(`${english ? 'Processed' : '已处理'} ${result.total - result.unattempted} / ${result.total}`);
               }
               record.status = 'completed';
             } catch (error) {
@@ -342,7 +348,7 @@ export function createWorkspaceJobs(ctx, { root, run, library, hostModel, connec
               }
             }
             const { items: _details, ...summary } = result;
-            return { status: record.status, detail: record.error, result: JSON.stringify({ ...record, result: summary }) };
+            return { status: record.status, detail: english ? englishText(record.error) : record.error, result: JSON.stringify({ ...record, result: summary }) };
           })();
           return { done, cancel: () => controller.abort() };
         },
@@ -380,7 +386,7 @@ export function createWorkspaceJobs(ctx, { root, run, library, hostModel, connec
         if (legacy?.status === 'running') throw new Error('这个技能库正在建图。');
         if (!request.retrySnapshot) {
           const plan = await configured({ action: 'analysis-plan', sourcePath: item.sourcePath, indexPath: item.indexPath,
-            retrievalMode: request.retrievalMode, modelSelection: relationHost?.selection }, execution.signal);
+            retrievalMode: request.retrievalMode, outputLocale: request.outputLocale, modelSelection: relationHost?.selection }, execution.signal);
           execution.signal?.throwIfAborted();
           if (plan.upToDate) {
             locks.delete(lock);
@@ -390,14 +396,18 @@ export function createWorkspaceJobs(ctx, { root, run, library, hostModel, connec
       }
       execution.signal?.throwIfAborted();
       const initialized = Promise.withResolvers();
-      const id = ctx.jobs.start({ kind: `skillnet-${action}`, label: `SkillNet ${actionNames[action]}${item ? ` / ${item.name}` : ''}`, owner: execution.agent?.id, outputLimitBytes: 24 * 1024,
+      const english = request.outputLocale === 'en-US';
+      const libraryName = english && item?.name === '我的技能库' ? 'My library' : item?.name;
+      const id = ctx.jobs.start({ kind: `skillnet-${action}`, label: `SkillNet ${(english ? englishActions : actionNames)[action]}${item ? ` / ${libraryName}` : ''}`, owner: execution.agent?.id, outputLimitBytes: 24 * 1024,
         run(job) {
           const controller = new AbortController();
-          const record = { id: job.id, action, skillId: action === 'evaluate' ? args.skillId : undefined, previewId: request.previewId, retrievalMode: request.retrievalMode, query: request.query, owner: execution.agent?.id, libraryId: item?.id, sourcePath: item?.sourcePath, model: host?.selection, sessionId: host?.sessionId, modelSessions: [], status: 'running', startedAt: new Date().toISOString() };
+          const record = { id: job.id, action, outputLocale: request.outputLocale, skillId: action === 'evaluate' ? args.skillId : undefined, previewId: request.previewId, retrievalMode: request.retrievalMode, query: request.query, owner: execution.agent?.id, libraryId: item?.id, sourcePath: item?.sourcePath, model: host?.selection, sessionId: host?.sessionId, modelSessions: [], status: 'running', startedAt: new Date().toISOString() };
           if (relationHost) {
             record.profileReasoningEffort = relationHost.selection.reasoningEffort ?? 'default';
             record.relationReasoningEffort = record.profileReasoningEffort;
           }
+          // Keep stored status canonical so history follows subsequent UI switches.
+          const showProgress = message => job.updateProgress(english ? englishText(message) : message);
           const initial = request.retrySnapshot ? '正在复核待判候选' : `正在${actionNames[action]}`;
           const analysis = lock && { record, rateUntil: 0 };
           let lastSaved = Date.now(), timer, saving = Promise.resolve();
@@ -421,14 +431,14 @@ export function createWorkspaceJobs(ctx, { root, run, library, hostModel, connec
             if (!analysis || record.status !== 'running') return;
             const stageChanged = detail?.stage && detail.stage !== record.progressDetail.stage;
             if (detail?.rateLimitWaitSec !== undefined) analysis.rateUntil = Date.now() + detail.rateLimitWaitSec * 1_000;
-            if (message) { record.progress = message; job.updateProgress(message); }
+            if (message) { record.progress = message; showProgress(message); }
             record.durationSeconds = elapsedSeconds(record.startedAt);
             record.progressDetail = { ...record.progressDetail, ...detail, elapsedSeconds: record.durationSeconds };
             const remaining = buildProgressIntervalMs - (Date.now() - lastSaved);
             if (stageChanged || remaining <= 0) persistProgress();
             else timer ??= setTimeout(persistProgress, remaining).unref();
           }
-          job.updateProgress(initial);
+          showProgress(initial);
           const done = (async () => {
             let jobError;
             try {
@@ -438,11 +448,11 @@ export function createWorkspaceJobs(ctx, { root, run, library, hostModel, connec
               await mkdir(artifacts, { recursive: true });
               if (action === 'create') request.output_dir = join(artifacts, 'drafts');
               if (action === 'evaluate') request.cache_dir = join(artifacts, 'evaluation');
-              const invoke = host ? (payload, signal) => hostModel.invoke(relationHost ?? host, payload, signal, async id => {
+              const invoke = host ? (payload, signal) => hostModel.invoke(relationHost ?? host, { ...payload, outputLocale: request.outputLocale }, signal, async id => {
                 record.modelSessions.push(id);
                 if (payload.label) {
                   if (analysis) report(`正在${payload.label}`);
-                  else job.updateProgress(`正在${payload.label}`);
+                  else showProgress(`正在${payload.label}`);
                 }
                 if (action !== 'analyze') await taskStore.write(record);
               }) : undefined;
@@ -479,7 +489,7 @@ export function createWorkspaceJobs(ctx, { root, run, library, hostModel, connec
             if (result?.drafts) result = { ...result, drafts: result.drafts.map(({ name, path, validation }) => ({ name, path, validation })) };
             const visibleRecord = { ...record, result };
             if (action === 'analyze') delete visibleRecord.modelSessions;
-            return { status: record.status, detail: record.error, result: JSON.stringify(visibleRecord) };
+            return { status: record.status, detail: english ? englishText(record.error) : record.error, result: JSON.stringify(visibleRecord) };
           })();
           track(done);
           return { done, cancel: () => controller.abort() };
@@ -507,7 +517,7 @@ export function createWorkspaceJobs(ctx, { root, run, library, hostModel, connec
     if (!(await readFeatures(library.home)).draftEditAndDerive) return null;
     return library.editDraft(args, signal);
   }
-  async function reviewSample(execution) {
+  async function reviewSample(execution, outputLocale = 'zh-CN') {
     let sample;
     try {
       sample = JSON.parse(await readFile(reviewSampleFile, 'utf8'));
@@ -521,13 +531,13 @@ export function createWorkspaceJobs(ctx, { root, run, library, hostModel, connec
     if (!['high', 'off'].every(effort => offered.includes(effort))) {
       throw new Error('请在支持 High 和 Off 的 DSH 模型对话里运行小样本。');
     }
-    const request = { action: 'review-sample', indexPath: item.indexPath, sample, _host_model: host.selection };
+    const request = { action: 'review-sample', outputLocale, indexPath: item.indexPath, sample, _host_model: host.selection };
     const lock = pathKey(item.indexPath);
     execution.signal?.throwIfAborted();
     if (locks.has(lock)) throw new Error('该技能库已有建图或复核小样本作业在运行。');
     locks.add(lock);
     try {
-      const id = ctx.jobs.start({ kind: 'skillnet-review-sample', label: 'SkillNet 关系复核小样本', owner: execution.agent?.id,
+      const id = ctx.jobs.start({ kind: 'skillnet-review-sample', label: outputLocale === 'en-US' ? 'SkillNet relationship review' : 'SkillNet 关系复核小样本', owner: execution.agent?.id,
         outputLimitBytes: 24 * 1024, run(job) {
           const controller = new AbortController();
           const done = (async () => {
@@ -536,11 +546,12 @@ export function createWorkspaceJobs(ctx, { root, run, library, hostModel, connec
               for (const effort of ['high', 'off']) {
                 const selection = { ...host, selection: { ...host.selection, reasoningEffort: effort } };
                 let calls = 0;
-                job.updateProgress(effort.toUpperCase() + ' · 关系复核小样本');
+                const showReview = text => job.updateProgress(effort.toUpperCase() + ' · ' + (outputLocale === 'en-US' ? englishText(text) : text));
+                showReview('关系复核小样本');
                 const invoke = createAnalysisPacer((payload, signal) => {
                   calls++;
-                  return hostModel.invoke(selection, payload, signal, () => job.updateProgress(effort.toUpperCase() + ' · ' + payload.label));
-                }, message => job.updateProgress(effort.toUpperCase() + ' · ' + message));
+                  return hostModel.invoke(selection, { ...payload, outputLocale }, signal, () => showReview(payload.label));
+                }, showReview);
                 const started = performance.now();
                 const result = await run(request, controller.signal, invoke);
                 const seconds = (performance.now() - started) / 1000;

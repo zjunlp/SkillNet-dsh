@@ -89,6 +89,17 @@ export function createWorkspaceSettings(ctx, run, home, { read, save, serial }, 
     }
     return run({ ...payload, _settings: settings }, signal, invokeHost, onProgress);
   }
+  // Keep UI preferences out of SDK fields and credential resolution.
+  async function setLanguage(mode) {
+    if (!['auto', 'zh', 'en'].includes(mode)) throw new Error('请选择有效的插件语言。');
+    return serial(async () => {
+      const settings = await read('settings.json', {});
+      if (mode === 'auto') delete settings.ui_language;
+      else settings.ui_language = mode;
+      await save('settings.json', settings);
+      return mode;
+    });
+  }
   async function routingConfig(args = {}) {
     if (!Object.hasOwn(args, 'enabled')) return { enabled: (await read('settings.json', {})).routing_enabled !== false };
     const { enabled } = args;
@@ -156,5 +167,5 @@ export function createWorkspaceSettings(ctx, run, home, { read, save, serial }, 
     const settings = await snapshot(keys, draft, signal);
     return run({ action: 'diagnose', checks: [...new Set(checks)], _settings: settings }, signal);
   }
-  return { configured, routingConfig, settings, diagnose };
+  return { configured, routingConfig, setLanguage, settings, diagnose };
 }

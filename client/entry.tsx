@@ -10,11 +10,11 @@ import type { SkillDraft, RouteDraft } from './chatDraft'
 import { Catalog, resetCatalogResult } from './Catalog'
 import { Settings } from './Settings'
 import { PluginUpdateNavPill } from './PluginUpdate'
-import { loadFeatures, useFeatures } from './features'
+import { FEATURES, loadFeatures, useFeatures } from './features'
 import { registerChatQuickEntries } from './chat/QuickSkills'
 import { registerChatToolViews } from './chat/ToolView'
 import { runtimeReport, RuntimeGate } from './SetupWizard'
-import { followHostLocale, useHostLocale } from './i18n'
+import { followHostLocale, restoreLanguagePreference, useHostLocale } from './i18n'
 import { PanelBoundary, PanelFailure } from './PanelBoundary'
 import css from 'skillnet:styles'
 import reconnectStyles from './styles/reconnect.css'
@@ -90,12 +90,34 @@ export function apply(ctx: any) {
   ctx.effect(() => {
     let stopped = false
     let timer: ReturnType<typeof setTimeout>
+    // Chat tools can run with the panel closed. Serialize updates so an older request cannot win.
+    let pending = false
+    let sent = ''
+    let current = ''
     const report = async () => {
-      try { await api('client-ready', { revision: __SKILLNET_BUILD__ }, AbortSignal.timeout(5000)) }
-      catch { if (!stopped) timer = setTimeout(report, 1500) }
+      if (stopped || pending || current === sent) return
+      pending = true
+      const locale = current
+      try {
+        const result = await api('client-ready', { revision: __SKILLNET_BUILD__, locale }, AbortSignal.timeout(5000))
+        if (!stopped && FEATURES.i18nFollowHost) restoreLanguagePreference(result?.language)
+        sent = locale
+      } catch {
+        if (!stopped) timer = setTimeout(report, 1500)
+      } finally {
+        pending = false
+        if (current !== locale) void report()
+      }
     }
-    void report()
-    return () => { stopped = true; clearTimeout(timer) }
+    const sync = () => {
+      // The backend also needs the latest DSH language when the user switches back to Auto.
+      current = FEATURES.i18nFollowHost && /^en(?:[-_]|$)/i.test(ctx.locale?.getSnapshot?.().active || '') ? 'en-US' : 'zh-CN'
+      void report()
+    }
+    const unsubscribe = ctx.locale?.subscribe?.(sync)
+    sync()
+    void loadFeatures().then(() => { if (!stopped) sync() }).catch(() => {})
+    return () => { stopped = true; unsubscribe?.(); clearTimeout(timer) }
   })
   ctx.effect(() => {
     const style = document.createElement('style')

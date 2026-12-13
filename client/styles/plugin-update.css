@@ -40,13 +40,13 @@
   color: var(--sn-danger);
 }
 
-.skillnet-shell .dsh-plugin-update-card {
+.skillnet-shell .dsh-settings-page .dsh-plugin-update-card {
   display: grid;
   gap: 6px;
-  margin-top: 16px;
+  margin-top: 14px;
   padding: 16px 20px;
 }
-.skillnet-shell .dsh-plugin-update-card > header {
+.skillnet-shell .dsh-settings-page .dsh-plugin-update-card > header {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -72,7 +72,8 @@
   flex-wrap: wrap;
   flex: none;
 }
-.skillnet-shell .dsh-plugin-update-card-actions button {
+.skillnet-shell .dsh-settings-page .dsh-plugin-update-card-actions button {
+  font-size: 13px;
   display: inline-flex;
   align-items: center;
   gap: 6px;

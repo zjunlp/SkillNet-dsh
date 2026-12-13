@@ -1,6 +1,7 @@
 import { useId, useMemo, useState } from 'react'
 import type { Dataset, Relation, Skill } from './data'
 import { relationLabel, skillShortName } from './data'
+import { translateUI } from '../../i18n'
 import { useFeatures } from '../../features'
 import { graphHeight, graphLabel, graphWidth } from '../../graphLayout'
 
@@ -176,7 +177,7 @@ export function GraphView({
             className={`graph-edge ${relation.type} ${(lane?.count ?? 0) > 1 ? 'is-parallel' : ''} ${secondary ? 'is-secondary' : ''} ${selected ? 'is-selected' : ''}${hoveredEdge ? ' is-hovered' : ''}`}
             role="button"
             tabIndex={0}
-            aria-label={`${byId.get(relation.source)?.name} ${relationLabel(relation.type)} ${byId.get(relation.target)?.name}`}
+            aria-label={`${byId.get(relation.source)?.name} ${translateUI(relationLabel(relation.type))} ${byId.get(relation.target)?.name}`}
             onClick={activate}
             onMouseEnter={enhancedGraphView ? () => setHover(relation) : undefined}
             onMouseLeave={enhancedGraphView ? () => setHover(null) : undefined}
@@ -250,7 +251,7 @@ export function GraphView({
       {hovered ? <span className="graph-hover-bar">
         <span className={`graph-hover-badge is-${hovered.type}`}>{relationLabel(hovered.type)}</span>
         <strong className="graph-hover-pair">{byId.get(hovered.source)?.name} → {byId.get(hovered.target)?.name}</strong>
-        {hovered.contexts[0]?.scenario && <span className="graph-hover-scenario">{hovered.contexts[0].scenario}</span>}
+        {hovered.contexts[0]?.scenario && <span className="graph-hover-scenario" translate="no">{hovered.contexts[0].scenario}</span>}
       </span>
         : <span className="graph-hover-bar">暂无关联技能</span>}
     </div>}

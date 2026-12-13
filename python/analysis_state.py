@@ -15,11 +15,21 @@ from embedding import EmbeddingEndpoint
 from host_protocol import host_client
 
 
-OUTPUT_LOCALE = 'zh-CN'
-OUTPUT_LANGUAGE_GUIDE = (
-    '即使技能源码是英文，技能画像、使用场景、关系说明和无关系的理由也请用简体中文撰写。'
-    '保持技能标识、工具名、API 名、命令和文件名原样，按 schema 保留字段名、枚举值和证据行号。'
-)
+DEFAULT_LOCALE = 'zh-CN'
+
+
+def output_locale(request):
+    return 'en-US' if request.get('outputLocale') == 'en-US' else DEFAULT_LOCALE
+
+
+def language_guide(locale):
+    if locale == 'en-US':
+        return ('Write skill profiles, use cases, relationship explanations and reasons for unrelated pairs in English, '
+                'regardless of the source language. Preserve identifiers, tool names, API names, commands, filenames, '
+                'schema keys, enum values and evidence line numbers.')
+    return (
+        '即使技能源码是英文，技能画像、使用场景、关系说明和无关系的理由也请用简体中文撰写。'
+        '保持技能标识、工具名、API 名、命令和文件名原样，按 schema 保留字段名、枚举值和证据行号。')
 
 
 def save(path, value):
@@ -64,7 +74,7 @@ def configuration(request, client, options=None, *, reuse_index=False):
     config = {'mode': 'vector', 'model_key': [endpoint.base_url, endpoint.model, options.json_mode, options.reasoning_effort],
               'embedding_key': [embedding.base_url, embedding.model] if embedding else None,
               'profile_version': PROFILE_VERSION, 'relation_version': RELATION_VERSION,
-              'candidate_limit': options.candidate_limit, 'output_locale': OUTPUT_LOCALE}
+              'candidate_limit': options.candidate_limit, 'output_locale': output_locale(request)}
     return options, embedding, config
 
 
@@ -75,11 +85,11 @@ def resume_model_key(saved, current):
     return current
 
 
-def profile_cache_key(model_key, source):
-    return [*model_key, PROFILE_VERSION, OUTPUT_LOCALE, source.skill_id, source.content_hash]
+def profile_cache_key(model_key, source, locale=DEFAULT_LOCALE):
+    return [*model_key, PROFILE_VERSION, locale, source.skill_id, source.content_hash]
 
 
-def relation_cache_key(model_key, first, second):
-    return [*model_key, PROFILE_VERSION, RELATION_VERSION, OUTPUT_LOCALE,
+def relation_cache_key(model_key, first, second, locale=DEFAULT_LOCALE):
+    return [*model_key, PROFILE_VERSION, RELATION_VERSION, locale,
             first.skill_id, first.content_hash, second.skill_id, second.content_hash,
             first.profile.model_dump(), second.profile.model_dump()]

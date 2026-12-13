@@ -13,6 +13,11 @@ const instructions = [
   '如果某一步未通过校验，工具会返回具体原因，直接在当前对话修正这一步并重交即可。全部步骤完成后，用简体中文简要说明本次分析的技能数量和主要关系，关系类型写作「可组合」或「相似」。',
 ].join('\n');
 const runInstructions = `先调用 skillnet_analyze 领取当前步骤。\n${instructions}`;
+const englishInstructions = [
+  'Call skillnet_analyze to start. First extract each skill profile, then compare candidate pairs using their profiles and source lines.',
+  'Use only the supplied evidence. Follow task.guide, task.system and task.schema. Submit each result with skillnet_analyze_submit.',
+  'Correct validation errors and continue until the graph is complete. Summarize the skill count and key relationships in English.',
+].join(' ');
 const stepGuide = '请按 task.guide 和 task.system 的要求完成当前步骤，并将符合 task.schema 的 JSON 对象作为 result 传给 skillnet_analyze_submit；如果未通过校验，按返回原因调整这一步后再提交。';
 const unfinishedMessage = '本次图谱暂未更新。';
 const malformedHint = '上一轮工具调用的参数不是合法 JSON。请检查引号、逗号和括号后，重新调用 skillnet_analyze_submit 提交当前这一步；拿到下一步后正常继续。';
@@ -84,7 +89,9 @@ export function createAnalysisConversation(ctx, { root, selected, configured, ho
     if (args.modelSource === 'sdk') throw new Error('对话建图使用 DSH 模型，请先选择 DSH 模型。');
     requireEmbedding((await configured({ action: 'settings' }, signal)).fields);
     const host = await hostModel.capture({ signal }, args.sessionId);
-    const plan = await configured({ action: 'analysis-plan', sourcePath: item.sourcePath, indexPath: item.indexPath,
+    const outputLocale = args.outputLocale ?? 'zh-CN';
+    const english = outputLocale === 'en-US';
+    const plan = await configured({ action: 'analysis-plan', outputLocale, sourcePath: item.sourcePath, indexPath: item.indexPath,
       retrievalMode: mode, modelSelection: host.selection }, signal);
     signal?.throwIfAborted();
     if (plan.upToDate) return { upToDate: true, plan, message: '图谱已是最新。' };
@@ -100,11 +107,13 @@ export function createAnalysisConversation(ctx, { root, selected, configured, ho
     const agent = ctx.agents.get(sessionId);
     if (!agent) throw new Error('新建图对话尚未就绪。');
     agent.model.select(host.selection);
-    await ctx.sessionController.rename({ sessionId, title: `${item.name}建图` });
+    const displayName = english && item.name === '我的技能库' ? 'My library' : item.name;
+    await ctx.sessionController.rename({ sessionId, title: english ? `Build graph · ${displayName}` : `${item.name}建图` });
     const record = { sessionId, libraryId: item.id, sourcePath: item.sourcePath, indexPath: item.indexPath,
-      retrievalMode: mode, plan, status: 'draft', createdAt: new Date().toISOString() };
+      retrievalMode: mode, outputLocale, plan, status: 'draft', createdAt: new Date().toISOString() };
     await save(record);
     await markLatest(record);
+    if (english) return { sessionId, plan, prompt: `Build a skill graph for "${displayName}" with the configured embedding model.\nScope: ${plan.summary}.\n\n${englishInstructions}` };
     return { sessionId, plan, prompt: `请为技能库「${item.name}」建立技能关系图。\n建图方式：向量检索（使用已配置的向量模型）\n本次范围：${plan.summary}。\n\n${runInstructions}` };
   }
   async function boundLibrary(record) {
@@ -136,19 +145,20 @@ export function createAnalysisConversation(ctx, { root, selected, configured, ho
     await capture(record, { agent, signal });
     await selectRun(item, record);
     signal?.throwIfAborted();
-    if (!isRunning(record.sessionId)) await agent.followup(userMessage(`${prompt}\n\n${runInstructions}`));
+    if (!isRunning(record.sessionId)) await agent.followup(userMessage(record.outputLocale === 'en-US' ? `Continue from the current step.\n\n${englishInstructions}` : `${prompt}\n\n${runInstructions}`));
   }
-  function summary(result) {
+  function summary(result, locale) {
     const count = Object.values(result.relation_counts || {}).reduce((sum, value) => sum + value, 0);
+    if (locale === 'en-US') return `Graph updated. Skills analyzed: ${result.skill_count}. Relationships: ${count}.`;
     return `图谱已更新。分析了 ${result.skill_count} 个技能，得到 ${count} 条关系。`;
   }
   async function confirm({ agent, signal }) {
     if (!agent?.id?.startsWith('skillnet-analysis-')) return { kind: 'error', text: '请从技能库打开建图对话。' };
     const record = await read(agent.id);
-    if (record.status === 'completed') return { kind: 'success', text: summary(record.result) };
+    if (record.status === 'completed') return { kind: 'success', text: summary(record.result, record.outputLocale) };
     // A draft saved in the previous version may still contain /skillnet-build.
     await sendStepPrompt(record, agent, signal, '请继续为当前技能库建图，从当前步骤继续。');
-    return { kind: 'success', text: '已接收建图请求。' };
+    return { kind: 'success', text: record.outputLocale === 'en-US' ? 'Graph build requested.' : '已接收建图请求。' };
   }
   async function cancel({ sessionId }) {
     await read(sessionId);
@@ -168,7 +178,7 @@ export function createAnalysisConversation(ctx, { root, selected, configured, ho
       await selectRun(item, record);
       execution.signal?.throwIfAborted();
       let reply = await configured({ action: 'analysis-step', sourcePath: item.sourcePath, indexPath: item.indexPath,
-        retrievalMode: record.retrievalMode, modelSelection: model, runPath: join(directory, record.sessionId),
+        retrievalMode: record.retrievalMode, outputLocale: record.outputLocale ?? 'zh-CN', modelSelection: model, runPath: join(directory, record.sessionId),
         ...(args.stepId ? { stepId: args.stepId, result: args.result } : {}) }, execution.signal);
       if (reply.status === 'needs_correction') {
         const count = record.correctionStep === reply.task.stepId ? (record.correctionCount || 1) + 1 : 1;
@@ -188,7 +198,9 @@ export function createAnalysisConversation(ctx, { root, selected, configured, ho
       Object.assign(record, { model, status: reply.status, progress: reply.progress, result: reply.result, updatedAt: new Date().toISOString() });
       delete record.error;
       await save(record);
-      return !args.stepId || reply.status === 'needs_correction' ? { ...reply, guide: stepGuide } : reply;
+      return !args.stepId || reply.status === 'needs_correction' ? { ...reply, guide: record.outputLocale === 'en-US'
+        ? 'Follow task.guide and task.system. Call skillnet_analyze_submit with the result object matching task.schema. Correct any validation errors and resubmit.'
+        : stepGuide } : reply;
     } finally { locks.delete(lock); }
   }
   async function status(args) {
@@ -202,7 +214,7 @@ export function createAnalysisConversation(ctx, { root, selected, configured, ho
     const phase = visibleStatus(record, end);
     return { sessionId: record.sessionId, sourcePath: record.sourcePath, status: phase,
       cancellable: phase === 'running',
-      message: phase === 'completed' && record.result ? summary(record.result)
+      message: phase === 'completed' && record.result ? summary(record.result, record.outputLocale)
         : phase === 'interrupted' || phase === 'failed' || phase === 'killed'
           ? end?.kind === 'aborted' || phase === 'killed' ? '建图已暂停。' : unfinishedMessage
           : undefined,

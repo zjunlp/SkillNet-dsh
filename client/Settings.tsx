@@ -1,7 +1,8 @@
 import { useEffect, useId, useRef, useState } from 'react'
-import { AlertCircle, Bot, Check, ChevronRight, Github, Layers, Route } from 'lucide-react'
+import { AlertCircle, Bot, Check, ChevronRight, Github, Languages, Layers, Route } from 'lucide-react'
 import { api } from './api'
 import { useFeatures } from './features'
+import { chooseLanguage, useLanguagePreference, type LanguagePreference } from './i18n'
 import { DiagnosticCheck } from './SettingsDiagnostics'
 import { PluginUpdateCard } from './PluginUpdate'
 import { embeddingHelp, optionalEmbeddingKey, sameServiceOrigin, savedKeyPlaceholder, settingsUpdated } from './embeddingSettings'
@@ -49,8 +50,42 @@ type Fields = Record<string, { value: string | boolean | null, source: string }>
 type SettingsData = { fields: Fields, checks: { dependencies: Record<string, boolean> } }
 type Feedback = { error?: boolean, text: string }
 
+const languageChoices = [['auto', '跟随 DSH'], ['zh', '中文'], ['en', '英文']] as const
+
+function PluginLanguage() {
+  const preference = useLanguagePreference()
+  const [saving, setSaving] = useState(false)
+  const [failed, setFailed] = useState(false)
+  const title = useId()
+  const change = async (mode: LanguagePreference) => {
+    if (saving || preference === mode) return
+    setFailed(false)
+    setSaving(true)
+    try { await chooseLanguage(mode) }
+    catch { setFailed(true) }
+    finally { setSaving(false) }
+  }
+  return <section className="dsh-card dsh-language">
+    <header>
+      <div className="dsh-settings-card-title">
+        <span className="dsh-settings-card-icon" aria-hidden="true">
+          <Languages size={15} strokeWidth={1.85} />
+        </span>
+        <h2 id={title}>插件语言</h2>
+      </div>
+      <p>只更改 SkillNet 界面和新任务的语言。</p>
+    </header>
+    <div role="group" aria-labelledby={title} aria-busy={saving}>
+      {languageChoices.map(([mode, label]) => <button key={mode} type="button"
+        aria-pressed={preference === mode} disabled={saving}
+        onClick={() => void change(mode)}>{label}</button>)}
+    </div>
+    {failed && <div role="alert">未能保存插件语言，请重试。</div>}
+  </section>
+}
+
 export function Settings({ active }: { active: boolean }) {
-  const { settingsDiagnostics } = useFeatures()
+  const { settingsDiagnostics, i18nFollowHost } = useFeatures()
   const id = useId()
   const [settings, setSettings] = useState<SettingsData | null>(null)
   const [values, setValues] = useState<Record<string, string>>({})
@@ -225,6 +260,7 @@ export function Settings({ active }: { active: boolean }) {
       <h1>设置</h1>
       {settingsDiagnostics && active && <DiagnosticCheck kind="network" disabled={disabled || isEdited('github_token')} />}
     </header>
+    {i18nFollowHost && <PluginLanguage />}
     {reading && <p className="dsh-settings-read" role="status">正在读取设置…</p>}
     {readError && <div className="dsh-settings-read">
       <span role="alert">{readError}</span>

@@ -84,7 +84,9 @@ export function createHostModel(ctx) {
     const handle = await ctx.agents.create({ sessionId, signal, agentOptions: { ...model.selection },
       meta: { cwd: wiki || process.cwd(), origin: 'subagent', ...(model.sessionId ? { parentSession: model.sessionId } : {}) },
       setup(scope) {
-        scope.systemPrompt.section({ name: 'skillnet:operation', order: 0, complete: true, interpolate: false, text: request.system + '\n用户可见的说明与选择理由默认使用简体中文。保留协议字段、技能标识和文件路径。' });
+        scope.systemPrompt.section({ name: 'skillnet:operation', order: 0, complete: true, interpolate: false, text: request.system + (request.outputLocale === 'en-US'
+          ? '\nWrite all user-facing explanations, selection reasons and descriptions in English. When creating a skill, write its instructions in English unless the user specifies another language. Preserve protocol fields, identifiers, file paths, commands and quoted source text.'
+          : '\n用户可见的说明与选择理由默认使用简体中文。创建技能时按用户明确要求的语言编写，默认使用简体中文。保留协议字段、技能标识和文件路径。') });
         scope.tools.restrict({ allow: [] });
         scope.tools.guard(exec => allowed.includes(exec.name) ? undefined : '此任务只允许读取候选 Wiki。');
         scope.on('agent/pre-step', (_event, next) => { signal?.throwIfAborted(); if (++steps > Math.min(24, request.max_turns || (wiki ? 24 : 1))) throw new Error('模型作业超过步骤预算。'); return next(); });
@@ -158,12 +160,14 @@ export function createHostModel(ctx) {
       try { await handle.dispose(); } finally { owned.delete(sessionId); }
     }
   }
-  async function use(selection, sessionId, signal) {
+  async function use(selection, sessionId, signal, outputLocale) {
     const agent = await agentFor(sessionId, signal);
     const guide = selection.skills.some(skill => skill.loadMode === 'direct')
       ? '对于 loadMode 为 direct 的技能，直接读取 skillPath 指向的说明文件，path 为资源目录。对于 native 技能，通过原生 skill 工具加载并核对资源目录。'
       : '请先通过原生 skill 工具加载以下已选技能。';
-    const prompt = guide + '加载后处理这项任务。选择理由供参考，执行时遵守技能约束。\n' + JSON.stringify(selection, null, 2);
+    const prompt = (outputLocale === 'en-US'
+      ? 'Read skillPath for direct skills and use path for their resources. Load native skills with the skill tool. Then complete the task following the selected skills.\n'
+      : guide + '加载后处理这项任务。选择理由供参考，执行时遵守技能约束。\n') + JSON.stringify(selection, null, 2);
     await agent.followup(userMessage(prompt));
     return { sessionId: agent.id, accepted: true };
   }

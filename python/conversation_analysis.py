@@ -11,7 +11,7 @@ from skillnet_ai.router.index import build_bm25, publish
 from skillnet_ai.router.wiki import materialize_wiki, numbered
 
 from analysis_cache import cached_judgment, cached_profile, cached_vector, inspect_cache, normalize_vectors, open_cache
-from analysis_state import (OUTPUT_LANGUAGE_GUIDE, configuration, pointer, profile_cache_key,
+from analysis_state import (language_guide, configuration, pointer, profile_cache_key,
                             relation_cache_key, resume_model_key, save)
 from library_sources import read_analysis_sources
 
@@ -43,7 +43,7 @@ def plan(request, client):
     def read(cached):
         skills = []
         for source in sources:
-            profile = cached_profile(cached('profile', profile_cache_key(config['model_key'], source)), source)
+            profile = cached_profile(cached('profile', profile_cache_key(config['model_key'], source, config['output_locale'])), source)
             if profile is not None:
                 skills.append(AnalyzedSkill(**source.model_dump(), profile=profile))
         result['reusableProfiles'] = len(skills)
@@ -52,6 +52,10 @@ def plan(request, client):
         if skipped:
             changes.append(f'跳过 {len(skipped)} 项无法读取的技能')
         result['summary'] = '，'.join([*changes, f'复用 {len(skills)} 项画像', *([f'待分析 {result["pendingProfiles"]} 项'] if result['pendingProfiles'] else [])])
+        if config['output_locale'] == 'en-US':
+            result['summary'] = (f"{len(added)} added, {len(modified)} changed, {len(removed)} removed, "
+                                 f"{len(skills)} profiles reused, {result['pendingProfiles']} to analyze"
+                                 + (f", {len(skipped)} skipped" if skipped else ""))
         if graph is None or added or removed or modified or skipped:
             return result
         if any(source.path != previous[source.skill_id].path for source in sources):
@@ -69,7 +73,7 @@ def plan(request, client):
                 published_config.pop('reused_snapshot', None)
             result['upToDate'] = published_config == config
             if result['upToDate']:
-                result.update(reusableProfiles=len(sources), pendingProfiles=0, summary=f'复用 {len(sources)} 项画像')
+                result.update(reusableProfiles=len(sources), pendingProfiles=0, summary=(f'{len(sources)} profiles reused' if config['output_locale'] == 'en-US' else f'复用 {len(sources)} 项画像'))
             return result
         # Older snapshots have no build configuration. Prove compatibility from
         # exact SDK cache keys and the current candidate judgments, never guess
@@ -88,7 +92,7 @@ def plan(request, client):
             relations = []
             for pair in pairs:
                 first, second = by_id[pair.first], by_id[pair.second]
-                value = cached_judgment(cached('relation', relation_cache_key(config['model_key'], first, second)), first, second)
+                value = cached_judgment(cached('relation', relation_cache_key(config['model_key'], first, second, config['output_locale'])), first, second)
                 if value is None:
                     return result
                 relations.extend(sdk.normalize_relations(value, first, second))
@@ -105,6 +109,7 @@ def execute(request, client):
     state_path = Path(request['runPath']) / 'analysis.json'
     source_path, index = Path(request['sourcePath']).resolve(), Path(request['indexPath']).resolve()
     options, embedding, config = configuration(request, client)
+    locale = config['output_locale']
     mode, model_key, embedding_key = config['mode'], config['model_key'], config['embedding_key']
     if index == source_path or index in source_path.parents:
         raise ValueError('分析目录不能替换技能库或其上级目录。')
@@ -142,7 +147,7 @@ def execute(request, client):
     by_source = {s.skill_id: s for s in sources}
 
     def profile_key(source):
-        return profile_cache_key(model_key, source)
+        return profile_cache_key(model_key, source, locale)
 
     def analyzed():
         return [AnalyzedSkill(**s.model_dump(), profile=SkillProfile.model_validate(state['profiles'][s.skill_id])) for s in sources]
@@ -150,7 +155,7 @@ def execute(request, client):
     def relation_data(pair):
         by_id = {s.skill_id: s for s in analyzed()}
         first, second = by_id[pair['first']], by_id[pair['second']]
-        key = relation_cache_key(model_key, first, second)
+        key = relation_cache_key(model_key, first, second, locale)
         return first, second, key
 
     def inline_profile_schema(schema, max_line):
@@ -208,8 +213,12 @@ def execute(request, client):
                 '请按 system 中的 SkillNet 规范提取字段，并将符合 schema 的 JSON 对象作为 result 参数传给 skillnet_analyze_submit 提交，不要只在聊天文本里输出 JSON。'
                 '注意：所有带 evidence 的字段（例如 capability，以及 when_to_use、inputs、outputs、constraints、tools 和 scenarios.before/after 中的每一项）'
                 '都必须写成 {"text": "一句话概括", "evidence": [{"line": 行号}]} 的对象格式，不要简写为字符串；行号必须在 1 到 '
-                f'{line_count} 之间。{OUTPUT_LANGUAGE_GUIDE}'
+                f'{line_count} 之间。{language_guide(locale)}'
             )
+            if locale == 'en-US':
+                guide = (f'Extract the profile of {source.skill_id}. Use an object with text and evidence for each '
+                         f'cited field, with line numbers from 1 to {line_count}. Submit the result with '
+                         'skillnet_analyze_submit using the supplied schema. ' + language_guide(locale))
             return {**pending, 'system': PROFILE_PROMPT, 'guide': guide,
                     'payload': {'skill_id': source.skill_id, 'source': numbered(source.source)},
                     'schema': inline_profile_schema(SkillProfile.model_json_schema(), line_count)}
@@ -222,10 +231,14 @@ def execute(request, client):
             '请按 system 中的 SkillNet 规范判断，并将符合 schema 的 JSON 对象作为 result 参数传给 skillnet_analyze_submit 提交，不要只在聊天文本里输出 JSON。'
             '请直接填写 decision。无关系填 outcome="none" 和 reason，有关系填 outcome="related" 和 relations。'
             '注意：两份源码各自独立从第 1 行编号，source_evidence 必须对应 source 指定的技能，target_evidence 必须对应 target 指定的技能。'
-            f'{OUTPUT_LANGUAGE_GUIDE}'
+            f'{language_guide(locale)}'
         )
-        from prompts import RELATION_SINGLE_SYSTEM
-        return {**pending, 'system': RELATION_SINGLE_SYSTEM, 'guide': guide,
+        if locale == 'en-US':
+            guide = (f'Compare {first.skill_id} ({first_lines} lines) and {second.skill_id} ({second_lines} lines). '
+                     'For outcome "none" give a reason. For "related" provide relations. Cite each source separately '
+                     'from line 1. Submit the decision with skillnet_analyze_submit. ' + language_guide(locale))
+        from prompts import RELATION_SINGLE_SYSTEM, relation_system
+        return {**pending, 'system': relation_system(RELATION_SINGLE_SYSTEM, locale), 'guide': guide,
                 'payload': {'skills': [{'skill_id': s.skill_id, 'profile': s.profile.model_dump(), 'source': numbered(s.source)} for s in (first, second)],
                             'retrieval_hints': pair['hints']},
                 'schema': sdk.relation_schema(first, second)}

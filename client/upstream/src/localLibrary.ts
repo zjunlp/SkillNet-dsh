@@ -1,3 +1,4 @@
+import { api } from '../../api'
 import { parseSnapshot } from './data'
 import type { Dataset } from './data'
 
@@ -62,10 +63,7 @@ async function localRequest(action: 'create' | 'read' | 'reconnect', body: objec
 
 export async function initialLibraryPath(): Promise<string | null> {
   try {
-    const response = await fetch('api/skillnet/workspace-config', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}', signal: AbortSignal.timeout(5000) })
-    if (!response.ok || !response.headers.get('content-type')?.includes('application/json'))
-      return null
-    const value = (await response.json()).data
+    const value = await api('workspace-config', {}, AbortSignal.timeout(5000))
     return typeof value.sourcePath === 'string' ? value.sourcePath : null
   } catch {
     return null

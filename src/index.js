@@ -10,7 +10,7 @@ import searchDefaults from './search-defaults.json' with { type: 'json' };
 import { createCatalog } from './catalog.js';
 import { BUILD_REVISION, PACKAGE_VERSION } from './build-info.js';
 import { previewDocument } from './document-preview.js';
-import { readFeatures } from './features.js';
+import { readFeatures, resolveFeatures } from './features.js';
 import { createRuntimeSetup } from './runtime-setup.js';
 import { createPluginUpdate, updateError } from './plugin-update.js';
 import { parseConfigObject } from './storage.js';
@@ -54,6 +54,8 @@ const routeOutput = {
 
 export function apply(ctx, config = {}) {
   const loadedAt = new Date().toISOString();
+  let hostLocale = 'zh-CN', language = 'auto';
+  const clientLocale = () => language === 'auto' ? hostLocale : language === 'en' ? 'en-US' : 'zh-CN';
   let clientBuild = null, disposed = false, updateHold = false;
   const newBackend = () => createBackend(ctx.subprocess, config, { getPython: setup.resolvePython });
   function assertAvailable() {
@@ -120,7 +122,12 @@ export function apply(ctx, config = {}) {
   workspace = createWorkspace(ctx, backend, library, hostModel, { onRoutingChanged: setRouting, assertAvailable });
   let routingEnabled = true;
   const settingsFile = join(library.home, 'skillnet/settings.json');
-  try { routingEnabled = parseConfigObject(readFileSync(settingsFile), settingsFile).routing_enabled !== false; }
+  try {
+    const settings = parseConfigObject(readFileSync(settingsFile), settingsFile);
+    routingEnabled = settings.routing_enabled !== false;
+    if (resolveFeatures(settings.features, process.env.DSH_SKILLNET_DISABLE_FEATURES).i18nFollowHost &&
+        ['zh', 'en'].includes(settings.ui_language)) language = settings.ui_language;
+  }
   catch (error) {
     if (error.code !== 'ENOENT') {
       routingEnabled = false;
@@ -172,7 +179,12 @@ export function apply(ctx, config = {}) {
     'client-ready': args => {
       if (args.revision !== BUILD_REVISION) throw new Error('插件前后端版本不一致。');
       clientBuild = args.revision;
-      return { accepted: true };
+      hostLocale = args.locale === 'en-US' ? 'en-US' : 'zh-CN';
+      return { accepted: true, language };
+    },
+    'language': async args => {
+      language = await workspace.setLanguage(args.language);
+      return { language };
     },
     search: createSearch(catalog),
     discover: async (args, signal) => {
@@ -234,6 +246,10 @@ export function apply(ctx, config = {}) {
         try {
           const args = request.method === 'GET' ? {} : await request.json();
           if (!args || typeof args !== 'object' || Array.isArray(args)) throw new Error('请求参数必须是对象。');
+          if (['start', 'analysis-draft', 'quick-match', 'route-use', 'skill-draft', 'compose-draft', 'route-draft'].includes(action)) {
+            const locale = language === 'auto' ? request.headers.get('x-skillnet-locale') || hostLocale : clientLocale();
+            args.outputLocale = locale === 'en-US' ? 'en-US' : 'zh-CN';
+          }
           const data = await handlers[action](args, request.signal);
           return Response.json({ ok: true, data, error: null });
         } catch (error) {
@@ -259,7 +275,7 @@ export function apply(ctx, config = {}) {
       }, required: ['query'], additionalProperties: false },
       output: routeOutput,
       timeoutMs: 360_000,
-      execute: (args, execution) => workspace.routeConversation(args, execution),
+      execute: (args, execution) => workspace.routeConversation({ ...args, outputLocale: clientLocale() }, execution),
     }));
     routeDisposers.push(ctx.tools.register({
       name: 'skillnet_route_continue',
@@ -267,7 +283,7 @@ export function apply(ctx, config = {}) {
       parameters: { type: 'object', properties: { resumeId: { type: 'string', minLength: 1 } }, required: ['resumeId'], additionalProperties: false },
       output: routeOutput,
       timeoutMs: 360_000,
-      execute: (args, execution) => workspace.continueConversationRoute(args, execution),
+      execute: (args, execution) => workspace.continueConversationRoute({ ...args, outputLocale: clientLocale() }, execution),
     }));
     routeDisposers.push(ctx.systemPrompt.section({ name: 'skillnet:routing', order: 60, interpolate: false, text: '当 skillnet_route 工具可用时，用户点名要用某个库、要求选技能，或需要组合互补技能，可调用它。用户点名单个库时务必传 libraryName 或已核实的 libraryId。未点名库而任务需要用技能库匹配时，用 libraryScope=auto。仅在用户明确要求同时跨库或同时用多个库时用 libraryScope=combine，有点名时传 libraryNames。用户只是列出几个尚未确定的方向时，先问他想做哪一个。将用户明确指定的技能名、任务目标、输入、产物和限制整理为 query。仅需推荐时传 loadSkills=false。k 是最终名单上限，必须遵守用户指定的数量。recommended 时直接交付。loaded 时，工具结果已附上技能指令和资源目录，包括直接从独立库加载的技能。按这些指令执行原任务，当 DSH 提示已将完整结果保存到文件时，读取该结果再继续。不要再对 loaded 列表中的技能调用原生 skill 工具。blocked 或 partial 时简要说明名单、阻塞和下一步。这些状态下不要在同一轮为同一范围再次路由。needs_library 时用自然语言请用户确认，等用户的新消息再路由。仅在用户的新消息明确要求执行或继续上次选择时，使用 skillnet_route_continue 和上次返回的 resumeId。对用户使用自然语言和技能名称，无需展示或索要工具参数、路径或结果编号。未点名库且有明显匹配的单个技能时，可直接原生加载。没有合适技能时继续原任务，不自动安装或创建技能。'  }));
   }
@@ -288,7 +304,7 @@ export function apply(ctx, config = {}) {
       parameters: { type: 'object', properties, required: action === 'create' ? [] : action === 'evaluate' ? ['libraryId', 'skillId'] : ['libraryId'], additionalProperties: false },
       output: { schema: { type: 'object', additionalProperties: true }, render: (_args, value) => [{ type: 'text', text: JSON.stringify(value) }] },
       timeoutMs: 40_000,
-      execute: (args, execution) => workspace.start({ ...args, action }, execution),
+      execute: (args, execution) => workspace.start({ ...args, action, outputLocale: clientLocale() }, execution),
     });
   }
   ctx.tools.register({ name: 'skillnet_workspaces', description: 'List connected local SkillNet libraries and their ids for analyze, route and evaluate.', parameters: { type: 'object', properties: {}, additionalProperties: false }, output: { schema: { type: 'array', items: { type: 'object', additionalProperties: true } }, render: (_args, value) => [{ type: 'text', text: JSON.stringify(value) }] }, execute: () => workspace.listLibraries() });
@@ -297,7 +313,7 @@ export function apply(ctx, config = {}) {
     description: '仅在用户明确要求对比 High 和 Off 时，启动固定小样本关系复核。使用当前对话模型，两组读取同一图谱的样本，结果保存在独立报告中。用 job_output 读取结果。',
     parameters: { type: 'object', properties: {}, additionalProperties: false },
     output: { schema: { type: 'object', additionalProperties: true }, render: (_args, value) => [{ type: 'text', text: JSON.stringify(value) }] },
-    execute: (_args, execution) => workspace.reviewSample(execution),
+    execute: (_args, execution) => workspace.reviewSample(execution, clientLocale()),
   });
   for (const [action, description, properties, required] of [
     ['search', 'Search the hosted SkillNet catalog for reusable agent skills. Returns original source URLs and descriptions. Use when asked to find a skill; loading remains the native skill tool\'s responsibility.', searchProperties, ['q']],

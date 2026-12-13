@@ -1,5 +1,6 @@
 import { useEffect, useId, useRef } from 'react'
 import { ChevronRight } from 'lucide-react'
+import { useHostLocale } from './i18n'
 import { sourceLines } from './upstream/src/data'
 
 export type FindingLocation = { file: string, line: number }
@@ -7,6 +8,7 @@ type Finding = FindingLocation & { rule_id: string, severity: string, excerpt: s
 type Scan = { count?: number, complete?: boolean, findings?: Finding[], scan_issues?: Array<{ file: string, reason: string }> }
 
 export function InjectionDetails({ scan, onLocate }: { scan?: Scan, onLocate?: (location: FindingLocation) => void }) {
+  const language = useHostLocale()
   if (!scan || !scan.count || !scan.findings?.length) return null
   return <details className="dsh-injection-details">
     <summary><ChevronRight size={14} strokeWidth={1.9} className="dsh-disclosure-chevron" aria-hidden="true" /><span>{`疑似提示注入（${scan.count} 处）`}</span></summary>
@@ -15,7 +17,7 @@ export function InjectionDetails({ scan, onLocate }: { scan?: Scan, onLocate?: (
         const location = `${finding.file}:${finding.line}`
         return <li key={index}>
           {onLocate ? <button type="button" onClick={() => onLocate(finding)}>{location}</button> : <code>{location}</code>}
-          {' '}{finding.message_zh || finding.message} <small>{finding.rule_id}</small>
+          {' '}{language === 'en' && finding.message ? finding.message : finding.message_zh || finding.message} <small>{finding.rule_id}</small>
           {finding.excerpt && <code className="dsh-injection-excerpt">{finding.excerpt}</code>}
         </li>
       })}

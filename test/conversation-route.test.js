@@ -120,6 +120,27 @@ test('conversation routing connects the default library, inherits the caller mod
   assert.equal(unresolved.reason, 'unknown_library_id');
 });
 
+test('chat routing localizes guidance without rewriting user text, cached selections or skill instructions', async t => {
+  const f = await fixture(t);
+  const args = { query: '我的技能库', loadSkills: false };
+  const original = await f.workspace.routeConversation(args, f.execution);
+  const english = await f.workspace.routeConversation({ ...args, outputLocale: 'en-US' }, f.execution);
+  assert.equal(english.reused, true);
+  assert.equal(english.query, args.query);
+  assert.equal(english.resumeId, original.resumeId);
+  assert.match(english.next, /selected skills/);
+  assert.match(original.next, /名单/);
+  f.messages.push({ id: 'continue-selection', role: 'user', source: { kind: 'user' } });
+  const result = await f.workspace.continueConversationRoute({ resumeId: english.resumeId, outputLocale: 'en-US' }, f.execution);
+  assert.match(result.next, /original task/);
+  assert.match(result.loaded[0].content[0].text, /Full native instructions/);
+  f.messages.push({ id: 'blocked-selection', role: 'user', source: { kind: 'user' } });
+  f.nativeMode('disabled');
+  const blocked = await f.workspace.routeConversation({ query: '检查报表', outputLocale: 'en-US' }, f.execution);
+  assert.equal(blocked.status, 'blocked');
+  assert.doesNotMatch(blocked.next + blocked.blocked[0].message, /\p{Script=Han}/u);
+});
+
 test('recommendation-only routing returns library picks even when native skills are unavailable', async t => {
   const f = await fixture(t);
   const args = { query: '只返回技能 ID', loadSkills: false };

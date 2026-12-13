@@ -1,9 +1,12 @@
 import React, { useSyncExternalStore } from 'react'
 import zh from '../locale/zh.json'
 import en from '../locale/en.json'
+import { englishText } from '../src/localize.js'
 import { FEATURES } from './features'
+import { api, setOutputLocale } from './api'
 
 type Language = 'zh' | 'en'
+export type LanguagePreference = 'auto' | Language
 type Locale = {
   getSnapshot: () => { active: string }
   subscribe: (listener: () => void) => () => void
@@ -13,6 +16,9 @@ const source = (zh as { ui?: Record<string, string> }).ui || {}
 const english = (en as { ui?: Record<string, string> }).ui || {}
 const meta = { zh: { ...zh.meta, ...source }, en: { ...en.meta, ...english } }
 let language: Language = 'zh'
+let host: Language = 'zh'
+let preference: LanguagePreference = 'auto'
+let restored = false
 const listeners = new Set<() => void>()
 const active = () => language
 const subscribe = (listener: () => void) => {
@@ -24,50 +30,48 @@ export function useHostLocale() {
   return useSyncExternalStore(subscribe, active, active)
 }
 
+const selected = () => preference
+export function useLanguagePreference() {
+  return useSyncExternalStore(subscribe, selected, selected)
+}
+
+function syncLanguage(mode: LanguagePreference) {
+  const next = mode === 'auto' ? host : mode
+  if (preference === mode && next === language) return
+  preference = mode
+  language = next
+  setOutputLocale(next)
+  for (const notify of listeners) notify()
+}
+
+// A late startup response must not overwrite a choice made in Settings.
+export function restoreLanguagePreference(mode: unknown) {
+  if (restored) return
+  restored = true
+  syncLanguage(mode === 'zh' || mode === 'en' ? mode : 'auto')
+}
+
+export async function chooseLanguage(mode: LanguagePreference) {
+  const response = await api('language', { language: mode }, AbortSignal.timeout(5000))
+  if (response?.language !== mode) throw new Error('未能保存插件语言，请重试。')
+  restored = true
+  syncLanguage(mode)
+}
+
 export function followHostLocale(locale?: Locale) {
   if (!FEATURES.i18nFollowHost || !locale?.getSnapshot || !locale.subscribe) return
   const dispose = locale.register?.('skillnet', meta)
   const sync = () => {
-    const next = /^en(?:[-_]|$)/i.test(locale.getSnapshot().active || '') ? 'en' : 'zh'
-    if (next === language) return
-    language = next
-    for (const notify of listeners) notify()
+    host = /^en(?:[-_]|$)/i.test(locale.getSnapshot().active || '') ? 'en' : 'zh'
+    syncLanguage(preference)
   }
   const unsubscribe = locale.subscribe(sync)
   sync()
   return () => { unsubscribe(); if (typeof dispose === 'function') dispose() }
 }
 
-const escape = (value: string) => value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
-const patterns = Object.entries(english).flatMap(([key, value]) => {
-  if (!/\{\d+\}/.test(key)) return []
-  const pieces = key.split(/(\{\d+\})/)
-  const countOnly = /^\{0\}\s*[项行次对秒条]$/.test(key)
-  // A template needs a fixed phrase to avoid matching unrelated skill content.
-  if (!countOnly && pieces.filter((_part, index) => index % 2 === 0).join('').trim().length < 2) return []
-  const slots: number[] = []
-  const regex = new RegExp('^' + pieces.map((part, index) => {
-    if (index % 2 === 0) return escape(part)
-    slots.push(Number(part.slice(1, -1)))
-    return countOnly ? '([\\d,.]+)' : '([\\s\\S]*?)'
-  }).join('') + '$')
-  const fieldList = key === '请先在设置中配置：{0}' || key === '建图需要先配置向量模型（缺少：{0}）。' || key === '技能库已变更（{0}），点击更新图谱'
-  return [{ regex, slots, value, fieldList, literalLength: key.replace(/\{\d+\}/g, '').length }]
-}).sort((a, b) => b.literalLength - a.literalLength)
-
 export function translateUI(text: string): string {
-  if (language !== 'en' || !FEATURES.i18nFollowHost || !/[\u3400-\u9fff]/.test(text)) return text
-  const key = text.trim()
-  if (Object.hasOwn(english, key)) return text.replace(key, () => english[key])
-  for (const { regex, slots, value, fieldList } of patterns) {
-    const match = key.match(regex)
-    if (match) return text.replace(key, () => value.replace(/\{(\d+)\}/g, (slot, n) => {
-      const argument = match[slots.indexOf(Number(n)) + 1] ?? slot
-      return fieldList ? argument.split('、').map(translateUI).join(', ') : argument
-    }))
-  }
-  if (key.includes(' · ')) return text.split(' · ').map(translateUI).join(' · ')
-  return text
+  return language === 'en' && FEATURES.i18nFollowHost ? englishText(text) : text
 }
 
 const labels = ['aria-label', 'aria-description', 'title', 'placeholder', 'label', 'subtitle', 'closeLabel', 'heading', 'searchPlaceholder']

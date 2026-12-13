@@ -7,7 +7,7 @@ from concurrent.futures import ThreadPoolExecutor
 from threading import Lock
 from types import SimpleNamespace
 
-from analysis_state import relation_cache_key
+from analysis_state import output_locale, relation_cache_key
 from host_protocol import ANALYSIS_HOST_TIMEOUT_MS, host_result
 from analysis_cache import cached_judgment
 from openai import APIStatusError
@@ -142,17 +142,17 @@ def batch_decisions(system, anchor, batch, blocks, timeout_ms, infer):
 
 
 def prefill_relations(cache, skills, pairs, model_key, options, *, allow_unresolved=False, pending_pairs=None, infer=host_result,
-                      batch_size=RELATION_BATCH_SIZE, retry_only=False, progress=None):
+                      batch_size=RELATION_BATCH_SIZE, retry_only=False, progress=None, locale='zh-CN'):
     from skillnet_ai import analyzer as sdk
     from skillnet_ai.core.models import RelationJudgment
     from skillnet_ai.router.wiki import numbered
-    from prompts import RELATION_BATCH_JSONL_SYSTEM, RELATION_SINGLE_SYSTEM
+    from prompts import RELATION_BATCH_JSONL_SYSTEM, RELATION_SINGLE_SYSTEM, relation_system
 
     by_id = {skill.skill_id: skill for skill in skills}
     keys = {}
     for pair in pairs:
         first, second = by_id[pair.first], by_id[pair.second]
-        key = relation_cache_key(model_key, first, second)
+        key = relation_cache_key(model_key, first, second, locale)
         if cached_judgment(cache.get('relation', key), first, second) is None:
             keys[pair] = key
     if progress:
@@ -165,8 +165,8 @@ def prefill_relations(cache, skills, pairs, model_key, options, *, allow_unresol
     blocks = {skill.skill_id: {'skill_id': skill.skill_id, 'profile': skill.profile.model_dump(),
                                'source': numbered(skill.source)} for skill in skills}
     sizes = {name: len(json.dumps(block, ensure_ascii=False).encode('utf-8')) for name, block in blocks.items()}
-    single_system = RELATION_SINGLE_SYSTEM
-    batch_system = RELATION_BATCH_JSONL_SYSTEM
+    single_system = relation_system(RELATION_SINGLE_SYSTEM, locale)
+    batch_system = relation_system(RELATION_BATCH_JSONL_SYSTEM, locale)
     timeout_ms = max(ANALYSIS_HOST_TIMEOUT_MS, int(options.timeout * 1000))
     cache_write = Lock()
 
@@ -266,7 +266,8 @@ def review_sample(request):
         first >= second or first not in skills or second not in skills for first, second in ids
     ):
         raise ValueError('固定小样本包含无效或重复的关系对。')
-    keys = {pair: json.dumps(relation_cache_key([], skills[pair.first], skills[pair.second]), sort_keys=True)
+    locale = output_locale(request)
+    keys = {pair: json.dumps(relation_cache_key([], skills[pair.first], skills[pair.second], locale), sort_keys=True)
             for pair in pairs}
     # Both passes start empty. The published graph supplies the inputs and
     # reference decisions; neither pass writes to the library cache.
@@ -276,7 +277,7 @@ def review_sample(request):
         put=lambda _namespace, key, value: results.__setitem__(json.dumps(key, sort_keys=True), value),
     )
     sampled_skills = [skills[name] for name in sorted({name for pair in ids for name in pair})]
-    completed = prefill_relations(cache, sampled_skills, pairs, [], AnalysisOptions(max_workers=2), allow_unresolved=True)
+    completed = prefill_relations(cache, sampled_skills, pairs, [], AnalysisOptions(max_workers=2), allow_unresolved=True, locale=locale)
     reference = defaultdict(list)
     for edge in graph.relations:
         key = tuple(sorted((edge.source, edge.target)))

@@ -28,13 +28,13 @@ from skillnet_ai.router.wiki import materialize_wiki, numbered
 
 from analysis_cache import (cached_judgment, cached_profile, cached_vector, is_corrupt,
                             normalize_vectors, open_cache, valid_vector)
-from analysis_state import (OUTPUT_LANGUAGE_GUIDE, configuration, pointer, profile_cache_key,
+from analysis_state import (language_guide, output_locale, configuration, pointer, profile_cache_key,
                             relation_cache_key, resume_model_key, save)
 from embedding import batch_vectors
 from host_protocol import ANALYSIS_HOST_TIMEOUT_MS, AnalysisRateLimitError, host_result, progress_frame
 from library_sources import read_analysis_sources
 from model_response import RejectedOutput, structured_host_response
-from prompts import RELATION_BATCH_OBJECT_SYSTEM
+from prompts import RELATION_BATCH_OBJECT_SYSTEM, relation_system
 from relation_review import check_phase_failures, prefill_relations
 
 
@@ -237,7 +237,7 @@ def direct_inference(client, endpoint, pacer=None, request_timeout=None):
                               '$defs': row['$defs'], 'properties': {'decisions': {
                                   'type': 'object', 'additionalProperties': False, 'required': names,
                                   'properties': {name: row['properties']['decision'] for name in names}}}}
-                    system = RELATION_BATCH_OBJECT_SYSTEM + '\nJSON schema:\n' + json.dumps(schema, ensure_ascii=False)
+                    system = relation_system(RELATION_BATCH_OBJECT_SYSTEM, request.get('outputLocale')) + '\nJSON schema:\n' + json.dumps(schema, ensure_ascii=False)
                 if fmt == 'json_schema':
                     schema = json.loads(system.rsplit('\nJSON schema:\n', 1)[1])
                     params['response_format']['json_schema'] = {'name': 'skillnet', 'schema': schema, 'strict': True}
@@ -481,6 +481,7 @@ def analyze(request, client, options):
     selection = request.get('_host_model')
     retry_snapshot = request.get('retrySnapshot')
     settings = {**request, 'modelSelection': selection}
+    locale = output_locale(request)
     _, embedding, config = configuration(settings, client, options, reuse_index=bool(retry_snapshot))
     model_key = config['model_key']
     try:
@@ -523,11 +524,14 @@ def analyze(request, client, options):
             def infer(payload):
                 with count_lock:
                     calls[payload['phase']] += 1
-                return send(payload)
+                return send({**payload, 'outputLocale': locale})
 
             if retry_snapshot:
                 graph, config, pending_profiles, pairs = pending_review(index, retry_snapshot, sources, model_key, stage)
                 model_key = config['model_key']
+                if config.get('output_locale', 'zh-CN') != locale:
+                    raise ValueError('Resume this graph in its original language.' if locale == 'en-US' else '请切回原语言继续建图。')
+                config.setdefault('output_locale', 'zh-CN')
                 skills = graph.skills
                 edges = list(graph.relations)
                 profile_hits = embedding_hits = 0
@@ -542,7 +546,7 @@ def analyze(request, client, options):
                 profile_write = Lock()
 
                 def profile(source):
-                    key = profile_cache_key(model_key, source)
+                    key = profile_cache_key(model_key, source, locale)
                     value = retained.get(source.skill_id)
                     if value is None:
                         value = cached_profile(cache.get('profile', key), source)
@@ -550,7 +554,7 @@ def analyze(request, client, options):
                     if not reused:
                         try:
                             value = structured_host_response(
-                                PROFILE_PROMPT + '\n' + OUTPUT_LANGUAGE_GUIDE,
+                                PROFILE_PROMPT + '\n' + language_guide(locale),
                                 {'skill_id': source.skill_id, 'source': numbered(source.source)}, SkillProfile,
                                 SkillProfile.model_json_schema(), ANALYSIS_HOST_TIMEOUT_MS, f'提取画像：{source.skill_id}',
                                 lambda profile: sdk.validate_profile(profile, source.source), phase='profile', infer=infer)
@@ -604,7 +608,8 @@ def analyze(request, client, options):
             timings['screen'] = 0
             pending = []
             judged = prefill_relations(cache, skills, pairs, model_key, options, allow_unresolved=True,
-                                       pending_pairs=pending, infer=infer, retry_only=bool(retry_snapshot), progress=progress)
+                                       pending_pairs=pending, infer=infer, retry_only=bool(retry_snapshot), progress=progress,
+                                       locale=locale)
             timings['relations'] = round(monotonic() - relation_start, 3)
         pending_set = set(map(tuple, pending))
         by_id = {s.skill_id: s for s in skills}
@@ -612,7 +617,7 @@ def analyze(request, client, options):
             if (pair.first, pair.second) in pending_set:
                 continue
             first, second = by_id[pair.first], by_id[pair.second]
-            judgment = cached_judgment(cache.get('relation', relation_cache_key(model_key, first, second)), first, second)
+            judgment = cached_judgment(cache.get('relation', relation_cache_key(model_key, first, second, locale)), first, second)
             if judgment is None:
                 raise ValueError('关系缓存已改变，请重新建图。已有图谱与已校验缓存保留。')
             edges.extend(sdk.normalize_relations(judgment, first, second))

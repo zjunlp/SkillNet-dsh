@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
 import { AlertCircle, ChevronRight, Loader2, PackageCheck, RefreshCw, Terminal } from 'lucide-react'
 import { api } from './api'
+import { translateUI } from './i18n'
 import { loadFeatures } from './features'
 
 export type RuntimeStatus = {
@@ -177,7 +178,7 @@ export function SetupWizard({ report, onRefresh }: { report: RuntimeStatus, onRe
             <span>安装日志</span>
             <small>{job.logs.length} 条</small>
           </summary>
-          <pre>{job.logs.join('\n')}</pre>
+          <pre>{job.logs.map(translateUI).join('\n')}</pre>
         </details>
       </div>}
     </section>

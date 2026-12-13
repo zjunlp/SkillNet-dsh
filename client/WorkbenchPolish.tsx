@@ -18,7 +18,7 @@ export function SkillPath({ path }: { path: string }) {
   const label = status || '复制路径'
   return <div className={`skill-path${workbenchPolish ? ' is-compact' : ''}`}>
     <FileText size={14} aria-hidden="true" />
-    <span title={workbenchPolish ? path : undefined}>{path}</span>
+    <span translate="no" title={workbenchPolish ? path : undefined}>{path}</span>
     {workbenchPolish && <button type="button" title={label} aria-label={label} onClick={async () => {
       try { await navigator.clipboard.writeText(path); setStatus('已复制路径') }
       catch { setStatus('复制失败，请重试') }

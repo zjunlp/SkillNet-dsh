@@ -40,15 +40,13 @@
   <p>
     <b>SkillNet for DeepSeek Harness</b>（<code>skillnet-dsh</code>）是 ZJUNLP <a href="https://github.com/zjunlp/SkillNet"><b>SkillNet</b></a> 项目家族面向 DeepSeek Harness 的桌面插件，基于 <a href="https://pypi.org/project/skillnet-ai/"><code>skillnet-ai</code></a> 与 <a href="https://arxiv.org/abs/2603.04448">SkillNet 框架</a> 构建。
   </p>
-  <p><a href="https://github.com/zjunlp/SkillNet-dsh/releases/download/v0.8.0/skillnet-dsh-demo-zh.mp4"><b>▶ 观看演示</b></a></p>
-</div>
-
-<div align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="./docs/screenshots/v07/library-dark.png">
-    <source media="(prefers-color-scheme: light)" srcset="./docs/screenshots/v07/library-light.png">
-    <img src="./docs/screenshots/v07/library-light.png" width="100%" alt="SkillNet 我的技能库与技能关系图">
-  </picture>
+  <a href="https://github.com/zjunlp/SkillNet-dsh/releases/download/v0.8.0/skillnet-dsh-demo-zh.mp4">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="./docs/assets/demo-zh-dark.jpg">
+      <source media="(prefers-color-scheme: light)" srcset="./docs/assets/demo-zh-light.jpg">
+      <img src="./docs/assets/demo-zh-light.jpg" width="100%" alt="下载 SkillNet for DeepSeek Harness 中文演示视频">
+    </picture>
+  </a>
 </div>
 
 <details>
@@ -176,6 +174,14 @@ npm pack
 ### 1. 组织本地技能与构建关系图
 
 首次进入会自动连接 DSH 个人技能目录（显示为 **我的技能库**）。通过 **管理 → 新建技能库** 可按领域建立独立目录，也可关联本地已有技能文件夹。目录改名或移动后，在技能库面板点击目录提示旁的链接图标即可重新连接（移动托管库时请保留上一级的库标识文件）。
+
+<div align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="./docs/screenshots/v07/library-dark.png">
+    <source media="(prefers-color-scheme: light)" srcset="./docs/screenshots/v07/library-light.png">
+    <img src="./docs/screenshots/v07/library-light.png" width="100%" alt="SkillNet 我的技能库与技能关系图">
+  </picture>
+</div>
 
 - **关系图谱与源码溯源**：点击 **建图 / 更新图谱**，分析本地技能之间的「可组合」与「相似」关系，并以一跳/两跳网图或列表呈现（首次建图会引导填写兼容 OpenAI Embeddings 的服务地址与模型名，验证连接通过后自动保存并继续建图）。点击连线可查看适用场景与说明，点击行号标签（如 `L5`、`L7`）可直接定位到 `SKILL.md` 对应原文。
 - **实时进度与断点续建**：建图作为后台任务运行，支持查看 4 阶段实时进度、缓存复用与自适应并发状态；进度会持续保存，中途取消后可在 **建图记录** 中直接续建。

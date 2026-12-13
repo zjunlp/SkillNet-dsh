@@ -40,15 +40,13 @@
   <p>
     <b>SkillNet for DeepSeek Harness</b> (<code>skillnet-dsh</code>) is the DeepSeek Harness desktop plugin in the ZJUNLP <a href="https://github.com/zjunlp/SkillNet"><b>SkillNet</b></a> project family, built on <a href="https://pypi.org/project/skillnet-ai/"><code>skillnet-ai</code></a> and the <a href="https://arxiv.org/abs/2603.04448">SkillNet</a> framework.
   </p>
-  <p><a href="https://github.com/zjunlp/SkillNet-dsh/releases/download/v0.8.0/skillnet-dsh-demo-en.mp4"><b>▶ Watch demo</b></a></p>
-</div>
-
-<div align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="./docs/screenshots/v07/en/library-dark.png">
-    <source media="(prefers-color-scheme: light)" srcset="./docs/screenshots/v07/en/library-light.png">
-    <img src="./docs/screenshots/v07/en/library-light.png" width="100%" alt="SkillNet My Library and interactive skill relationship graph">
-  </picture>
+  <a href="https://github.com/zjunlp/SkillNet-dsh/releases/download/v0.8.0/skillnet-dsh-demo-en.mp4">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="./docs/assets/demo-en-dark.jpg">
+      <source media="(prefers-color-scheme: light)" srcset="./docs/assets/demo-en-light.jpg">
+      <img src="./docs/assets/demo-en-light.jpg" width="100%" alt="Download the SkillNet for DeepSeek Harness demo in English">
+    </picture>
+  </a>
 </div>
 
 <details>
@@ -176,6 +174,14 @@ SkillNet integrates directly into the DSH sidebar with four main views plus nati
 ### 1. Organize Local Skills & Relationship Graphs
 
 On first launch, SkillNet connects to your DSH personal skill folder (**My library**). Under **Manage**, you can create standalone libraries by domain or link existing local folders. If a folder is renamed or moved, click the link icon next to the directory notice to reconnect it (for managed libraries, keep the parent folder's library manifest intact).
+
+<div align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="./docs/screenshots/v07/en/library-dark.png">
+    <source media="(prefers-color-scheme: light)" srcset="./docs/screenshots/v07/en/library-light.png">
+    <img src="./docs/screenshots/v07/en/library-light.png" width="100%" alt="SkillNet My Library and interactive skill relationship graph">
+  </picture>
+</div>
 
 - **Explore the graph.** Select **Build graph** or **Update graph**. On the first run, enter the base URL and model name for an OpenAI Embeddings-compatible service. SkillNet tests the connection, saves your settings, and continues the build. View skills one or two hops away, or switch to the table. Select a link to see how the skills work together, then click a line number such as `L5` or `L7` to open the source in `SKILL.md`.
 - **Track and resume builds.** The graph builds in the background. You can follow all four stages and see how many requests run at once. If you cancel a build, reopen it in **Build history** to resume from the last saved step.

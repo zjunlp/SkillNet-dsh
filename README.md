@@ -40,14 +40,11 @@
   <p>
     <b>SkillNet for DeepSeek Harness</b> (<code>skillnet-dsh</code>) is the DeepSeek Harness desktop plugin in the ZJUNLP <a href="https://github.com/zjunlp/SkillNet"><b>SkillNet</b></a> project family, built on <a href="https://pypi.org/project/skillnet-ai/"><code>skillnet-ai</code></a> and the <a href="https://arxiv.org/abs/2603.04448">SkillNet</a> framework.
   </p>
-  <a href="https://github.com/zjunlp/SkillNet-dsh/releases/download/v0.8.0/skillnet-dsh-demo-en.mp4">
-    <picture>
-      <source media="(prefers-color-scheme: dark)" srcset="./docs/assets/demo-en-dark.jpg">
-      <source media="(prefers-color-scheme: light)" srcset="./docs/assets/demo-en-light.jpg">
-      <img src="./docs/assets/demo-en-light.jpg" width="100%" alt="Download the SkillNet for DeepSeek Harness demo in English">
-    </picture>
-  </a>
 </div>
+
+https://github.com/user-attachments/assets/c2f7f80f-fb9a-4fd9-a36d-08e159155e82
+
+<p align="center"><a href="https://github.com/zjunlp/SkillNet-dsh/releases/download/v0.8.0/skillnet-dsh-demo-en.mp4">Download the original video</a></p>
 
 <details>
 <summary><b>📑 Table of contents</b></summary>

@@ -40,14 +40,11 @@
   <p>
     <b>SkillNet for DeepSeek Harness</b>（<code>skillnet-dsh</code>）是 ZJUNLP <a href="https://github.com/zjunlp/SkillNet"><b>SkillNet</b></a> 项目家族面向 DeepSeek Harness 的桌面插件，基于 <a href="https://pypi.org/project/skillnet-ai/"><code>skillnet-ai</code></a> 与 <a href="https://arxiv.org/abs/2603.04448">SkillNet 框架</a> 构建。
   </p>
-  <a href="https://github.com/zjunlp/SkillNet-dsh/releases/download/v0.8.0/skillnet-dsh-demo-zh.mp4">
-    <picture>
-      <source media="(prefers-color-scheme: dark)" srcset="./docs/assets/demo-zh-dark.jpg">
-      <source media="(prefers-color-scheme: light)" srcset="./docs/assets/demo-zh-light.jpg">
-      <img src="./docs/assets/demo-zh-light.jpg" width="100%" alt="下载 SkillNet for DeepSeek Harness 中文演示视频">
-    </picture>
-  </a>
 </div>
+
+https://github.com/user-attachments/assets/8ba856ac-4188-4956-82f4-5a69d81e5ad0
+
+<p align="center"><a href="https://github.com/zjunlp/SkillNet-dsh/releases/download/v0.8.0/skillnet-dsh-demo-zh.mp4">下载演示原片</a></p>
 
 <details>
 <summary><b>📑 目录</b></summary>

@@ -50,6 +50,20 @@ var zh_default = {
     description: "在 DSH 中发现、安装和管理技能，构建技能关系图，按任务匹配技能，并创建和评估技能。"
   },
   ui: {
+    插件语言: "插件语言",
+    "跟随 DSH": "跟随 DSH",
+    中文: "中文",
+    英文: "英文",
+    "只更改 SkillNet 界面和新任务的语言。": "只更改 SkillNet 界面和新任务的语言。",
+    "请选择有效的插件语言。": "请选择有效的插件语言。",
+    "未能保存插件语言，请重试。": "未能保存插件语言，请重试。",
+    关系复核小样本: "关系复核小样本",
+    "未找到适合的技能。继续处理原任务，无需自动安装或重复路由。": "未找到适合的技能。继续处理原任务，无需自动安装或重复路由。",
+    "名单已选定。直接向用户交付名单和理由，本轮不要再调用路由。用户在新消息要求执行时，可继续使用本次选择。": "名单已选定。直接向用户交付名单和理由，本轮不要再调用路由。用户在新消息要求执行时，可继续使用本次选择。",
+    "技能指令已加载。请按指令与对应资源目录执行原任务，无需再次调用原生 skill 工具或为相同范围路由。": "技能指令已加载。请按指令与对应资源目录执行原任务，无需再次调用原生 skill 工具或为相同范围路由。",
+    "简要说明选中的技能、哪些未能加载以及原因。仅在可以安装时提示安装。本轮不要再路由。无需展示内部编号或路径。": "简要说明选中的技能、哪些未能加载以及原因。仅在可以安装时提示安装。本轮不要再路由。无需展示内部编号或路径。",
+    "简要说明哪些技能已加载、哪些还需要处理，再请用户在本对话说「继续」。本轮不要再路由。无需展示内部编号或路径。": "简要说明哪些技能已加载、哪些还需要处理，再请用户在本对话说「继续」。本轮不要再路由。无需展示内部编号或路径。",
+    "请用自然语言向用户确认要用的技能库。同名库可按需用路径区分。回复后等用户的新消息，再运行路由。": "请用自然语言向用户确认要用的技能库。同名库可按需用路径区分。回复后等用户的新消息，再运行路由。",
     "，{0} 条关系": "，{0} 条关系",
     "，{0} 维": "，{0} 维",
     "，初筛 {0} 秒": "，初筛 {0} 秒",
@@ -1081,7 +1095,432 @@ var zh_default = {
     "新增 {0} 项": "新增 {0} 项",
     "修改 {0} 项": "修改 {0} 项",
     "移除 {0} 项": "移除 {0} 项",
-    "技能库已变更（{0}），点击更新图谱": "技能库已变更（{0}），点击更新图谱"
+    "技能库已变更（{0}），点击更新图谱": "技能库已变更（{0}），点击更新图谱",
+    "来源技能库「{0}」 · 目标对话「{1}」": "来源技能库「{0}」 · 目标对话「{1}」",
+    "已读取 {0}": "已读取 {0}",
+    "已读取 {0}，仅保留前 50,000 字符": "已读取 {0}，仅保留前 50,000 字符",
+    "{0} 字符": "{0} 字符",
+    "{0} / {1} 个": "{0} / {1} 个",
+    "{0} / {1} 对": "{0} / {1} 对",
+    "可组合 {0}": "可组合 {0}",
+    "相似 {0}": "相似 {0}",
+    "本次仅复核 {0} 对关系，共耗时 {1}。": "本次仅复核 {0} 对关系，共耗时 {1}。",
+    "共 {0} 项 · 已评估 {1} · 失败 {2} · 跳过 {3} · 待评估 {4}": "共 {0} 项 · 已评估 {1} · 失败 {2} · 跳过 {3} · 待评估 {4}",
+    "{0} 未安装": "{0} 未安装",
+    "场景 {0}": "场景 {0}",
+    "来源：{0}": "来源：{0}",
+    "目标：{0}": "目标：{0}",
+    "{0}，未分析": "{0}，未分析",
+    "{0}，待更新": "{0}，待更新",
+    "{0}，{1} 条关系": "{0}，{1} 条关系",
+    "{0}，1 条关系": "{0}，1 条关系",
+    "1 项": "1 项",
+    "1 项技能": "1 项技能",
+    "1 个技能文件无法读取": "1 个技能文件无法读取",
+    "已跳过 1 个无法读取的技能，图谱不完整。": "已跳过 1 个无法读取的技能，图谱不完整。",
+    "共 1 项 · 已评估 {0} · 失败 {1} · 跳过 {2} · 待评估 {3}": "共 1 项 · 已评估 {0} · 失败 {1} · 跳过 {2} · 待评估 {3}",
+    "技能库「我的技能库」": "技能库「我的技能库」",
+    "已安装到「我的技能库」。": "已安装到「我的技能库」。",
+    "「我的技能库」中已安装此技能。": "「我的技能库」中已安装此技能。",
+    "可在「我的技能库」建图或更新图谱。": "可在「我的技能库」建图或更新图谱。",
+    "此技能将从「我的技能库」添加到对话草稿，已有输入将保留。": "此技能将从「我的技能库」添加到对话草稿，已有输入将保留。",
+    "技能文件有变化，请先重新建图。": "技能文件有变化，请先重新建图。",
+    "任务不存在或不属于当前会话。": "任务不存在或不属于当前会话。",
+    "模型限流，等待 {0} 秒后重试。": "模型限流，等待 {0} 秒后重试。",
+    "已处理 {0} / {1}": "已处理 {0} / {1}",
+    "已处理 {0} / {1} · 正在评估 {2}": "已处理 {0} / {1} · 正在评估 {2}",
+    正在规划建图: "正在规划建图",
+    正在生成技能向量: "正在生成技能向量",
+    正在发布图谱快照: "正在发布图谱快照",
+    正在复核待判候选: "正在复核待判候选",
+    正在提取技能画像: "正在提取技能画像",
+    已筛选候选关系: "已筛选候选关系",
+    正在复用技能画像缓存: "正在复用技能画像缓存",
+    有技能画像待补: "有技能画像待补",
+    正在复核候选关系: "正在复核候选关系",
+    "正在复核剩余 {0} 对候选": "正在复核剩余 {0} 对候选",
+    "最多 10 个相邻技能，全部关系见列表": "最多 10 个相邻技能，全部关系见列表",
+    "最多 10 个相邻技能，全部关系见列表。": "最多 10 个相邻技能，全部关系见列表。",
+    并发: "并发",
+    "所选 DSH 对话 / {0}": "所选 DSH 对话 / {0}",
+    关闭建图记录: "关闭建图记录",
+    关闭批量评估: "关闭批量评估",
+    关闭任务匹配: "关闭任务匹配",
+    "1 项未能加载": "1 项未能加载",
+    "尚未配置分析模型。": "尚未配置分析模型。",
+    正在创建技能: "正在创建技能",
+    正在评估: "正在评估",
+    正在批量评估: "正在批量评估",
+    正在任务路由: "正在任务路由",
+    正在技能匹配: "正在技能匹配",
+    当前库: "当前库",
+    开发: "开发",
+    "生成式 AI": "生成式 AI",
+    效率: "效率",
+    商业: "商业",
+    科研: "科研",
+    生活: "生活",
+    数据: "数据",
+    "选择安装位置…": "选择安装位置…",
+    "SKILL.md 源码 / {0} 行": "SKILL.md 源码 / {0} 行",
+    "分析时的 SKILL.md / {0} 行": "分析时的 SKILL.md / {0} 行",
+    "来源技能库「我的技能库」 · 目标对话「{0}」": "来源技能库「我的技能库」 · 目标对话「{0}」",
+    "正在安装依赖（{0}）…": "正在安装依赖（{0}）…",
+    "正在自动切换至{0}重试安装…": "正在自动切换至{0}重试安装…",
+    "安装失败（{0}）：{1}": "安装失败（{0}）：{1}",
+    "错误详情：{0}": "错误详情：{0}",
+    阿里云镜像: "阿里云镜像",
+    "读取安装记录失败。{0}": "读取安装记录失败。{0}",
+    "请输入目录的绝对路径。": "请输入目录的绝对路径。",
+    "所选路径不是目录。": "所选路径不是目录。",
+    "单个技能库最多支持 5,000 项技能。": "单个技能库最多支持 5,000 项技能。",
+    "技能源码总大小超过 20 MB，请选择较小的技能库。": "技能源码总大小超过 20 MB，请选择较小的技能库。",
+    "技能源码总大小超过 20 MiB，请选择较小的技能库。": "技能源码总大小超过 20 MiB，请选择较小的技能库。",
+    "无法加载分析快照，请重新建图。": "无法加载分析快照，请重新建图。",
+    "分析结果超过 5,000 项技能或 20,000 条关系的限制。": "分析结果超过 5,000 项技能或 20,000 条关系的限制。",
+    "分析目录与当前技能库不匹配。": "分析目录与当前技能库不匹配。",
+    "分析结果中的技能标识必须唯一且非空。": "分析结果中的技能标识必须唯一且非空。",
+    "分析关系引用了不存在的技能。": "分析关系引用了不存在的技能。",
+    "关系必须连接两个不同的技能。": "关系必须连接两个不同的技能。",
+    "SKILL.md 必须以 YAML 元数据区（---）开头。": "SKILL.md 必须以 YAML 元数据区（---）开头。",
+    "YAML 元数据区未闭合。": "YAML 元数据区未闭合。",
+    "YAML 元数据格式不正确。": "YAML 元数据格式不正确。",
+    "元数据区必须使用 YAML 键值格式。": "元数据区必须使用 YAML 键值格式。",
+    "技能未通过结构校验：{0}": "技能未通过结构校验：{0}",
+    "技能描述不能为空，且不能超过 1,024 个字符。": "技能描述不能为空，且不能超过 1,024 个字符。",
+    "可移植元数据需使用文本键值，其他格式可能被忽略。": "可移植元数据需使用文本键值，其他格式可能被忽略。",
+    "无法连接模型服务，请检查接口地址和网络。": "无法连接模型服务，请检查接口地址和网络。",
+    "模型服务请求超时，请稍后重试。": "模型服务请求超时，请稍后重试。",
+    "技能源码超过大小限制：{0}": "技能源码超过大小限制：{0}",
+    "技能源码为空：{0}": "技能源码为空：{0}",
+    "技能名称必须是文本：{0}": "技能名称必须是文本：{0}",
+    "请选择仅使用模型或向量检索模式。": "请选择仅使用模型或向量检索模式。",
+    "请输入搜索内容。": "请输入搜索内容。",
+    "请选择技能来源链接。": "请选择技能来源链接。",
+    "请选择技能包内的文件。": "请选择技能包内的文件。",
+    "未生成技能草稿，请检查输入内容和模型返回后重试。": "未生成技能草稿，请检查输入内容和模型返回后重试。",
+    "技能库读取结果过大。请选择较小的技能库。": "技能库读取结果过大。请选择较小的技能库。",
+    "技能库目录不存在或不可读取。": "技能库目录不存在或不可读取。",
+    "无法读取当前图谱的待分析记录，已按当前文件显示变更。": "无法读取当前图谱的待分析记录，已按当前文件显示变更。",
+    "图谱正在更新，请稍后重新读取。": "图谱正在更新，请稍后重新读取。",
+    "图谱快照超过桌面读取上限（32 MiB）。技能源码仍可查看。": "图谱快照超过桌面读取上限（32 MiB）。技能源码仍可查看。",
+    "技能库没有可用于路由的技能。": "技能库没有可用于路由的技能。",
+    "请输入路由任务。": "请输入路由任务。",
+    "路由数量应为 1 至 20。": "路由数量应为 1 至 20。",
+    "技能库没有可用于路由的技能。请检查：{0}。": "技能库没有可用于路由的技能。请检查：{0}。",
+    "未知的 SkillNet 操作。": "未知的 SkillNet 操作。",
+    未知模块: "未知模块",
+    "SkillNet Python 环境缺少依赖：{0}。请重新检查运行环境。": "SkillNet Python 环境缺少依赖：{0}。请重新检查运行环境。",
+    "SkillNet Python 无法加载本机依赖。请重新检查运行环境。": "SkillNet Python 无法加载本机依赖。请重新检查运行环境。",
+    "SkillNet {0}进程未返回有效结果。请检查 Python 运行环境后重试。": "SkillNet {0}进程未返回有效结果。请检查 Python 运行环境后重试。",
+    "SkillNet 后端操作失败（{0}）。请检查 Python 运行环境。": "SkillNet 后端操作失败（{0}）。请检查 Python 运行环境。",
+    本地读取: "本地读取",
+    模型作业: "模型作业",
+    后端: "后端",
+    "SkillNet 技能库通信缺少图谱引用的技能正文。": "SkillNet 技能库通信缺少图谱引用的技能正文。",
+    "SkillNet 插件已停止。": "SkillNet 插件已停止。",
+    "SkillNet 技能库通信数据无效或超过大小限制。": "SkillNet 技能库通信数据无效或超过大小限制。",
+    "SkillNet 技能库分段通信数据无效。": "SkillNet 技能库分段通信数据无效。",
+    "SkillNet 技能库通信数据超过大小限制。": "SkillNet 技能库通信数据超过大小限制。",
+    "SkillNet 技能库分段通信数据不完整。": "SkillNet 技能库分段通信数据不完整。",
+    "SkillNet 技能库分段通信提前结束。": "SkillNet 技能库分段通信提前结束。",
+    "SkillNet 技能库通信结果无效。": "SkillNet 技能库通信结果无效。",
+    "SkillNet 本地操作失败。": "SkillNet 本地操作失败。",
+    "SkillNet 路由通信数据无效或超过大小限制。": "SkillNet 路由通信数据无效或超过大小限制。",
+    "SkillNet 路由通信通道已关闭。": "SkillNet 路由通信通道已关闭。",
+    "SkillNet 路由进程已退出，请重试。": "SkillNet 路由进程已退出，请重试。",
+    "SkillNet 路由进程返回了多余的数据。": "SkillNet 路由进程返回了多余的数据。",
+    "SkillNet 路由模型通信请求无效。": "SkillNet 路由模型通信请求无效。",
+    "SkillNet 路由进程返回了无效结果。": "SkillNet 路由进程返回了无效结果。",
+    "SkillNet 路由未完成。": "SkillNet 路由未完成。",
+    "DSH 模型通道尚未连接。": "DSH 模型通道尚未连接。",
+    "模型通信进程已退出。": "模型通信进程已退出。",
+    "SkillNet 后端提前退出。": "SkillNet 后端提前退出。",
+    "模型通信数据超过大小限制。": "模型通信数据超过大小限制。",
+    "模型通信请求无效或超过并发上限。": "模型通信请求无效或超过并发上限。",
+    "SkillNet 模型作业未完成。": "SkillNet 模型作业未完成。",
+    "SkillNet 返回内容超过预览大小限制。": "SkillNet 返回内容超过预览大小限制。",
+    "SkillNet 操作失败。": "SkillNet 操作失败。",
+    "SkillNet 操作已结束。": "SkillNet 操作已结束。",
+    "SkillNet Python 环境目录不可用。": "SkillNet Python 环境目录不可用。",
+    "未找到所需程序。": "未找到所需程序。",
+    "依赖命令执行失败：{0}": "依赖命令执行失败：{0}",
+    "依赖命令执行失败。": "依赖命令执行失败。",
+    "无法确认 Python 子进程已退出，已保留本次环境目录。": "无法确认 Python 子进程已退出，已保留本次环境目录。",
+    "现有 Python 环境检测超时。": "现有 Python 环境检测超时。",
+    "已保留现有 Python 环境，请稍等后点击「重新检测」。": "已保留现有 Python 环境，请稍等后点击「重新检测」。",
+    "uv 未能创建环境，改用系统 Python 重试。": "uv 未能创建环境，改用系统 Python 重试。",
+    "首次启动 Python 超时，正在重新检测已安装的环境。": "首次启动 Python 超时，正在重新检测已安装的环境。",
+    "本次依赖已安装，但 Python 验证连续超时，已保留该环境。": "本次依赖已安装，但 Python 验证连续超时，已保留该环境。",
+    "SkillNet 依赖校验未通过。": "SkillNet 依赖校验未通过。",
+    "手动配置的 Python 位于插件目录内。": "手动配置的 Python 位于插件目录内。",
+    "旧版 Python 环境检测超时，请重新检测后再更新插件。": "旧版 Python 环境检测超时，请重新检测后再更新插件。",
+    "无法验证新建的 Python 环境，请重新检测后再更新插件。": "无法验证新建的 Python 环境，请重新检测后再更新插件。",
+    "Python 依赖目录超出虚拟环境。": "Python 依赖目录超出虚拟环境。",
+    "迁移后的 SkillNet SDK 未通过校验。": "迁移后的 SkillNet SDK 未通过校验。",
+    "模型服务要求等待时间超过本次重试预算。已保留建图缓存，请稍后重试。": "模型服务要求等待时间超过本次重试预算。已保留建图缓存，请稍后重试。",
+    "模型持续限流，已保留完成的建图缓存。稍后可重新点击建图。": "模型持续限流，已保留完成的建图缓存。稍后可重新点击建图。",
+    "请求稳定，调整为 {0} 并发": "请求稳定，调整为 {0} 并发",
+    "模型请求过密，等待 {0} 秒后单并发重试": "模型请求过密，等待 {0} 秒后单并发重试",
+    "模型请求过密，等待 {0} 秒后重试": "模型请求过密，等待 {0} 秒后重试",
+    "模型请求过密，等待 {0} 秒后{1} 并发重试": "模型请求过密，等待 {0} 秒后{1} 并发重试",
+    正在评估技能: "正在评估技能",
+    "正在判断关系：{0}、{1}": "正在判断关系：{0}、{1}",
+    "正在提取画像：{0}": "正在提取画像：{0}",
+    "正在批量判断关系：{0}（{1} 个候选）": "正在批量判断关系：{0}（{1} 个候选）",
+    "正在复核剩余 {0} 对候选：{1}、{2}": "正在复核剩余 {0} 对候选：{1}、{2}",
+    "向量模型维度已改变，正在重算缓存": "向量模型维度已改变，正在重算缓存",
+    语义检索: "语义检索",
+    关键词检索: "关键词检索",
+    "{0}服务拒绝访问，请检查访问权限。": "{0}服务拒绝访问，请检查访问权限。",
+    "{0}请求过于频繁，请稍后重试。": "{0}请求过于频繁，请稍后重试。",
+    "{0}响应超时，请稍后重试。": "{0}响应超时，请稍后重试。",
+    "{0}服务暂时不可用，请稍后重试。": "{0}服务暂时不可用，请稍后重试。",
+    "无法连接{0}服务，请检查网络后重试。": "无法连接{0}服务，请检查网络后重试。",
+    "{0}未完成，请稍后重试。": "{0}未完成，请稍后重试。",
+    "请输入不超过 4000 字的检索任务。": "请输入不超过 4000 字的检索任务。",
+    "SkillNet 正在更新。": "SkillNet 正在更新。",
+    "SkillNet 有任务在运行。": "SkillNet 有任务在运行。",
+    "SkillNet 无法读取自动路由设置。": "SkillNet 无法读取自动路由设置。",
+    "force 必须为布尔值。": "force 必须为布尔值。",
+    "插件前后端版本不一致。": "插件前后端版本不一致。",
+    "请求参数必须是对象。": "请求参数必须是对象。",
+    "SkillNet 无法清理预览缓存：{0}": "SkillNet 无法清理预览缓存：{0}",
+    "技能包指令路径无效。": "技能包指令路径无效。",
+    "技能包路径已改变或包含链接。": "技能包路径已改变或包含链接。",
+    "技能包含有链接或非普通文件。": "技能包含有链接或非普通文件。",
+    "独立技能库记录无效。": "独立技能库记录无效。",
+    "请选择项目的绝对目录路径。": "请选择项目的绝对目录路径。",
+    "项目路径必须是文件夹。": "项目路径必须是文件夹。",
+    "技能目录不能是链接或普通文件：{0}": "技能目录不能是链接或普通文件：{0}",
+    "独立技能库标识无效。": "独立技能库标识无效。",
+    "独立技能库的目录已改变，请重新连接。": "独立技能库的目录已改变，请重新连接。",
+    "无效的技能名称。": "无效的技能名称。",
+    "安装记录与实际目录不一致，已停止操作。": "安装记录与实际目录不一致，已停止操作。",
+    "技能目录已被替换为链接，已停止操作。": "技能目录已被替换为链接，已停止操作。",
+    "更新预览标识无效。": "更新预览标识无效。",
+    "技能更新尚未恢复。已保留现有文件与旧版本备份，请先检查路径冲突。": "技能更新尚未恢复。已保留现有文件与旧版本备份，请先检查路径冲突。",
+    "技能备份目录已被替换为链接。": "技能备份目录已被替换为链接。",
+    "原目录和备份同时存在，请检查冲突；两个副本均已保留。": "原目录和备份同时存在，请检查冲突；两个副本均已保留。",
+    "安装记录无法读取：{0}": "安装记录无法读取：{0}",
+    "技能已移除。": "技能已移除。",
+    "来源技能标识无效。": "来源技能标识无效。",
+    "草稿源码路径已改变。": "草稿源码路径已改变。",
+    "无法读取 SkillNet 的 {0}：{1}。请修复 JSON，或先备份该文件再移出此目录并重新配置。": "无法读取 SkillNet 的 {0}：{1}。请修复 JSON，或先备份该文件再移出此目录并重新配置。",
+    "任务编号无效。": "任务编号无效。",
+    "原作业结果引用无效，已保留原记录。": "原作业结果引用无效，已保留原记录。",
+    "结果文件无法读取，其他作业不受影响。": "结果文件无法读取，其他作业不受影响。",
+    "请填写技能库的绝对路径。": "请填写技能库的绝对路径。",
+    "已有同名技能库，请换一个名称。": "已有同名技能库，请换一个名称。",
+    "请选择个人技能库或独立技能库。": "请选择个人技能库或独立技能库。",
+    "请选择在 SkillNet 新建的技能库。": "请选择在 SkillNet 新建的技能库。",
+    "请先在 SkillNet 面板连接这个技能库。": "请先在 SkillNet 面板连接这个技能库。",
+    "{0}：{1}。请重新连接。": "{0}：{1}。请重新连接。",
+    "技能库 ID": "技能库 ID",
+    "已连接的技能库目录均不可用，请在技能库面板重新连接。": "已连接的技能库目录均不可用，请在技能库面板重新连接。",
+    任务路由: "任务路由",
+    "DSH 已重启或作业已退出，这个任务已中断。请重新运行。": "DSH 已重启或作业已退出，这个任务已中断。请重新运行。",
+    技能标识: "技能标识",
+    "未知的作业类型。": "未知的作业类型。",
+    "当前未启用暂存包评估。": "当前未启用暂存包评估。",
+    "这个建图任务没有可重试的候选。": "这个建图任务没有可重试的候选。",
+    "图谱已有更新，请查看最新建图结果。": "图谱已有更新，请查看最新建图结果。",
+    "请选择自动、仅使用模型或向量检索模式。": "请选择自动、仅使用模型或向量检索模式。",
+    "技能库中还没有可用技能。": "技能库中还没有可用技能。",
+    "请选择需求、轨迹、当前对话或 GitHub 来源。": "请选择需求、轨迹、当前对话或 GitHub 来源。",
+    内容: "内容",
+    "请填写 GitHub 仓库地址。": "请填写 GitHub 仓库地址。",
+    "最多分析文件数应为 1 至 200。": "最多分析文件数应为 1 至 200。",
+    "这个技能不在当前库中。": "这个技能不在当前库中。",
+    "评估期间技能包已改变，请重新评估。": "评估期间技能包已改变，请重新评估。",
+    "请选择未评估的技能或全部技能。": "请选择未评估的技能或全部技能。",
+    "请选择本库已结束的批量评估作业。": "请选择本库已结束的批量评估作业。",
+    "这批评估没有可重试的失败项。": "这批评估没有可重试的失败项。",
+    "无法确认该批次使用的 DSH 模型。": "无法确认该批次使用的 DSH 模型。",
+    "这个技能库还没有可评估的技能。": "这个技能库还没有可评估的技能。",
+    "这个技能库已有批量评估作业在运行。": "这个技能库已有批量评估作业在运行。",
+    "这个技能已不在当前库中。": "这个技能已不在当前库中。",
+    "作业已取消。": "作业已取消。",
+    "SkillNet 无法保存本次建图的中间进度。": "SkillNet 无法保存本次建图的中间进度。",
+    "{0}执行超时，已完成的缓存与已有图谱保留。": "{0}执行超时，已完成的缓存与已有图谱保留。",
+    "请选择已完成的创建作业。": "请选择已完成的创建作业。",
+    "草稿不存在。": "草稿不存在。",
+    "还没有准备好的固定复核小样本。": "还没有准备好的固定复核小样本。",
+    "请在支持 High 和 Off 的 DSH 模型对话里运行小样本。": "请在支持 High 和 Off 的 DSH 模型对话里运行小样本。",
+    "该技能库已有建图或复核小样本作业在运行。": "该技能库已有建图或复核小样本作业在运行。",
+    "SkillNet 关系复核小样本": "SkillNet 关系复核小样本",
+    "复核小样本已取消。": "复核小样本已取消。",
+    "已从 SkillNet 面板取消": "已从 SkillNet 面板取消",
+    "{0}不能为空或超过长度限制。": "{0}不能为空或超过长度限制。",
+    "向量索引缺少部分技能画像，请在面板更新图谱后重新路由。": "向量索引缺少部分技能画像，请在面板更新图谱后重新路由。",
+    "配置必须是对象。": "配置必须是对象。",
+    "未知的配置字段。": "未知的配置字段。",
+    "配置值过长。": "配置值过长。",
+    "enabled 必须是布尔值。": "enabled 必须是布尔值。",
+    "所选检查项无效。": "所选检查项无效。",
+    "仅向量连接测试支持临时配置。": "仅向量连接测试支持临时配置。",
+    "本次图谱暂未更新。": "本次图谱暂未更新。",
+    "建图对话标识无效。": "建图对话标识无效。",
+    "这个对话没有绑定建图任务，请从技能库点击建图。": "这个对话没有绑定建图任务，请从技能库点击建图。",
+    "对话建图使用 DSH 模型，请先选择 DSH 模型。": "对话建图使用 DSH 模型，请先选择 DSH 模型。",
+    "DSH 未创建新的建图对话。": "DSH 未创建新的建图对话。",
+    "新建图对话尚未就绪。": "新建图对话尚未就绪。",
+    "技能库连接已改变，请重新点击建图。": "技能库连接已改变，请重新点击建图。",
+    "模型已改变，请恢复原模型继续，或新开建图对话。": "模型已改变，请恢复原模型继续，或新开建图对话。",
+    "这个技能库正在建图。": "这个技能库正在建图。",
+    "图谱已更新。分析了 {0} 个技能，得到 {1} 条关系。": "图谱已更新。分析了 {0} 个技能，得到 {1} 条关系。",
+    "请从技能库打开建图对话。": "请从技能库打开建图对话。",
+    "已接收建图请求。": "已接收建图请求。",
+    用户暂停建图: "用户暂停建图",
+    "请在建图对话中执行。": "请在建图对话中执行。",
+    "这个技能库正在处理另一个建图步骤，请稍后重试。": "这个技能库正在处理另一个建图步骤，请稍后重试。",
+    "建图已暂停。": "建图已暂停。",
+    "建图使用向量检索。": "建图使用向量检索。",
+    "技能路径不在当前库中或不是 SKILL.md 文件。": "技能路径不在当前库中或不是 SKILL.md 文件。",
+    "技能库探索器未返回有效的选择结果。": "技能库探索器未返回有效的选择结果。",
+    "已连接的库暂无可供选择的技能。": "已连接的库暂无可供选择的技能。",
+    "目录范围过大，请指定参与匹配的技能库。": "目录范围过大，请指定参与匹配的技能库。",
+    "探索器返回了无效的技能库选择。": "探索器返回了无效的技能库选择。",
+    "跨库探索器返回了无效数量的技能。": "跨库探索器返回了无效数量的技能。",
+    "跨库探索器返回了重复、未知或缺少理由的技能。": "跨库探索器返回了重复、未知或缺少理由的技能。",
+    未命名对话: "未命名对话",
+    "请先选择要使用的 DSH 对话。": "请先选择要使用的 DSH 对话。",
+    "请先在 DSH 打开目标对话，然后刷新对话列表。": "请先在 DSH 打开目标对话，然后刷新对话列表。",
+    "请选择用户对话，不能选择内部模型作业。": "请选择用户对话，不能选择内部模型作业。",
+    "请先在 DSH 选择可用模型，或在面板选择已有对话。": "请先在 DSH 选择可用模型，或在面板选择已有对话。",
+    "{0}DSH 模型调用超时（{1} 秒），已停止本次调用。": "{0}DSH 模型调用超时（{1} 秒），已停止本次调用。",
+    "此任务只允许读取候选 Wiki。": "此任务只允许读取候选 Wiki。",
+    "模型作业超过步骤预算。": "模型作业超过步骤预算。",
+    "请使用 Wiki 相对路径。": "请使用 Wiki 相对路径。",
+    "不能访问候选 Wiki 以外的文件。": "不能访问候选 Wiki 以外的文件。",
+    "超过 Wiki 读取预算。": "超过 Wiki 读取预算。",
+    "Wiki 文件不可读取或超过大小限制。": "Wiki 文件不可读取或超过大小限制。",
+    "超过 Wiki 目录查看预算。": "超过 Wiki 目录查看预算。",
+    "SkillNet 作业已取消": "SkillNet 作业已取消",
+    "DSH 模型 {0} 调用失败{1}：{2}": "DSH 模型 {0} 调用失败{1}：{2}",
+    "未收到模型回复。": "未收到模型回复。",
+    "DSH 模型输出达到长度上限，结果被截断，请调整所选模型的输出上限后重试。": "DSH 模型输出达到长度上限，结果被截断，请调整所选模型的输出上限后重试。",
+    "DSH 模型输出未完整结束（{0}）。": "DSH 模型输出未完整结束（{0}）。",
+    "DSH 模型任务已中断，未获得完整结果（{0}）。": "DSH 模型任务已中断，未获得完整结果（{0}）。",
+    "DSH 模型任务已中断，未获得完整结果（{0}，没有助手回复）。": "DSH 模型任务已中断，未获得完整结果（{0}，没有助手回复）。",
+    "DSH 模型任务已中断，未获得完整结果（{0}，回复被中断）。": "DSH 模型任务已中断，未获得完整结果（{0}，回复被中断）。",
+    "DSH 模型任务已中断，未获得完整结果（缺少结束事件，没有助手回复）。": "DSH 模型任务已中断，未获得完整结果（缺少结束事件，没有助手回复）。",
+    "DSH 模型没有返回文本结果。": "DSH 模型没有返回文本结果。",
+    "无法核验当前对话的技能作用域。": "无法核验当前对话的技能作用域。",
+    "当前对话中找不到此技能的原生定义。": "当前对话中找不到此技能的原生定义。",
+    "当前对话命中的原生定义指向其他路径。": "当前对话命中的原生定义指向其他路径。",
+    "个人库同名技能未绑定到此次所选的来源。": "个人库同名技能未绑定到此次所选的来源。",
+    "已安装副本与所选来源包版本不一致。": "已安装副本与所选来源包版本不一致。",
+    "未能核验当前对话的原生定义。": "未能核验当前对话的原生定义。",
+    "原生技能工具未成功返回完整指令。": "原生技能工具未成功返回完整指令。",
+    "原生工具返回的资源目录与核验通过的包不一致。": "原生工具返回的资源目录与核验通过的包不一致。",
+    "技能库已改变，请重新运行路由。": "技能库已改变，请重新运行路由。",
+    "这个技能已不在当前库中，请刷新技能库。": "这个技能已不在当前库中，请刷新技能库。",
+    "该技能已在个人库。": "该技能已在个人库。",
+    "请先确认使用当前对话的模型。": "请先确认使用当前对话的模型。",
+    "技能记录无效。": "技能记录无效。",
+    "请选择 2 至 5 个不同的技能。": "请选择 2 至 5 个不同的技能。",
+    "技能列表已更新，请重新选择。": "技能列表已更新，请重新选择。",
+    "技能「{0}」：{1}": "技能「{0}」：{1}",
+    "路由结果已过期，请重新运行。": "路由结果已过期，请重新运行。",
+    "自动路由已关闭，如需使用请在 SkillNet 面板开启。": "自动路由已关闭，如需使用请在 SkillNet 面板开启。",
+    "请在当前 DSH 对话中调用技能路由。": "请在当前 DSH 对话中调用技能路由。",
+    "当前对话已有技能路由正在处理，请等它结束。": "当前对话已有技能路由正在处理，请等它结束。",
+    "无法保留来源包版本，使用这些技能前需要重新路由。": "无法保留来源包版本，使用这些技能前需要重新路由。",
+    "跨库匹配从各库当前源码选择，请使用自动或仅使用模型。": "跨库匹配从各库当前源码选择，请使用自动或仅使用模型。",
+    "技能库路径已改变，请重新路由。": "技能库路径已改变，请重新路由。",
+    "已选技能源码已改变，请重新路由。": "已选技能源码已改变，请重新路由。",
+    "指定参与库列表时，请使用跨库匹配。": "指定参与库列表时，请使用跨库匹配。",
+    "当前对话没有这份可继续的选择结果，请重新路由。": "当前对话没有这份可继续的选择结果，请重新路由。",
+    "请等用户在本对话明确要求继续，再加载选中的技能。": "请等用户在本对话明确要求继续，再加载选中的技能。",
+    "技能库路径已改变。": "技能库路径已改变。",
+    "无法确认上次选择的技能来源，请重新路由。": "无法确认上次选择的技能来源，请重新路由。",
+    "上次选择的技能包已变化，请重新路由。": "上次选择的技能包已变化，请重新路由。",
+    "请选择已有技能结果的已完成路由。": "请选择已有技能结果的已完成路由。",
+    "需安装到个人库。": "需安装到个人库。",
+    "原缓存和恢复缓存均已损坏。请关闭建图作业后备份并移开损坏的缓存文件，现有图谱仍可保留。": "原缓存和恢复缓存均已损坏。请关闭建图作业后备份并移开损坏的缓存文件，现有图谱仍可保留。",
+    "向量超出可用数值范围。": "向量超出可用数值范围。",
+    "分析目录不能替换技能库或其上级目录。": "分析目录不能替换技能库或其上级目录。",
+    "{0} 项技能无法读取。请先修正这些技能，或通过面板查看建图诊断。": "{0} 项技能无法读取。请先修正这些技能，或通过面板查看建图诊断。",
+    "该技能库中没有可用于建图的 SKILL.md。": "该技能库中没有可用于建图的 SKILL.md。",
+    "已有更新的图谱发布，请新开建图对话；本次校验缓存保留。": "已有更新的图谱发布，请新开建图对话；本次校验缓存保留。",
+    "技能库源码已改变，未发布图谱。请重新点击建图。": "技能库源码已改变，未发布图谱。请重新点击建图。",
+    "跳过 {0} 项无法读取的技能": "跳过 {0} 项无法读取的技能",
+    "复用 {0} 项画像": "复用 {0} 项画像",
+    "模型或建图模式已改变。请恢复原设置继续，或新开建图对话。": "模型或建图模式已改变。请恢复原设置继续，或新开建图对话。",
+    "建图配置已改变，请重新点击建图；已校验缓存与已有图谱保留。": "建图配置已改变，请重新点击建图；已校验缓存与已有图谱保留。",
+    "技能库源码已改变，请重新点击建图；已校验缓存与已有图谱保留。": "技能库源码已改变，请重新点击建图；已校验缓存与已有图谱保留。",
+    "请先领取分析步骤。": "请先领取分析步骤。",
+    "步骤已过期，请重新领取当前步骤。": "步骤已过期，请重新领取当前步骤。",
+    删除: "删除",
+    "待分析 {0} 项": "待分析 {0} 项",
+    "文件不是可读的 {0} 文档。": "文件不是可读的 {0} 文档。",
+    "无法提取文档文字，请检查格式或加密状态。": "无法提取文档文字，请检查格式或加密状态。",
+    "{0} 文档展开后过大。": "{0} 文档展开后过大。",
+    "向量服务未返回有效数据。": "向量服务未返回有效数据。",
+    "向量服务返回的序号与输入不一致。": "向量服务返回的序号与输入不一致。",
+    "GitHub 读取技能包失败（{0}），请稍后重试。": "GitHub 读取技能包失败（{0}），请稍后重试。",
+    "GitHub 读取超时或连接失败，请稍后重试。": "GitHub 读取超时或连接失败，请稍后重试。",
+    "GitHub API 暂时限流，未能读取技能包，请稍后重试。": "GitHub API 暂时限流，未能读取技能包，请稍后重试。",
+    "技能来源的路径或版本不存在（404）；私有仓库请检查访问权限。": "技能来源的路径或版本不存在（404）；私有仓库请检查访问权限。",
+    "GitHub 拒绝读取技能包（{0}），响应未表明是请求额度耗尽。": "GitHub 拒绝读取技能包（{0}），响应未表明是请求额度耗尽。",
+    "GitHub 重定向次数过多，已停止读取。": "GitHub 重定向次数过多，已停止读取。",
+    "技能来源列表无效。": "技能来源列表无效。",
+    "GitHub 镜像返回的文件与仓库版本不匹配，未安装该技能。": "GitHub 镜像返回的文件与仓库版本不匹配，未安装该技能。",
+    "GitHub 镜像返回了网页，未安装该技能。": "GitHub 镜像返回了网页，未安装该技能。",
+    "GitHub 返回了无法验证的重定向，已停止读取。": "GitHub 返回了无法验证的重定向，已停止读取。",
+    "同一版本的官方归档不可读取（{0}）。": "同一版本的官方归档不可读取（{0}）。",
+    "GitHub API 无法连接": "GitHub API 无法连接",
+    "GitHub API 暂时限流": "GitHub API 暂时限流",
+    "仓库归档超过 64 MiB，未解包或安装。": "仓库归档超过 64 MiB，未解包或安装。",
+    "仓库归档的文件列表无效或过大。": "仓库归档的文件列表无效或过大。",
+    "该版本的归档中不存在所选技能目录。": "该版本的归档中不存在所选技能目录。",
+    "{0}，官方归档也无法连接，请稍后重试。": "{0}，官方归档也无法连接，请稍后重试。",
+    "{0}，官方归档内容无效，请稍后重试。": "{0}，官方归档内容无效，请稍后重试。",
+    "{0}；官方归档读取也未完成：{1}": "{0}；官方归档读取也未完成：{1}",
+    "技能归档包含不支持的链接或特殊文件。": "技能归档包含不支持的链接或特殊文件。",
+    "技能归档超过 20 MiB，未解包或安装。": "技能归档超过 20 MiB，未解包或安装。",
+    "分析模型配置已改变，请恢复原模型配置后重试。": "分析模型配置已改变，请恢复原模型配置后重试。",
+    "技能源码已改变，请使用「更新图谱」。": "技能源码已改变，请使用「更新图谱」。",
+    "当前图谱的候选已全部复核。": "当前图谱的候选已全部复核。",
+    旧图谱已保留: "旧图谱已保留",
+    没有可用于建图的技能: "没有可用于建图的技能",
+    "{0} 项技能无法读取，{1}。请修正后重新建图。{2}": "{0} 项技能无法读取，{1}。请修正后重新建图。{2}",
+    "模型未正常结束（{0}）。": "模型未正常结束（{0}）。",
+    "向量批次已停止。": "向量批次已停止。",
+    "向量请求超过总时限，请稍后重试。已完成的向量缓存保留。": "向量请求超过总时限，请稍后重试。已完成的向量缓存保留。",
+    "已有图谱指针无法读取。请备份并移开损坏的 CURRENT，再重新建图。": "已有图谱指针无法读取。请备份并移开损坏的 CURRENT，再重新建图。",
+    "已有更新的图谱发布，请重新建图。已校验缓存保留。": "已有更新的图谱发布，请重新建图。已校验缓存保留。",
+    "关系缓存已改变，请重新建图。已有图谱与已校验缓存保留。": "关系缓存已改变，请重新建图。已有图谱与已校验缓存保留。",
+    "建图数据库已损坏。请保留现有图谱，备份并检查缓存文件后重试。": "建图数据库已损坏。请保留现有图谱，备份并检查缓存文件后重试。",
+    "模型请求超过总时限。": "模型请求超过总时限。",
+    "单项技能文本超过所配置向量模型的输入限制。请缩短技能画像或选择支持更长输入的模型。": "单项技能文本超过所配置向量模型的输入限制。请缩短技能画像或选择支持更长输入的模型。",
+    "请切回原语言继续建图。": "请切回原语言继续建图。",
+    "提取画像：{0}": "提取画像：{0}",
+    "向量服务返回的数据格式无效，请检查向量模型配置。": "向量服务返回的数据格式无效，请检查向量模型配置。",
+    "向量服务在同一次建图中返回了不同维度。请固定向量模型和输出维度后重试。": "向量服务在同一次建图中返回了不同维度。请固定向量模型和输出维度后重试。",
+    "未生成技能草稿，请检查输入与模型返回。": "未生成技能草稿，请检查输入与模型返回。",
+    "部分草稿已生成，后续步骤失败。已保留生成的内容。": "部分草稿已生成，后续步骤失败。已保留生成的内容。",
+    "不支持的创建来源。": "不支持的创建来源。",
+    "DSH 模型调用失败。": "DSH 模型调用失败。",
+    "DSH 模型通道已关闭。": "DSH 模型通道已关闭。",
+    "请检查：{0}。": "请检查：{0}。",
+    "模型未返回文本。": "模型未返回文本。",
+    "模型返回了空文本。": "模型返回了空文本。",
+    "{0}.evidence 缺少有效引用，合法行号为 1..{1}。": "{0}.evidence 缺少有效引用，合法行号为 1..{1}。",
+    "（格式纠正 1/1）": "（格式纠正 1/1）",
+    "模型输出达到长度上限。请缩短说明，保留完整的 JSON 结构和必填字段。": "模型输出达到长度上限。请缩短说明，保留完整的 JSON 结构和必填字段。",
+    "JSON 根对象": "JSON 根对象",
+    "复核剩余 {0} 对候选：{1}、{2}": "复核剩余 {0} 对候选：{1}、{2}",
+    "判断关系：{0}、{1}": "判断关系：{0}、{1}",
+    "固定小样本对应的图谱已更新，请重新准备样本。": "固定小样本对应的图谱已更新，请重新准备样本。",
+    "固定小样本包含无效或重复的关系对。": "固定小样本包含无效或重复的关系对。",
+    "批量判断关系：{0}（{1} 个候选）": "批量判断关系：{0}（{1} 个候选）",
+    "模型输出达到长度上限。": "模型输出达到长度上限。",
+    "复核小样本需要 DSH 模型。": "复核小样本需要 DSH 模型。",
+    "请求参数必须是 JSON 对象。": "请求参数必须是 JSON 对象。",
+    "这个进程仅支持 SkillNet 本地操作。": "这个进程仅支持 SkillNet 本地操作。",
+    "这个进程仅支持当前 DSH 模型的技能路由。": "这个进程仅支持当前 DSH 模型的技能路由。"
   }
 };
 
@@ -1092,6 +1531,20 @@ var en_default = {
     description: "Discover, install, and manage skills in DSH. Build relationship graphs, match skills to tasks, and create and evaluate skills."
   },
   ui: {
+    插件语言: "Plugin language",
+    "跟随 DSH": "Follow DSH",
+    中文: "Chinese",
+    英文: "English",
+    "只更改 SkillNet 界面和新任务的语言。": "Applies to SkillNet and new tasks only.",
+    "请选择有效的插件语言。": "Choose a valid plugin language.",
+    "未能保存插件语言，请重试。": "Could not save your language preference. Try again.",
+    关系复核小样本: "Reviewing a sample of relationships",
+    "未找到适合的技能。继续处理原任务，无需自动安装或重复路由。": "No skills matched. Continue the original task without installing skills or repeating the search.",
+    "名单已选定。直接向用户交付名单和理由，本轮不要再调用路由。用户在新消息要求执行时，可继续使用本次选择。": "Give the user the selected skills and your reasons. Do not run routing again this turn. If the user asks you to proceed in a new message, resume this selection.",
+    "技能指令已加载。请按指令与对应资源目录执行原任务，无需再次调用原生 skill 工具或为相同范围路由。": "The skill instructions are loaded. Follow them and use the corresponding resource folders to complete the original task. Do not call the native skill tool again or repeat routing for the same scope.",
+    "简要说明选中的技能、哪些未能加载以及原因。仅在可以安装时提示安装。本轮不要再路由。无需展示内部编号或路径。": "Summarize the selected skills, which failed to load and why. Suggest installation only if available. Do not repeat routing this turn or show internal IDs or paths.",
+    "简要说明哪些技能已加载、哪些还需要处理，再请用户在本对话说「继续」。本轮不要再路由。无需展示内部编号或路径。": "Summarize which skills loaded and which still need attention, then ask the user to say “continue” in this chat. Do not repeat routing this turn or show internal IDs or paths.",
+    "请用自然语言向用户确认要用的技能库。同名库可按需用路径区分。回复后等用户的新消息，再运行路由。": "Ask the user which library to use. If two libraries share a name, use their paths to distinguish them. Wait for a new user message before routing again.",
     "，{0} 条关系": ", {0} relationships",
     "，{0} 维": ", {0} dimensions",
     "，初筛 {0} 秒": ", screening {0} s",
@@ -1253,7 +1706,7 @@ var en_default = {
     关闭目录管理: "Close library management",
     关闭源码阅读窗口: "Close source viewer",
     关键词: "Keyword",
-    关系类型: "Relationship type",
+    关系类型: "Type",
     关系视图: "Relationships",
     "关系条件必须是文本。": "Relationship conditions must be text.",
     关系详情: "Relationship details",
@@ -1402,7 +1855,7 @@ var en_default = {
     "请基于以下技能创建一个新版本，保留核心步骤，并按下列要求调整。\n\n我的要求：\n\n原技能：": "Create a new version of this skill. Keep its core steps and make the requested changes.\n\nRequested changes:\n\nOriginal skill:",
     "请基于以下技能创建一个新版本，保留核心步骤，并按下列要求调整。\n\n我的要求：\n\n原技能：\n{0}": "Create a new version of this skill. Keep its core steps and make the requested changes.\n\nRequested changes:\n\nOriginal skill:\n{0}",
     "请继续使用上次选中的技能执行任务（skillnet_route_continue，resumeId: {0}）。": "Continue with the selected skills (skillnet_route_continue, resumeId: {0}).",
-    "请继续修改以下技能草稿。": "Continue editing this skill draft.",
+    "请继续修改以下技能草稿。": "Continue editing the following skill draft.",
     "请求过多，请稍后重试。": "Too many requests. Try again later.",
     "请输入分析目录路径。": "Enter an analysis directory path.",
     "请输入技能目录路径。": "Enter a skill directory path.",
@@ -1461,15 +1914,15 @@ var en_default = {
     搜索: "Search",
     搜索关系: "Search relationships",
     搜索技能: "Search skills",
-    "搜索技能、场景或关系说明": "Search skills, scenarios or relationships",
+    "搜索技能、场景或关系说明": "Search relationships",
     输入技能名称或关键词: "Enter a skill name or keyword",
     描述你想完成的任务: "Describe the task you want to accomplish",
     "请选择关键词或语义检索方式。": "Choose keyword or semantic search.",
     "星标和最近更新排序仅适用于关键词检索。": "Sorting by stars or recent updates is only available for keyword search.",
     搜索技能库: "Search library",
     搜索结果: "Search results",
-    搜索名称或描述: "Search names or descriptions",
-    搜索名称或能力: "Search names or capabilities",
+    搜索名称或描述: "Search skills",
+    搜索名称或能力: "Search skills",
     缩小: "Zoom out",
     "所选 DSH 对话": "Selected DSH chat",
     "所选 DSH 对话的模型": "Model from the selected DSH chat",
@@ -1710,7 +2163,7 @@ var en_default = {
     初筛: "Screen",
     候选对: "Candidates",
     向量与候选: "Retrieval",
-    关系复核: "Relations",
+    关系复核: "Pair review",
     筛选条件: "Filters",
     切换技能库: "Switch library",
     使用情况分类: "Usage categories",
@@ -1978,7 +2431,7 @@ var en_default = {
     评估覆盖率: "Evaluation coverage",
     "近 30 天没有技能活动记录。": "No skill activity in the last 30 days.",
     "暂无技能活动记录。": "No skill activity recorded yet.",
-    按名称或描述搜索技能: "Search skills by name or description",
+    按名称或描述搜索技能: "Search skills",
     安装到个人技能库: "Install in personal library",
     上移: "Move up",
     下移: "Move down",
@@ -2008,7 +2461,7 @@ var en_default = {
     "已有技能库和 Python 环境会保留。": "Your existing libraries and Python environment are preserved.",
     "安装完成后，重启 DSH 以使用新版本。": "Restart DSH after installation to use the new version.",
     "无法连接更新服务。请稍后重试。": "Could not connect to the update service. Try again later.",
-    查看已安装版本: "View installed version",
+    查看已安装版本: "View installed",
     "「{0}」中已安装此技能。": "This skill is already installed in “{0}”.",
     "例如，检查 CSV 文件的必填字段，并列出缺失值所在的行。": "For example, check required CSV fields and list the rows with missing values.",
     "每项技能被推荐、被加载或加入对话草稿时，各计一次活动。": "Each recommendation, load, or addition to a draft counts as one activity per skill.",
@@ -2123,9 +2576,1977 @@ var en_default = {
     "新增 {0} 项": "{0} added",
     "修改 {0} 项": "{0} modified",
     "移除 {0} 项": "{0} removed",
-    "技能库已变更（{0}），点击更新图谱": "Library updated ({0}). Click to update graph."
+    "技能库已变更（{0}），点击更新图谱": "Library updated ({0}). Click to update graph.",
+    "来源技能库「{0}」 · 目标对话「{1}」": "Library “{0}” · Chat “{1}”",
+    "已读取 {0}": "Read {0}",
+    "已读取 {0}，仅保留前 50,000 字符": "Read {0}. Only the first 50,000 characters are included.",
+    "{0} 字符": "{0} characters",
+    "{0} / {1} 个": "{0} / {1} skills",
+    "{0} / {1} 对": "{0} / {1} pairs",
+    "可组合 {0}": "Works with: {0}",
+    "相似 {0}": "Similar: {0}",
+    "本次仅复核 {0} 对关系，共耗时 {1}。": "Reviewed {0} pairs in {1}.",
+    "共 {0} 项 · 已评估 {1} · 失败 {2} · 跳过 {3} · 待评估 {4}": "Total: {0} · Evaluated: {1} · Failed: {2} · Skipped: {3} · Pending: {4}",
+    "{0} 未安装": "{0} is not installed",
+    "场景 {0}": "Scenario {0}",
+    "来源：{0}": "Source: {0}",
+    "目标：{0}": "Target: {0}",
+    "{0}，未分析": "{0}, not analyzed",
+    "{0}，待更新": "{0}, update pending",
+    "{0}，{1} 条关系": "{0}, {1} relationships",
+    "{0}，1 条关系": "{0}, 1 relationship",
+    "1 项": "1 item",
+    "1 项技能": "1 skill",
+    "1 个技能文件无法读取": "1 skill file could not be read",
+    "已跳过 1 个无法读取的技能，图谱不完整。": "Skipped 1 unreadable skill. The graph is incomplete.",
+    "共 1 项 · 已评估 {0} · 失败 {1} · 跳过 {2} · 待评估 {3}": "Total: 1 · Evaluated: {0} · Failed: {1} · Skipped: {2} · Pending: {3}",
+    "技能库「我的技能库」": "Library “My library”",
+    "已安装到「我的技能库」。": "Installed in My library.",
+    "「我的技能库」中已安装此技能。": "This skill is already installed in My library.",
+    "可在「我的技能库」建图或更新图谱。": "Build or update the graph in My library.",
+    "此技能将从「我的技能库」添加到对话草稿，已有输入将保留。": "Add this skill from My library without replacing the current draft.",
+    "技能文件有变化，请先重新建图。": "Skill files have changed. Update the graph first.",
+    "任务不存在或不属于当前会话。": "This job is unavailable in the current conversation.",
+    "模型限流，等待 {0} 秒后重试。": "Rate limit reached. Retrying in {0} s.",
+    "已处理 {0} / {1}": "Processed {0} / {1}",
+    "已处理 {0} / {1} · 正在评估 {2}": "Processed {0} / {1} · Evaluating {2}",
+    正在规划建图: "Planning the graph",
+    正在生成技能向量: "Embedding skills",
+    正在发布图谱快照: "Publishing the graph",
+    正在复核待判候选: "Reviewing pending pairs",
+    正在提取技能画像: "Analyzing skills",
+    已筛选候选关系: "Selected candidate pairs",
+    正在复用技能画像缓存: "Reusing saved profiles",
+    有技能画像待补: "Some profiles are missing",
+    正在复核候选关系: "Reviewing candidate pairs",
+    "正在复核剩余 {0} 对候选": "Reviewing the remaining {0} pairs",
+    "最多 10 个相邻技能，全部关系见列表": "Up to 10 neighbors. See all in List.",
+    "最多 10 个相邻技能，全部关系见列表。": "Up to 10 neighbors. See all in List.",
+    并发: "Concurrent requests",
+    "所选 DSH 对话 / {0}": "Selected DSH chat / {0}",
+    关闭建图记录: "Close build history",
+    关闭批量评估: "Close batch evaluation",
+    关闭任务匹配: "Close skill matching",
+    "1 项未能加载": "Failed to load: 1",
+    "尚未配置分析模型。": "Configure an analysis model first.",
+    正在创建技能: "Creating a skill",
+    正在评估: "Evaluating",
+    正在批量评估: "Evaluating skills",
+    正在任务路由: "Matching skills",
+    正在技能匹配: "Matching skills",
+    当前库: "Current library",
+    开发: "Development",
+    "生成式 AI": "AIGC",
+    效率: "Productivity",
+    商业: "Business",
+    科研: "Research",
+    生活: "Lifestyle",
+    数据: "Data",
+    "选择安装位置…": "Install in…",
+    "SKILL.md 源码 / {0} 行": "SKILL.md source / {0} lines",
+    "分析时的 SKILL.md / {0} 行": "Original SKILL.md / {0} lines",
+    "来源技能库「我的技能库」 · 目标对话「{0}」": "Library “My library” · Chat “{0}”",
+    "正在安装依赖（{0}）…": "Installing dependencies from {0}…",
+    "正在自动切换至{0}重试安装…": "Retrying installation with {0}…",
+    "安装失败（{0}）：{1}": "Installation failed ({0}): {1}",
+    "错误详情：{0}": "Details: {0}",
+    阿里云镜像: "Alibaba Cloud mirror",
+    "读取安装记录失败。{0}": "Could not load the installation history. {0}",
+    "请输入目录的绝对路径。": "Enter the full path to a folder.",
+    "所选路径不是目录。": "Select a folder.",
+    "单个技能库最多支持 5,000 项技能。": "A library can contain up to 5,000 skills.",
+    "技能源码总大小超过 20 MB，请选择较小的技能库。": "Skill sources exceed 20 MB. Choose a smaller library.",
+    "技能源码总大小超过 20 MiB，请选择较小的技能库。": "Skill sources exceed 20 MiB. Choose a smaller library.",
+    "无法加载分析快照，请重新建图。": "Could not read the snapshot. Rebuild the graph.",
+    "分析结果超过 5,000 项技能或 20,000 条关系的限制。": "This graph exceeds the limit of 5,000 skills or 20,000 relationships.",
+    "分析目录与当前技能库不匹配。": "The analysis folder does not match this library.",
+    "分析结果中的技能标识必须唯一且非空。": "Each skill in the graph needs a unique, nonempty ID.",
+    "分析关系引用了不存在的技能。": "A relationship references an unknown skill.",
+    "关系必须连接两个不同的技能。": "A relationship must connect two different skills.",
+    "SKILL.md 必须以 YAML 元数据区（---）开头。": "SKILL.md must begin with YAML frontmatter (---).",
+    "YAML 元数据区未闭合。": "Close the YAML frontmatter with ---.",
+    "YAML 元数据格式不正确。": "Invalid YAML frontmatter.",
+    "元数据区必须使用 YAML 键值格式。": "Use YAML key-value pairs in the frontmatter.",
+    "技能未通过结构校验：{0}": "Skill validation failed: {0}",
+    "技能描述不能为空，且不能超过 1,024 个字符。": "The description must contain 1 to 1,024 characters.",
+    "可移植元数据需使用文本键值，其他格式可能被忽略。": "Use text for metadata keys and values. Other formats may be ignored.",
+    "无法连接模型服务，请检查接口地址和网络。": "Could not reach the model. Check the endpoint and your connection.",
+    "模型服务请求超时，请稍后重试。": "The model request timed out. Try again later.",
+    "技能源码超过大小限制：{0}": "Skill source exceeds the size limit: {0}",
+    "技能源码为空：{0}": "Empty skill source: {0}",
+    "技能名称必须是文本：{0}": "Skill names must be text: {0}",
+    "请选择仅使用模型或向量检索模式。": "Choose model-only or vector retrieval.",
+    "请输入搜索内容。": "Enter a search term.",
+    "请选择技能来源链接。": "Select a skill source URL.",
+    "请选择技能包内的文件。": "Choose a file in the skill package.",
+    "未生成技能草稿，请检查输入内容和模型返回后重试。": "No skill draft was generated. Review the input and model response, then try again.",
+    "技能库读取结果过大。请选择较小的技能库。": "The library is too large to load. Choose a smaller one.",
+    "技能库目录不存在或不可读取。": "The library folder is missing or unreadable.",
+    "无法读取当前图谱的待分析记录，已按当前文件显示变更。": "Could not load pending graph items. Changes reflect the current files.",
+    "图谱正在更新，请稍后重新读取。": "The graph is updating. Refresh it in a moment.",
+    "图谱快照超过桌面读取上限（32 MiB）。技能源码仍可查看。": "The graph snapshot exceeds the 32 MiB desktop limit. You can still view skill sources.",
+    "技能库没有可用于路由的技能。": "No skills are available for routing in this library.",
+    "请输入路由任务。": "Describe a task to match skills.",
+    "路由数量应为 1 至 20。": "Choose between 1 and 20 matches.",
+    "技能库没有可用于路由的技能。请检查：{0}。": "This library has no routable skills. Check {0}.",
+    "未知的 SkillNet 操作。": "Unknown SkillNet action.",
+    未知模块: "Unknown module",
+    "SkillNet Python 环境缺少依赖：{0}。请重新检查运行环境。": "A required Python package is missing ({0}). Check the SkillNet environment.",
+    "SkillNet Python 无法加载本机依赖。请重新检查运行环境。": "Python could not load a native dependency. Check the SkillNet environment.",
+    "SkillNet {0}进程未返回有效结果。请检查 Python 运行环境后重试。": "The SkillNet {0} process returned no valid result. Check the Python environment and try again.",
+    "SkillNet 后端操作失败（{0}）。请检查 Python 运行环境。": "SkillNet encountered a backend error ({0}). Check the Python environment.",
+    本地读取: "local reader",
+    模型作业: "model job",
+    后端: "backend",
+    "SkillNet 技能库通信缺少图谱引用的技能正文。": "A skill source referenced by the graph is missing from the response.",
+    "SkillNet 插件已停止。": "The SkillNet plugin has stopped.",
+    "SkillNet 技能库通信数据无效或超过大小限制。": "The library response is invalid or too large.",
+    "SkillNet 技能库分段通信数据无效。": "Received an invalid part of the library response.",
+    "SkillNet 技能库通信数据超过大小限制。": "The library response is too large.",
+    "SkillNet 技能库分段通信数据不完整。": "The library response is incomplete.",
+    "SkillNet 技能库分段通信提前结束。": "The library response ended early.",
+    "SkillNet 技能库通信结果无效。": "The library returned an invalid response.",
+    "SkillNet 本地操作失败。": "The local SkillNet operation failed.",
+    "SkillNet 路由通信数据无效或超过大小限制。": "The routing response is invalid or too large.",
+    "SkillNet 路由通信通道已关闭。": "The routing connection closed.",
+    "SkillNet 路由进程已退出，请重试。": "The routing process stopped. Try again.",
+    "SkillNet 路由进程返回了多余的数据。": "Routing returned unexpected data.",
+    "SkillNet 路由模型通信请求无效。": "Invalid routing model request.",
+    "SkillNet 路由进程返回了无效结果。": "Routing returned an invalid result.",
+    "SkillNet 路由未完成。": "Routing did not finish.",
+    "DSH 模型通道尚未连接。": "The DSH model is not connected yet.",
+    "模型通信进程已退出。": "The model connection closed.",
+    "SkillNet 后端提前退出。": "The SkillNet backend stopped unexpectedly.",
+    "模型通信数据超过大小限制。": "The model response exceeds the size limit.",
+    "模型通信请求无效或超过并发上限。": "Invalid model request or too many concurrent requests.",
+    "SkillNet 模型作业未完成。": "The model job did not finish.",
+    "SkillNet 返回内容超过预览大小限制。": "The result exceeds the preview size limit.",
+    "SkillNet 操作失败。": "The SkillNet operation failed.",
+    "SkillNet 操作已结束。": "The SkillNet operation ended.",
+    "SkillNet Python 环境目录不可用。": "The SkillNet Python folder is unavailable.",
+    "未找到所需程序。": "A required program is missing.",
+    "依赖命令执行失败：{0}": "Dependency command failed: {0}",
+    "依赖命令执行失败。": "A dependency command failed.",
+    "无法确认 Python 子进程已退出，已保留本次环境目录。": "Could not confirm that the Python process stopped. The environment folder was kept.",
+    "现有 Python 环境检测超时。": "The Python environment check timed out.",
+    "已保留现有 Python 环境，请稍等后点击「重新检测」。": "Your existing Python environment was kept. Wait a moment and select Check again.",
+    "uv 未能创建环境，改用系统 Python 重试。": "uv could not create the environment. Retrying with system Python.",
+    "首次启动 Python 超时，正在重新检测已安装的环境。": "Python timed out on first launch. Checking the installed environment again.",
+    "本次依赖已安装，但 Python 验证连续超时，已保留该环境。": "Dependencies were installed, but Python verification timed out repeatedly. The environment was kept.",
+    "SkillNet 依赖校验未通过。": "SkillNet dependency verification failed.",
+    "手动配置的 Python 位于插件目录内。": "The configured Python interpreter is inside the plugin folder.",
+    "旧版 Python 环境检测超时，请重新检测后再更新插件。": "The previous Python environment check timed out. Check again before updating.",
+    "无法验证新建的 Python 环境，请重新检测后再更新插件。": "Could not verify the new Python environment. Check again before updating.",
+    "Python 依赖目录超出虚拟环境。": "Python dependencies are located outside the virtual environment.",
+    "迁移后的 SkillNet SDK 未通过校验。": "Could not verify the migrated SkillNet SDK.",
+    "模型服务要求等待时间超过本次重试预算。已保留建图缓存，请稍后重试。": "The requested retry delay exceeds the time limit. Your graph progress was saved. Try again later.",
+    "模型持续限流，已保留完成的建图缓存。稍后可重新点击建图。": "The model is still rate-limited. Completed work was saved. Resume the build later.",
+    "请求稳定，调整为 {0} 并发": "Requests are stable. Using {0} concurrent requests.",
+    "模型请求过密，等待 {0} 秒后单并发重试": "Too many requests. Retrying one at a time in {0} s.",
+    "模型请求过密，等待 {0} 秒后重试": "Too many requests. Retrying in {0} s.",
+    "模型请求过密，等待 {0} 秒后{1} 并发重试": "Too many requests. Retrying in {0} s with {1} concurrent requests.",
+    正在评估技能: "Evaluating a skill",
+    "正在判断关系：{0}、{1}": "Reviewing the relationship between {0} and {1}",
+    "正在提取画像：{0}": "Analyzing {0}",
+    "正在批量判断关系：{0}（{1} 个候选）": "Reviewing {1} candidate pairs for {0}",
+    "正在复核剩余 {0} 对候选：{1}、{2}": "Reviewing {1} and {2} ({0} pairs remaining)",
+    "向量模型维度已改变，正在重算缓存": "Embedding dimensions changed. Rebuilding the cache.",
+    语义检索: "Semantic search",
+    关键词检索: "Keyword search",
+    "{0}服务拒绝访问，请检查访问权限。": "{0} denied access. Check your permissions.",
+    "{0}请求过于频繁，请稍后重试。": "{0} is rate-limited. Try again later.",
+    "{0}响应超时，请稍后重试。": "{0} timed out. Try again later.",
+    "{0}服务暂时不可用，请稍后重试。": "{0} is temporarily unavailable. Try again later.",
+    "无法连接{0}服务，请检查网络后重试。": "Could not reach {0}. Check your connection and try again.",
+    "{0}未完成，请稍后重试。": "{0} did not finish. Try again later.",
+    "请输入不超过 4000 字的检索任务。": "Enter a search query of up to 4,000 characters.",
+    "SkillNet 正在更新。": "SkillNet is updating.",
+    "SkillNet 有任务在运行。": "SkillNet has active jobs.",
+    "SkillNet 无法读取自动路由设置。": "Could not load the automatic routing settings.",
+    "force 必须为布尔值。": "Set force to true or false.",
+    "插件前后端版本不一致。": "The plugin’s client and server versions do not match.",
+    "请求参数必须是对象。": "The request must contain an object.",
+    "SkillNet 无法清理预览缓存：{0}": "Could not clean up the SkillNet preview cache: {0}",
+    "技能包指令路径无效。": "Invalid path to the skill instructions.",
+    "技能包路径已改变或包含链接。": "The skill package path changed or contains a symbolic link.",
+    "技能包含有链接或非普通文件。": "The package contains symbolic links or special files.",
+    "独立技能库记录无效。": "Invalid record for an independent library.",
+    "请选择项目的绝对目录路径。": "Select the full path to the project folder.",
+    "项目路径必须是文件夹。": "The project path must point to a folder.",
+    "技能目录不能是链接或普通文件：{0}": "The skill folder cannot be a symbolic link or a file: {0}",
+    "独立技能库标识无效。": "Invalid independent library ID.",
+    "独立技能库的目录已改变，请重新连接。": "The independent library folder changed. Reconnect it.",
+    "无效的技能名称。": "Invalid skill name.",
+    "安装记录与实际目录不一致，已停止操作。": "Stopped because the installation record does not match the folder.",
+    "技能目录已被替换为链接，已停止操作。": "Stopped because the skill folder was replaced by a symbolic link.",
+    "更新预览标识无效。": "Invalid update preview ID.",
+    "技能更新尚未恢复。已保留现有文件与旧版本备份，请先检查路径冲突。": "The skill update could not be restored. Check for conflicting paths. Your files and the previous backup were kept.",
+    "技能备份目录已被替换为链接。": "The skill backup folder was replaced by a symbolic link.",
+    "原目录和备份同时存在，请检查冲突；两个副本均已保留。": "The original folder and backup both exist. Check for conflicts. Both copies were kept.",
+    "安装记录无法读取：{0}": "Could not read the installation record: {0}",
+    "技能已移除。": "Skill removed.",
+    "来源技能标识无效。": "Invalid source skill ID.",
+    "草稿源码路径已改变。": "The path to the draft source changed.",
+    "无法读取 SkillNet 的 {0}：{1}。请修复 JSON，或先备份该文件再移出此目录并重新配置。": "Could not read {0}: {1}. Fix the JSON or back up the file, move it out of this folder and configure SkillNet again.",
+    "任务编号无效。": "Invalid job ID.",
+    "原作业结果引用无效，已保留原记录。": "The reference to the previous result is invalid. The original record was kept.",
+    "结果文件无法读取，其他作业不受影响。": "Could not read this result file. Other jobs are unaffected.",
+    "请填写技能库的绝对路径。": "Enter the full library path.",
+    "已有同名技能库，请换一个名称。": "That library name is already taken. Choose another name.",
+    "请选择个人技能库或独立技能库。": "Choose your personal library or an independent library.",
+    "请选择在 SkillNet 新建的技能库。": "Choose a library created in SkillNet.",
+    "请先在 SkillNet 面板连接这个技能库。": "Connect this library in the SkillNet panel first.",
+    "{0}：{1}。请重新连接。": "{0}: {1}. Reconnect the library.",
+    "技能库 ID": "Library ID",
+    "已连接的技能库目录均不可用，请在技能库面板重新连接。": "No connected library folders are available. Reconnect them in the library panel.",
+    任务路由: "Task routing",
+    "DSH 已重启或作业已退出，这个任务已中断。请重新运行。": "DSH restarted or the job stopped. Run it again.",
+    技能标识: "Skill ID",
+    "未知的作业类型。": "Unknown job type.",
+    "当前未启用暂存包评估。": "Evaluation of staged packages is disabled.",
+    "这个建图任务没有可重试的候选。": "This build has no candidate pairs to retry.",
+    "图谱已有更新，请查看最新建图结果。": "The graph changed. Check the latest build.",
+    "请选择自动、仅使用模型或向量检索模式。": "Choose automatic, model-only or vector retrieval.",
+    "技能库中还没有可用技能。": "This library has no available skills.",
+    "请选择需求、轨迹、当前对话或 GitHub 来源。": "Choose a task description, task log, chat or GitHub repository.",
+    内容: "Content",
+    "请填写 GitHub 仓库地址。": "Enter a GitHub repository URL.",
+    "最多分析文件数应为 1 至 200。": "Set the file limit between 1 and 200.",
+    "这个技能不在当前库中。": "This skill is not in the current library.",
+    "评估期间技能包已改变，请重新评估。": "The package changed during evaluation. Evaluate it again.",
+    "请选择未评估的技能或全部技能。": "Choose unevaluated skills or all skills.",
+    "请选择本库已结束的批量评估作业。": "Choose a batch evaluation that has finished in this library.",
+    "这批评估没有可重试的失败项。": "There are no failed evaluations to retry in this batch.",
+    "无法确认该批次使用的 DSH 模型。": "Could not confirm the DSH model used for this batch.",
+    "这个技能库还没有可评估的技能。": "There are no skills to evaluate in this library.",
+    "这个技能库已有批量评估作业在运行。": "A batch evaluation is already running in this library.",
+    "这个技能已不在当前库中。": "This skill is no longer in the current library.",
+    "作业已取消。": "Job canceled.",
+    "SkillNet 无法保存本次建图的中间进度。": "SkillNet could not save progress for this build.",
+    "{0}执行超时，已完成的缓存与已有图谱保留。": "{0} timed out. The cache and existing graph were kept.",
+    "请选择已完成的创建作业。": "Choose a completed creation job.",
+    "草稿不存在。": "This draft no longer exists.",
+    "还没有准备好的固定复核小样本。": "No fixed review sample is ready yet.",
+    "请在支持 High 和 Off 的 DSH 模型对话里运行小样本。": "Run the sample in a DSH chat with a model that supports both High and Off.",
+    "该技能库已有建图或复核小样本作业在运行。": "This library is already building a graph or reviewing a sample.",
+    "SkillNet 关系复核小样本": "SkillNet relationship review sample",
+    "复核小样本已取消。": "Sample review canceled.",
+    "已从 SkillNet 面板取消": "Canceled from the SkillNet panel",
+    "{0}不能为空或超过长度限制。": "{0} cannot be empty or exceed the length limit.",
+    "向量索引缺少部分技能画像，请在面板更新图谱后重新路由。": "The index is missing skill profiles. Update the graph in the panel and retry routing.",
+    "配置必须是对象。": "Configuration must be an object.",
+    "未知的配置字段。": "Unknown configuration field.",
+    "配置值过长。": "The configuration value is too long.",
+    "enabled 必须是布尔值。": "Set enabled to true or false.",
+    "所选检查项无效。": "Invalid diagnostic check.",
+    "仅向量连接测试支持临时配置。": "Temporary settings are only available for embedding connection tests.",
+    "本次图谱暂未更新。": "The graph has not been updated.",
+    "建图对话标识无效。": "Invalid graph-building chat ID.",
+    "这个对话没有绑定建图任务，请从技能库点击建图。": "This chat has no graph build. Start one from your library.",
+    "对话建图使用 DSH 模型，请先选择 DSH 模型。": "Select a DSH model to build the graph in a chat.",
+    "DSH 未创建新的建图对话。": "DSH did not create a graph-building chat.",
+    "新建图对话尚未就绪。": "The new graph-building chat is not ready yet.",
+    "技能库连接已改变，请重新点击建图。": "The library connection changed. Start a new build.",
+    "模型已改变，请恢复原模型继续，或新开建图对话。": "The model changed. Switch back to the original model to resume, or start a new graph-building chat.",
+    "这个技能库正在建图。": "A build is already running in this library.",
+    "图谱已更新。分析了 {0} 个技能，得到 {1} 条关系。": "Graph updated. Analyzed {0} skills and found {1} relationships.",
+    "请从技能库打开建图对话。": "Open a graph-building chat from the library.",
+    "已接收建图请求。": "Graph build requested.",
+    用户暂停建图: "Build paused by user",
+    "请在建图对话中执行。": "Run this in the graph-building chat.",
+    "这个技能库正在处理另一个建图步骤，请稍后重试。": "Another build step is running in this library. Try again later.",
+    "建图已暂停。": "Graph build paused.",
+    "建图使用向量检索。": "Graph builds use vector retrieval.",
+    "技能路径不在当前库中或不是 SKILL.md 文件。": "The path must point to a SKILL.md file in this library.",
+    "技能库探索器未返回有效的选择结果。": "The library explorer returned an invalid selection.",
+    "已连接的库暂无可供选择的技能。": "No skills are available in the connected libraries.",
+    "目录范围过大，请指定参与匹配的技能库。": "The catalog is too large. Select the libraries to search.",
+    "探索器返回了无效的技能库选择。": "The explorer selected an invalid library.",
+    "跨库探索器返回了无效数量的技能。": "The cross-library explorer returned an invalid number of skills.",
+    "跨库探索器返回了重复、未知或缺少理由的技能。": "The cross-library results include duplicate or unknown skills, or missing reasons.",
+    未命名对话: "Untitled chat",
+    "请先选择要使用的 DSH 对话。": "Select a DSH chat first.",
+    "请先在 DSH 打开目标对话，然后刷新对话列表。": "Open the target chat in DSH and refresh the chat list.",
+    "请选择用户对话，不能选择内部模型作业。": "Select a user chat. Internal model jobs are unavailable.",
+    "请先在 DSH 选择可用模型，或在面板选择已有对话。": "Choose an available DSH model or select an existing chat in the panel.",
+    "{0}DSH 模型调用超时（{1} 秒），已停止本次调用。": "{0}The DSH model timed out after {1} s. The request was stopped.",
+    "此任务只允许读取候选 Wiki。": "This job can only read the candidate wiki.",
+    "模型作业超过步骤预算。": "The model reached its step limit.",
+    "请使用 Wiki 相对路径。": "Use a path relative to the wiki.",
+    "不能访问候选 Wiki 以外的文件。": "Only files in the candidate wiki are accessible.",
+    "超过 Wiki 读取预算。": "The wiki read limit was reached.",
+    "Wiki 文件不可读取或超过大小限制。": "The wiki file is unreadable or too large.",
+    "超过 Wiki 目录查看预算。": "The wiki directory listing limit was reached.",
+    "SkillNet 作业已取消": "SkillNet job canceled",
+    "DSH 模型 {0} 调用失败{1}：{2}": "DSH model {0} failed{1}: {2}",
+    "未收到模型回复。": "The model did not respond.",
+    "DSH 模型输出达到长度上限，结果被截断，请调整所选模型的输出上限后重试。": "The DSH response was truncated. Increase the model’s output limit and try again.",
+    "DSH 模型输出未完整结束（{0}）。": "The DSH response was incomplete ({0}).",
+    "DSH 模型任务已中断，未获得完整结果（{0}）。": "The DSH model job ended without a complete response ({0}).",
+    "DSH 模型任务已中断，未获得完整结果（{0}，没有助手回复）。": "The DSH model job ended with no assistant reply ({0}).",
+    "DSH 模型任务已中断，未获得完整结果（{0}，回复被中断）。": "The DSH model reply was interrupted ({0}).",
+    "DSH 模型任务已中断，未获得完整结果（缺少结束事件，没有助手回复）。": "The model job returned no completion event or assistant reply.",
+    "DSH 模型没有返回文本结果。": "The DSH model returned no text.",
+    "无法核验当前对话的技能作用域。": "Could not verify which skills are available in this chat.",
+    "当前对话中找不到此技能的原生定义。": "The native skill definition is unavailable in this chat.",
+    "当前对话命中的原生定义指向其他路径。": "The native definition in this chat points to a different path.",
+    "个人库同名技能未绑定到此次所选的来源。": "The skill with this name in your personal library comes from another source.",
+    "已安装副本与所选来源包版本不一致。": "The installed copy and the selected package have different versions.",
+    "未能核验当前对话的原生定义。": "Could not verify the native definition in this chat.",
+    "原生技能工具未成功返回完整指令。": "The native skill tool did not return the full instructions.",
+    "原生工具返回的资源目录与核验通过的包不一致。": "The native resource folder does not match the verified package.",
+    "技能库已改变，请重新运行路由。": "The library changed. Run routing again.",
+    "这个技能已不在当前库中，请刷新技能库。": "The skill is no longer in this library. Refresh the library.",
+    "该技能已在个人库。": "This skill is already in your personal library.",
+    "请先确认使用当前对话的模型。": "Confirm that you want to use the current chat model.",
+    "技能记录无效。": "Invalid skill record.",
+    "请选择 2 至 5 个不同的技能。": "Select 2 to 5 different skills.",
+    "技能列表已更新，请重新选择。": "The skill list changed. Select skills again.",
+    "技能「{0}」：{1}": "Skill “{0}”: {1}",
+    "路由结果已过期，请重新运行。": "This routing result expired. Run routing again.",
+    "自动路由已关闭，如需使用请在 SkillNet 面板开启。": "Turn on automatic routing in the SkillNet panel to use this feature.",
+    "请在当前 DSH 对话中调用技能路由。": "Use skill routing in the current DSH chat.",
+    "当前对话已有技能路由正在处理，请等它结束。": "Wait for the active routing request in this chat to finish.",
+    "无法保留来源包版本，使用这些技能前需要重新路由。": "Could not retain the source package version. Run routing again before using these skills.",
+    "跨库匹配从各库当前源码选择，请使用自动或仅使用模型。": "Cross-library matching uses current skill sources. Choose automatic or model-only retrieval.",
+    "技能库路径已改变，请重新路由。": "The library path changed. Run routing again.",
+    "已选技能源码已改变，请重新路由。": "The selected skill source changed. Run routing again.",
+    "指定参与库列表时，请使用跨库匹配。": "Use cross-library matching to specify participating libraries.",
+    "当前对话没有这份可继续的选择结果，请重新路由。": "This selection cannot be resumed in the current chat. Run routing again.",
+    "请等用户在本对话明确要求继续，再加载选中的技能。": "Wait for the user to ask to continue in this chat before loading the selected skills.",
+    "技能库路径已改变。": "The library path changed.",
+    "无法确认上次选择的技能来源，请重新路由。": "Could not verify the previous skill source. Run routing again.",
+    "上次选择的技能包已变化，请重新路由。": "The previously selected packages changed. Run routing again.",
+    "请选择已有技能结果的已完成路由。": "Choose a completed routing job with matched skills.",
+    "需安装到个人库。": "Install this skill in your personal library.",
+    "原缓存和恢复缓存均已损坏。请关闭建图作业后备份并移开损坏的缓存文件，现有图谱仍可保留。": "Both the original and recovery caches are corrupt. Stop graph building, then back up and move the damaged cache files. You can keep the current graph.",
+    "向量超出可用数值范围。": "Embedding values are out of range.",
+    "分析目录不能替换技能库或其上级目录。": "The analysis folder cannot replace the library or a parent folder.",
+    "{0} 项技能无法读取。请先修正这些技能，或通过面板查看建图诊断。": "Couldn’t read {0} skills. Fix them or open graph diagnostics in the panel.",
+    "该技能库中没有可用于建图的 SKILL.md。": "This library has no SKILL.md files suitable for building a graph.",
+    "已有更新的图谱发布，请新开建图对话；本次校验缓存保留。": "A newer graph is available. Start a new graph chat. Validated results are still cached.",
+    "技能库源码已改变，未发布图谱。请重新点击建图。": "The library changed. No graph was published. Select Build graph again.",
+    "跳过 {0} 项无法读取的技能": "Skipped {0} unreadable skills",
+    "复用 {0} 项画像": "Reused {0} profiles",
+    "模型或建图模式已改变。请恢复原设置继续，或新开建图对话。": "The model or graph mode changed. Restore the previous settings to continue, or start a new graph chat.",
+    "建图配置已改变，请重新点击建图；已校验缓存与已有图谱保留。": "Graph settings changed. Select Build graph again. The existing graph and validated results are safe.",
+    "技能库源码已改变，请重新点击建图；已校验缓存与已有图谱保留。": "The library changed. Select Build graph again. The existing graph and validated results are safe.",
+    "请先领取分析步骤。": "Get the next analysis step first.",
+    "步骤已过期，请重新领取当前步骤。": "This step expired. Request the current step again.",
+    删除: "Delete",
+    "待分析 {0} 项": "Pending analysis · {0}",
+    "文件不是可读的 {0} 文档。": "Couldn’t read this file as a {0} document.",
+    "无法提取文档文字，请检查格式或加密状态。": "Couldn’t extract text. Check the file format and whether the document is encrypted.",
+    "{0} 文档展开后过大。": "The expanded {0} document is too large.",
+    "向量服务未返回有效数据。": "The embedding service returned no valid data.",
+    "向量服务返回的序号与输入不一致。": "The embedding response indices do not match the inputs.",
+    "GitHub 读取技能包失败（{0}），请稍后重试。": "Couldn’t fetch the skill package from GitHub ({0}). Try again later.",
+    "GitHub 读取超时或连接失败，请稍后重试。": "The GitHub connection failed or timed out. Try again later.",
+    "GitHub API 暂时限流，未能读取技能包，请稍后重试。": "The GitHub API rate limit blocked the download. Try again later.",
+    "技能来源的路径或版本不存在（404）；私有仓库请检查访问权限。": "Source path or version not found (404). For private repositories, check your access.",
+    "GitHub 拒绝读取技能包（{0}），响应未表明是请求额度耗尽。": "GitHub denied access to the skill package ({0}). The response did not indicate a rate limit.",
+    "GitHub 重定向次数过多，已停止读取。": "Stopped the download after too many GitHub redirects.",
+    "技能来源列表无效。": "The list of skill sources is invalid.",
+    "GitHub 镜像返回的文件与仓库版本不匹配，未安装该技能。": "The mirror returned files that don’t match the repository version. The skill was not installed.",
+    "GitHub 镜像返回了网页，未安装该技能。": "The mirror returned a web page. The skill was not installed.",
+    "GitHub 返回了无法验证的重定向，已停止读取。": "Stopped the download because a GitHub redirect could not be verified.",
+    "同一版本的官方归档不可读取（{0}）。": "Couldn’t read the official archive for this version ({0}).",
+    "GitHub API 无法连接": "The GitHub API is unreachable",
+    "GitHub API 暂时限流": "The GitHub API rate limit has been reached",
+    "仓库归档超过 64 MiB，未解包或安装。": "The repository archive exceeds 64 MiB. Nothing was extracted or installed.",
+    "仓库归档的文件列表无效或过大。": "The repository archive’s file list is invalid or too large.",
+    "该版本的归档中不存在所选技能目录。": "The selected skill folder is missing from this version’s archive.",
+    "{0}，官方归档也无法连接，请稍后重试。": "{0}. The official archive is also unreachable. Try again later.",
+    "{0}，官方归档内容无效，请稍后重试。": "{0}. The official archive is invalid. Try again later.",
+    "{0}；官方归档读取也未完成：{1}": "{0}. Couldn’t read the official archive either. {1}",
+    "技能归档包含不支持的链接或特殊文件。": "The skill archive contains unsupported links or special files.",
+    "技能归档超过 20 MiB，未解包或安装。": "The skill archive exceeds 20 MiB. Nothing was extracted or installed.",
+    "分析模型配置已改变，请恢复原模型配置后重试。": "Analysis model settings changed. Restore the previous settings and try again.",
+    "技能源码已改变，请使用「更新图谱」。": "Skill sources changed. Select Update graph.",
+    "当前图谱的候选已全部复核。": "All candidates in this graph have been reviewed.",
+    旧图谱已保留: "The previous graph is safe",
+    没有可用于建图的技能: "No skills are available to build a graph",
+    "{0} 项技能无法读取，{1}。请修正后重新建图。{2}": "Couldn’t read {0} skills. {1}. Fix the affected skills and rebuild the graph. {2}",
+    "模型未正常结束（{0}）。": "The model stopped unexpectedly ({0}).",
+    "向量批次已停止。": "The embedding batch stopped.",
+    "向量请求超过总时限，请稍后重试。已完成的向量缓存保留。": "Embedding requests timed out. Try again later. Completed embeddings are still cached.",
+    "已有图谱指针无法读取。请备份并移开损坏的 CURRENT，再重新建图。": "Couldn’t read the graph pointer. Back up and move the damaged CURRENT file, then rebuild the graph.",
+    "已有更新的图谱发布，请重新建图。已校验缓存保留。": "A newer graph is available. Rebuild the graph. Validated results are still cached.",
+    "关系缓存已改变，请重新建图。已有图谱与已校验缓存保留。": "The relation cache changed. Rebuild the graph. The existing graph and validated results are safe.",
+    "建图数据库已损坏。请保留现有图谱，备份并检查缓存文件后重试。": "The graph database is corrupt. Keep the existing graph, back up and inspect the cache files, then try again.",
+    "模型请求超过总时限。": "The model request timed out.",
+    "单项技能文本超过所配置向量模型的输入限制。请缩短技能画像或选择支持更长输入的模型。": "A skill exceeds the embedding model’s input limit. Shorten its profile or choose a model with a longer context window.",
+    "请切回原语言继续建图。": "Switch back to the original language to resume building the graph.",
+    "提取画像：{0}": "Extract profile for {0}",
+    "向量服务返回的数据格式无效，请检查向量模型配置。": "Invalid embedding response. Check the embedding model settings.",
+    "向量服务在同一次建图中返回了不同维度。请固定向量模型和输出维度后重试。": "Embedding dimensions changed during the build. Use a single model and output dimension and try again.",
+    "未生成技能草稿，请检查输入与模型返回。": "No skill draft was generated. Check the input and model response.",
+    "部分草稿已生成，后续步骤失败。已保留生成的内容。": "The draft is incomplete. We kept the content generated before the error.",
+    "不支持的创建来源。": "Unsupported source for skill creation.",
+    "DSH 模型调用失败。": "The DSH model request failed.",
+    "DSH 模型通道已关闭。": "The DSH model connection closed.",
+    "请检查：{0}。": "Check {0}.",
+    "模型未返回文本。": "The model returned no text.",
+    "模型返回了空文本。": "The model returned empty text.",
+    "{0}.evidence 缺少有效引用，合法行号为 1..{1}。": "{0}.evidence needs a valid reference to a line between 1 and {1}.",
+    "（格式纠正 1/1）": "(format correction 1/1)",
+    "模型输出达到长度上限。请缩短说明，保留完整的 JSON 结构和必填字段。": "The model reached its output limit. Shorten the description and keep the complete JSON structure and required fields.",
+    "JSON 根对象": "JSON root object",
+    "复核剩余 {0} 对候选：{1}、{2}": "Review {0} remaining pairs · {1} and {2}",
+    "判断关系：{0}、{1}": "Assess relation between {0} and {1}",
+    "固定小样本对应的图谱已更新，请重新准备样本。": "The graph for this sample changed. Prepare a new sample.",
+    "固定小样本包含无效或重复的关系对。": "The sample contains invalid or duplicate relation pairs.",
+    "批量判断关系：{0}（{1} 个候选）": "Assess relations for {0} ({1} candidates)",
+    "模型输出达到长度上限。": "The model reached its output limit.",
+    "复核小样本需要 DSH 模型。": "Sample review requires a DSH model.",
+    "请求参数必须是 JSON 对象。": "Request parameters must be a JSON object.",
+    "这个进程仅支持 SkillNet 本地操作。": "This process supports local SkillNet operations only.",
+    "这个进程仅支持当前 DSH 模型的技能路由。": "This process only supports skill routing with the current DSH model."
   }
 };
+
+// locale/en.json with { type: 'json' }
+var en_default2 = {
+  meta: {
+    title: "SkillNet",
+    description: "Discover, install, and manage skills in DSH. Build relationship graphs, match skills to tasks, and create and evaluate skills."
+  },
+  ui: {
+    插件语言: "Plugin language",
+    "跟随 DSH": "Follow DSH",
+    中文: "Chinese",
+    英文: "English",
+    "只更改 SkillNet 界面和新任务的语言。": "Applies to SkillNet and new tasks only.",
+    "请选择有效的插件语言。": "Choose a valid plugin language.",
+    "未能保存插件语言，请重试。": "Could not save your language preference. Try again.",
+    关系复核小样本: "Reviewing a sample of relationships",
+    "未找到适合的技能。继续处理原任务，无需自动安装或重复路由。": "No skills matched. Continue the original task without installing skills or repeating the search.",
+    "名单已选定。直接向用户交付名单和理由，本轮不要再调用路由。用户在新消息要求执行时，可继续使用本次选择。": "Give the user the selected skills and your reasons. Do not run routing again this turn. If the user asks you to proceed in a new message, resume this selection.",
+    "技能指令已加载。请按指令与对应资源目录执行原任务，无需再次调用原生 skill 工具或为相同范围路由。": "The skill instructions are loaded. Follow them and use the corresponding resource folders to complete the original task. Do not call the native skill tool again or repeat routing for the same scope.",
+    "简要说明选中的技能、哪些未能加载以及原因。仅在可以安装时提示安装。本轮不要再路由。无需展示内部编号或路径。": "Summarize the selected skills, which failed to load and why. Suggest installation only if available. Do not repeat routing this turn or show internal IDs or paths.",
+    "简要说明哪些技能已加载、哪些还需要处理，再请用户在本对话说「继续」。本轮不要再路由。无需展示内部编号或路径。": "Summarize which skills loaded and which still need attention, then ask the user to say “continue” in this chat. Do not repeat routing this turn or show internal IDs or paths.",
+    "请用自然语言向用户确认要用的技能库。同名库可按需用路径区分。回复后等用户的新消息，再运行路由。": "Ask the user which library to use. If two libraries share a name, use their paths to distinguish them. Wait for a new user message before routing again.",
+    "，{0} 条关系": ", {0} relationships",
+    "，{0} 维": ", {0} dimensions",
+    "，初筛 {0} 秒": ", screening {0} s",
+    "，初筛排除 {0} 对": ", {0} pairs screened out",
+    "，关系复核": ", relationship review",
+    "，含脚本": ", includes scripts",
+    "，仅保留前 50,000 字符": ", limited to the first 50,000 characters",
+    "，然后重新打开 DSH。": ", then reopen DSH.",
+    "· 待评估": "· Pending",
+    "· 失败": "· Failed",
+    "· 跳过": "· Skipped",
+    "· 已评估": "· Evaluated",
+    "· 助手直接调用": "· Assistant invocation",
+    "· 最大 4 MB": "· Up to 4 MB",
+    "（仅显示前 200 项，可搜索筛选）": "(First 200 shown. Search to filter)",
+    "（虚拟环境）": "(virtual environment)",
+    "{0} / 分析结果": "{0} / Analysis",
+    "{0} 的 SKILL.md 源码": "SKILL.md source for {0}",
+    "{0} 个技能": "{0} skills",
+    "{0} 条关系": "{0} relationships",
+    "{0} 项": "{0} items",
+    "{0} 项匹配": "{0} matches",
+    "{0} 行": "{0} lines",
+    "{0}[{1}] 的证据行号无效。": "Invalid evidence line at {0}[{1}].",
+    "{0}{1} 项": "{0}{1} items",
+    "{0}包含无效场景。": "{0} contains an invalid scenario.",
+    "{0}包含无效字段。": "{0} contains an invalid field.",
+    "{0}缺少适用场景。": "{0} is missing scenarios.",
+    "{0}缺少证据行号。": "{0} is missing evidence lines.",
+    "{0}缺少字段列表。": "{0} is missing a field list.",
+    "{0}缺失。": "{0} is missing.",
+    "{0}缺失或不是文本。": "{0} must contain text.",
+    "{0}正常（{1} ms{2}）": "{0} available ({1} ms{2})",
+    "」 · 目标对话「": "” · Destination “",
+    "」建图或更新图谱。": "” to build or update the graph.",
+    安全性: "Safety",
+    安装: "Install",
+    安装到: "Install in",
+    "安装未完成，请查看进度后重试。": "Installation did not complete. Review the log and retry.",
+    安装依赖: "Install dependencies",
+    按分类浏览: "Browse category",
+    按任务匹配: "Match a task",
+    包版本: "Package version",
+    包含编码文本: "Contains encoded text",
+    包含不可见控制字符: "Contains invisible control characters",
+    包含仿造的对话角色标记: "Contains a forged conversation role",
+    包含仿造的评估区段标记: "Contains a forged evaluation section marker",
+    保存: "Save",
+    保存修改: "Save changes",
+    本次仅复核: "Reviewed only",
+    本地技能: "Local skills",
+    "本页暂无可用技能，可继续查看下一页。": "No available skills on this page. Try the next page.",
+    "本页暂无技能，可返回上一页。": "No skills on this page. Return to the previous page.",
+    编辑: "Edit",
+    "编辑 SKILL.md": "Edit SKILL.md",
+    补齐画像: "Complete profiles",
+    仓库链接: "Repository link",
+    测试连接: "Test connection",
+    "插件后端仍是旧版。请在当前任务结束后重启 DSH，再打开 SkillNet。": "Restart DSH after active tasks finish to load the updated SkillNet backend.",
+    查看: "View",
+    "查看 {0} 的源码第 {1} 行": "View source line {1} in {0}",
+    查看草稿: "View draft",
+    查看关系图: "View graph",
+    "查看技能：{0}": "View skill {0}",
+    查看日志: "View log",
+    查看详情: "View details",
+    查看已安装: "View installed",
+    查看原始数据: "View raw data",
+    "查看源码第 {0} 行": "View source line {0}",
+    查看逐项结果: "View individual results",
+    查看最新记录: "View latest",
+    产出: "Outputs",
+    尝试覆盖先前指令: "Attempts to override earlier instructions",
+    常用技能: "Frequently used",
+    场景: "Scenario",
+    成本意识: "Cost awareness",
+    "处疑似提示注入。": "possible injection findings.",
+    创建: "Create",
+    创建技能: "Create a skill",
+    创建来源: "Source",
+    创建内容: "Skill content",
+    "此技能在目标对话中不可用。": "This skill is unavailable in the selected chat.",
+    "此技能暂时不能添加到当前对话。": "This skill cannot be added to this chat right now.",
+    "此技能暂时无法添加到目标对话。": "This skill cannot be added to the selected chat right now.",
+    次: "times",
+    从对话创建技能: "Create skill from chat",
+    "从上方选择已连接的技能目录，或在“管理”中连接 DSH 个人技能库及其他目录。": "Choose a connected library or connect a directory under Manage.",
+    打开技能库: "Open library",
+    待更新: "Needs update",
+    待评估: "Pending",
+    当前版本: "Current version",
+    当前分析目录: "Current analysis directory",
+    "当前技能包与原仓库一致。": "The package matches the repository.",
+    当前技能操作: "Skill actions",
+    当前目录: "Current directory",
+    当前生效路径: "Effective path",
+    当前数据源: "Current data source",
+    导入图谱: "Import graph",
+    "的安全性、完整性、可执行性、可维护性和成本意识。": "for safety, completeness, executability, maintainability and cost awareness.",
+    "第 {0} / {1} 页": "Page {0} of {1}",
+    "第 {0} 页": "Page {0}",
+    点击关系查看场景与证据: "Select a relationship to see scenarios and evidence.",
+    点击节点或连线查看详情: "Select a node or edge for details.",
+    独立技能库: "Separate library",
+    "建图、创建与评估": "Graph building, creation, and evaluation",
+    自定义分析模型: "Custom analysis model",
+    分析模型接口: "Analysis model endpoint",
+    "分析模型接口正常（{0} ms）": "Analysis model endpoint available ({0} ms)",
+    "读取 GitHub 技能包失败（{0}），请稍后重试。": "GitHub package read failed ({0}). Try again later.",
+    "读取安装记录失败。": "Could not read installation records.",
+    "读取技能包超时或连接失败，请检查网络后重试。": "Check your connection and retry reading the package.",
+    断开技能库: "Disconnect library",
+    对: "pairs",
+    对候选: "candidate pairs",
+    "对候选。": "candidate pairs.",
+    对候选未能判断: "pairs pending",
+    对话内容: "Conversation content",
+    多选: "Multi-select",
+    二进制文件: "Binary file",
+    发现: "Discover",
+    "发现 {0} 处疑似提示注入。": "Found {0} possible injection issues.",
+    返回: "Back",
+    "访问受限。": "Access restricted.",
+    放大: "Zoom in",
+    放大阅读: "Expand source",
+    "放大阅读 SKILL.md 源码": "Expand SKILL.md source",
+    分类: "Category",
+    分析结果不可用: "Analysis unavailable",
+    "分析快照格式不正确。": "Invalid snapshot format.",
+    分析目录: "Analysis directory",
+    分析目录的绝对路径: "Absolute analysis directory path",
+    "分析时的 SKILL.md": "Analyzed SKILL.md",
+    "服务返回错误。": "The service returned an error.",
+    复核: "Review",
+    复制: "Copy",
+    复制路径: "Copy path",
+    "复制失败，请重试": "Copy failed. Try again",
+    "复制失败，重试": "Retry copy",
+    "该技能库已断开。请在管理中重新连接。": "Reconnect this library under Manage.",
+    高级: "Advanced",
+    个技能: "skills",
+    "个技能 · 已建图": "skills · Graphed",
+    个技能文件无法读取: "skill files could not be read",
+    "个相邻技能，全部关系见列表": "neighbors. View all relationships in the list",
+    更多记录: "More history",
+    更多选项: "More options",
+    更改: "Change",
+    更换文档: "Replace document",
+    "更新 {0}": "Update {0}",
+    更新图谱: "Update graph",
+    工具: "Tools",
+    共: "Total",
+    "共 {0} 个技能 · 已建图 {1} · 已评估 {2}": "Skills: {0} · In graph: {1} · Evaluated: {2}",
+    关闭: "Close",
+    "关闭（Esc）": "Close (Esc)",
+    "关闭{0}": "Close {0}",
+    关闭错误提示: "Dismiss error",
+    关闭模型设置: "Close model settings",
+    关闭目录管理: "Close library management",
+    关闭源码阅读窗口: "Close source viewer",
+    关键词: "Keyword",
+    关系类型: "Type",
+    关系视图: "Relationships",
+    "关系条件必须是文本。": "Relationship conditions must be text.",
+    关系详情: "Relationship details",
+    管理: "Manage",
+    还有: "Remaining",
+    "耗时 ·": "Duration ·",
+    画像: "Profiles",
+    恢复: "Restore",
+    基于此技能创建: "Create from this skill",
+    技能包内容: "Package contents",
+    技能包文件: "Package files",
+    技能分类: "Skill category",
+    "技能关系图，当前技能：{0}": "Skill graph, selected skill {0}",
+    技能画像: "Skill profile",
+    技能库: "Library",
+    "技能库「{0}」": "Library “{0}”",
+    "技能库返回的数据格式不正确。": "The library returned invalid data.",
+    "读取技能库超时，请重试。": "Reading the library timed out. Try again.",
+    "技能包返回的数据格式不正确。": "The skill package returned invalid data.",
+    "缺少技能包校验结果，无法安装。": "The package has no validation result and cannot be installed.",
+    "正在读取文件…": "Reading the file…",
+    "找不到创建任务，可重新生成。": "The creation task could not be found. You can generate it again.",
+    "SkillNet 无法显示此页面。": "SkillNet could not display this page.",
+    "无法读取模型列表。": "Could not load the model list.",
+    "目录服务返回的数据格式不正确。": "The catalog service returned invalid data.",
+    "已跳过 {0} 个无法读取的技能，图谱不完整。": "Skipped {0} unreadable skills. The graph is incomplete.",
+    查看跳过的技能: "View skipped skills",
+    技能库名称: "Library name",
+    "技能库刷新失败：{0}": "Library refresh failed ({0})",
+    "技能来源路径或版本不存在（404），请检查仓库中的技能文件。": "Source path or revision missing (404). Check the repository.",
+    技能列表: "Skills",
+    "技能名称必须与技能目录名一致。": "The skill name must match its directory.",
+    "技能名称应为 1 至 64 个小写字母或数字，可用单个连字符分隔。": "Use 1–64 lowercase letters or digits, with single hyphens between words.",
+    技能目录: "Skill directory",
+    技能目录的绝对路径: "Absolute skill directory path",
+    技能目录路径: "Skill directory path",
+    技能匹配: "Skill matching",
+    技能评估结果: "Evaluation report",
+    技能详情: "Skill details",
+    技能与关系: "Skills and relationships",
+    "加载中…": "Loading…",
+    检查更新: "Check for updates",
+    检查技能库并启动后台建图: "Check library and start a graph build",
+    检查网络与配额: "Check network and quota",
+    "检查未完成，请检查设置后重试。": "Check the settings and try again.",
+    "检查未完成，请稍后重试。": "Check did not complete. Try again later.",
+    "检查未完成。": "Check did not complete.",
+    检索方式: "Search mode",
+    建图: "Build graph",
+    "建图对话正在提交消息，请稍后重试。": "The graph conversation is sending a message. Try again shortly.",
+    建图记录: "Build history",
+    建图模式: "Graph mode",
+    "建图失败。详情见建图记录。": "Graph build failed. See the build history.",
+    "建图已取消。": "Graph build cancelled.",
+    建图中: "Building graph",
+    将评估技能: "Evaluate",
+    脚本包含网络写入请求: "Script makes a network write request",
+    脚本读取可能含凭据的内容: "Script reads possible credential material",
+    脚本执行解码后的内容: "Script executes decoded content",
+    较弱: "Poor",
+    接口地址: "Endpoint URL",
+    "接口未返回文本。": "The endpoint returned no text.",
+    "接口未返回向量。": "The endpoint returned no embedding.",
+    "结构提示（": "Validation notes (",
+    结构校验未通过: "Validation failed",
+    仅使用模型: "Model only",
+    "仅显示前 256 KiB。": "Showing the first 256 KiB.",
+    "仅支持 GraphSnapshot v1 格式的分析快照。": "GraphSnapshot v1 is required.",
+    "近 30 天": "Last 30 days",
+    "近 30 天 {0} 次": "{0} uses in the last 30 days",
+    进行中: "In progress",
+    开始批量评估: "Start batch evaluation",
+    开始评估: "Start evaluation",
+    可维护性: "Maintainability",
+    可选: "Optional",
+    可用: "Available",
+    "可在「": "Under “",
+    可执行性: "Executability",
+    可组合: "Works with",
+    空技能库: "Empty library",
+    "快照缺少技能或关系数组。": "The snapshot is missing skills or relationships.",
+    "快照缺少模型元数据。": "The snapshot is missing model metadata.",
+    "快照已打开，但未能保存到浏览记录。": "Snapshot opened. The browsing history could not be saved.",
+    "快照中存在重复的技能标识。": "The snapshot contains duplicate skill IDs.",
+    "快照中没有技能。": "The snapshot contains no skills.",
+    来源仓库: "Source repository",
+    来源仓库星标: "Repository stars",
+    来源对话: "Source chat",
+    "来源技能库「": "Source library “",
+    来源技能证据: "Source evidence",
+    "历史结果 · 版本未记录": "Past result · Version unknown",
+    "例如：论文工具": "Example: Research tools",
+    "连接 DSH 个人技能库": "Connect DSH personal library",
+    "连接超时。": "Connection timed out.",
+    连接分析目录: "Connect analysis directory",
+    连接技能库: "Connect library",
+    连接已有目录: "Connect existing directory",
+    良好: "Good",
+    两跳: "Two hops",
+    列表: "List",
+    浏览技能: "Browse skills",
+    浏览技能包: "Browse skill package",
+    "没有匹配的本地技能。": "No matching local skills.",
+    "没有匹配的关系。": "No matching relationships.",
+    "没有匹配的技能。": "No matching skills.",
+    没有匹配的选项: "No matching options",
+    "每个仓库最多显示 2 项": "Show up to two per repository",
+    描述: "Description",
+    "描述超过 500 字符": "Description exceeds 500 characters",
+    描述任务: "Describe the task",
+    描述希望完成的任务: "Describe what you want to do",
+    秒: "s",
+    "秒，向量与候选": "s, vectors and candidates",
+    "秒。": "s.",
+    模型: "Model",
+    模型分析: "Model analysis",
+    "默认使用 DSH 当前模型。需要独立接口、向量检索或自定义下载服务时，可在这里配置。": "SkillNet uses the current DSH model by default. Configure separate APIs, embeddings or download services here.",
+    目标对话: "Destination chat",
+    "目标对话正在提交消息，请稍后再添加技能。": "The destination chat is sending a message. Try again shortly.",
+    "目标对话正在提交消息，请稍后再添加任务。": "The destination chat is sending a message. Try again shortly.",
+    目标技能证据: "Target evidence",
+    目录服务: "Catalog",
+    "目录服务正常（{0} ms）": "Catalog available ({0} ms)",
+    目录管理: "Manage library",
+    能力概述: "Capability",
+    匿名: "anonymous",
+    排序: "Sort",
+    "配置向量模型后使用 SkillNet SDK 建图。": "Set up an embedding model for SDK graph analysis.",
+    批量评估: "Batch evaluation",
+    批量评估结果: "Batch results",
+    "匹配会调用当前对话的模型。": "Matching uses the current chat model.",
+    匹配技能: "Match skills",
+    "匹配中…": "Matching…",
+    评估: "Evaluate",
+    评估草稿: "Evaluate draft",
+    评估范围: "Evaluation scope",
+    评估技能: "Evaluate skill",
+    "评估中…": "Evaluating…",
+    前置条件: "Prerequisites",
+    清除: "Clear",
+    清除已保存的密钥: "Remove saved key",
+    清华镜像: "Tsinghua mirror",
+    清空任务: "Clear task",
+    清空搜索: "Clear search",
+    "请关闭其他 SkillNet 页面后重试。": "Close other SkillNet pages and try again.",
+    "请基于以下技能创建一个新版本，保留核心步骤，并按下列要求调整。\n\n我的要求：\n\n原技能：": "Create a new version of this skill. Keep its core steps and make the requested changes.\n\nRequested changes:\n\nOriginal skill:",
+    "请基于以下技能创建一个新版本，保留核心步骤，并按下列要求调整。\n\n我的要求：\n\n原技能：\n{0}": "Create a new version of this skill. Keep its core steps and make the requested changes.\n\nRequested changes:\n\nOriginal skill:\n{0}",
+    "请继续使用上次选中的技能执行任务（skillnet_route_continue，resumeId: {0}）。": "Continue with the selected skills (skillnet_route_continue, resumeId: {0}).",
+    "请继续修改以下技能草稿。": "Continue editing the following skill draft.",
+    "请求过多，请稍后重试。": "Too many requests. Try again later.",
+    "请输入分析目录路径。": "Enter an analysis directory path.",
+    "请输入技能目录路径。": "Enter a skill directory path.",
+    "请先保存完整的接口设置。": "Save all connection settings first.",
+    "请先确认安装依赖。": "Confirm dependency installation first.",
+    "请先选择本地技能库。": "Select a local library first.",
+    "请先在 DSH 新建或打开一个对话。": "Create or open a chat in DSH first.",
+    请选择: "Choose an option",
+    请选择技能库: "Select a library",
+    请选择技能目录: "Select a skill directory",
+    "请选择可用的镜像。": "Choose a package index.",
+    请选择来源对话: "Select a source chat",
+    请选择已打开的对话: "Select an open chat",
+    取消: "Cancel",
+    取消安装: "Cancel installation",
+    取消评估: "Cancel evaluation",
+    取消中: "Cancelling",
+    全部: "All",
+    全部技能: "All skills",
+    确认安装: "Confirm installation",
+    确认卸载: "Confirm uninstall",
+    "认证失败，请检查已保存的密钥。": "Authentication failed. Check the saved key.",
+    任务: "Task",
+    任务记录: "Task log",
+    任务匹配: "Task matching",
+    "仍可浏览当前技能文件。": "Current skill files are available.",
+    筛选: "Filters",
+    筛选本地技能: "Filter local skills",
+    上一页: "Previous",
+    尚未建图: "Graph unavailable",
+    尚未连接技能目录: "No connected skill library",
+    设置: "Settings",
+    生成的草稿: "Generated drafts",
+    生成技能草稿: "Generate skill draft",
+    失败: "Failed",
+    失败详情: "Failure details",
+    使用: "Use",
+    使用场景: "Use cases",
+    使用此技能: "Use this skill",
+    使用模型: "Model",
+    使用默认分析目录: "Use the default analysis directory",
+    使用情况: "Usage",
+    "使用所选 DSH 模型和本地关键词筛选。": "Uses the selected DSH model and local keyword filtering.",
+    试图指定评估结果: "Attempts to dictate the evaluation",
+    适用场景: "When to use",
+    "收起 {0} 的其余项": "Hide other results from {0}",
+    "手动指定 Python": "Specify Python manually",
+    受限: "Restricted",
+    输出: "Outputs",
+    输入: "Inputs",
+    数据概况: "Data summary",
+    刷新: "Refresh",
+    刷新对话: "Refresh chats",
+    刷新技能库: "Refresh library",
+    说明: "Instructions",
+    搜索: "Search",
+    搜索关系: "Search relationships",
+    搜索技能: "Search skills",
+    "搜索技能、场景或关系说明": "Search relationships",
+    输入技能名称或关键词: "Enter a skill name or keyword",
+    描述你想完成的任务: "Describe the task you want to accomplish",
+    "请选择关键词或语义检索方式。": "Choose keyword or semantic search.",
+    "星标和最近更新排序仅适用于关键词检索。": "Sorting by stars or recent updates is only available for keyword search.",
+    搜索技能库: "Search library",
+    搜索结果: "Search results",
+    搜索名称或描述: "Search skills",
+    搜索名称或能力: "Search skills",
+    缩小: "Zoom out",
+    "所选 DSH 对话": "Selected DSH chat",
+    "所选 DSH 对话的模型": "Model from the selected DSH chat",
+    提前: "Move earlier",
+    添加到草稿: "Add to draft",
+    添加到对话: "Add to conversation",
+    添加到对话草稿: "Add to chat draft",
+    条关系: "relationships",
+    图谱视角: "Graph view controls",
+    "图谱已发布 ·": "Graph published ·",
+    "图谱已更新。": "Graph updated.",
+    "图谱已是最新。": "The graph is up to date.",
+    图谱组件: "Graph dependencies",
+    "推荐 {0} 项技能": "Skills recommended: {0}",
+    拖入文档或从本机选择: "Drop a document or choose a file",
+    完整性: "Completeness",
+    未安装: "Not installed",
+    未分析: "Not analyzed",
+    未记录: "Unknown",
+    "未检测到 Python": "Python was not detected",
+    "未能连接新建的技能库。": "Could not connect the new library.",
+    "未能扫描整个技能包。": "Some files could not be scanned.",
+    未找到匹配的技能: "No matching skills",
+    "未找到匹配的技能。": "No matching skills.",
+    "未找到适合该任务的技能。": "No skills match this task.",
+    文档: "Document",
+    "文档须在 4 MB 以内。": "The document must be 4 MB or smaller.",
+    "文件（{0}，含脚本）": "Files ({0}, includes scripts)",
+    "文件（{0}）": "Files ({0})",
+    "文件（{0}{1}）": "Files ({0}{1})",
+    "文件大小不能超过 20 MB。": "The file must be 20 MB or smaller.",
+    我的技能库: "My library",
+    "无法保存浏览记录，请重试。": "Could not save browsing history. Try again.",
+    "无法读取本地技能库。": "Could not read the local library.",
+    "无法恢复上次打开的技能库。": "Could not reopen the last library.",
+    "无法加载分析结果：": "Could not load analysis",
+    "无法加载技能库。": "Could not load the library.",
+    "无法解析图谱文件，请选择有效的 JSON 文件。": "Could not read the graph. Choose a valid JSON file.",
+    "无法连接 SkillNet 插件后端。": "Could not connect to the SkillNet plugin.",
+    "无法连接 SkillNet 后端。": "Could not connect to SkillNet.",
+    "无法连接，请检查地址和网络。": "Check the address and network connection.",
+    "无法启动建图。详情见建图记录。": "Could not start the graph build. See the build history.",
+    下一页: "Next",
+    下载: "Download",
+    下载源: "Package index",
+    相关度: "Relevance",
+    相似: "Similar",
+    相似技能: "Similar skills",
+    向量检索: "Vector search",
+    向量接口: "Embedding endpoint",
+    "向量接口正常（{0} ms，{1} 维）": "Embedding endpoint available ({0} ms, {1} dimensions)",
+    向量模型: "Embedding model",
+    "项 · 已评估": "items · Evaluated",
+    "项）": "items)",
+    项画像待补: "profiles pending",
+    项技能: "skills",
+    项可组合关系: "composable relationships",
+    项目技能库: "Project library",
+    "项尚未分析，": "not analyzed,",
+    项相似关系: "similar relationships",
+    "项已修改，": "modified,",
+    "项已移除。点击“更新图谱”纳入变化。": "removed. Select Update graph to include the changes.",
+    卸载: "Uninstall",
+    "卸载 {0}": "Uninstall {0}",
+    "卸载后可在「已移除技能」中恢复。": "You can restore it under Removed skills.",
+    新建技能库: "New library",
+    新增: "Added",
+    星标: "Stars",
+    行: "lines",
+    修改: "Edit",
+    修改说明: "Requested changes",
+    需查看源码以判断: "Review the source to verify",
+    "需要安装 SkillNet Python 依赖。": "Install the SkillNet Python dependencies.",
+    "需要配置向量模型。": "An embedding model is required.",
+    "选择 2 至 5 个技能。": "Select two to five skills.",
+    "选择 graph.json 图谱文件": "Choose a graph.json file",
+    "选择 SkillNet 技能": "Choose SkillNet skills",
+    选择安装位置: "Choose install location",
+    选择方式: "Selection mode",
+    选择技能目录: "Choose skill directory",
+    选择文档: "Choose document",
+    选择文件: "Choose file",
+    要求向用户隐瞒信息: "Asks to conceal information",
+    一般: "Average",
+    一起添加到对话: "Add both to chat",
+    一跳: "One hop",
+    依赖状态: "Dependency status",
+    移除: "Removed",
+    移除快照: "Remove snapshot",
+    移后: "Move later",
+    已安装: "Installed",
+    "已安装到「{0}」。": "Installed in {0}.",
+    "已安装到个人技能库。": "Installed in the personal library.",
+    已安装于: "Installed in",
+    "已保存。": "Saved.",
+    已导入图谱: "Imported graph",
+    已读取: "Read",
+    "已断开当前连接，但未能保存更改，重新打开后可能仍会显示。": "Disconnected for this session. The library may reappear because the change could not be saved.",
+    已复制: "Copied",
+    已复制路径: "Path copied",
+    "已恢复 {0}。": "Restored {0}.",
+    已加载: "Loaded",
+    "此技能不允许这种调用。": "This skill does not allow this type of invocation.",
+    "无法读取所选技能包的 SKILL.md 文件，或文件超过大小限制。": "The selected SKILL.md could not be read or exceeds the size limit.",
+    "已加载 {0} 项技能": "Skills loaded: {0}",
+    已就绪: "Ready",
+    已评估: "Evaluated",
+    已取消: "Cancelled",
+    "已取消安装。": "Installation cancelled.",
+    "已识别，当前预设禁用调用": "Recognized and disabled by the current preset",
+    已完成: "Completed",
+    "已卸载 {0}。可在「管理」的「已移除技能」中恢复。": "Uninstalled {0}. Restore it under Manage → Removed skills.",
+    "已移除当前快照，但未能保存更改，重新打开后可能仍会显示。": "Snapshot removed for this session. It may reappear because the change could not be saved.",
+    已移除技能: "Removed skills",
+    "已有图谱保留：": "Existing graph kept",
+    有文件未能检查: "Some files could not be checked",
+    语义: "Semantic",
+    预览并安装到个人技能库: "Preview and install in personal library",
+    源码: "Source",
+    约束: "Constraints",
+    "在 DSH 对话中使用": "Use in a DSH conversation",
+    在对话中继续修改: "Continue editing in chat",
+    在关系图中查看: "Show on graph",
+    "在含 SkillNet {0} 的 Python 环境中，将解释器路径设为": "To use an environment with SkillNet {0}, set the interpreter path in",
+    "暂时无法读取安装进度，正在重试。": "Retrying the installation status.",
+    "暂时无法读取评估结果，正在重试。": "Retrying the evaluation result.",
+    "暂时无法添加到目标对话。": "Could not add to the selected chat.",
+    "暂无符合条件的技能。": "No skills meet the criteria.",
+    暂无关联的技能: "Unrelated skills",
+    "暂无建图记录。": "No graph builds yet.",
+    "暂无相似关系。": "No similar skills found.",
+    暂无已识别关系: "No relationships found",
+    "暂无已移除技能。": "No removed skills.",
+    "粘贴一次任务的目标、关键步骤和最终结果。": "Paste the goal, key steps and outcome of a task.",
+    "展开 {0} 的其余 {1} 项": "Show {1} more from {0}",
+    "找到 {0} 项技能": "Matching skills: {0}",
+    "正在安装依赖…": "Installing dependencies…",
+    "正在保存…": "Saving…",
+    "正在处理…": "Working…",
+    "正在创建 Python 虚拟环境…": "Creating a Python environment…",
+    "正在创建…": "Creating…",
+    "正在打开…": "Opening…",
+    "正在读取…": "Loading…",
+    "正在读取安装记录…": "Loading installed skills…",
+    "正在读取对话…": "Loading chats…",
+    "正在读取对话列表…": "Loading chat list…",
+    "正在读取技能包…": "Loading package…",
+    "正在读取技能库…": "Loading library…",
+    "正在读取设置…": "Loading settings…",
+    "正在读取使用情况…": "Loading usage…",
+    "正在更新…": "Updating…",
+    "正在检查…": "Checking…",
+    "正在评估…": "Evaluating…",
+    "正在取消…": "Cancelling…",
+    "正在生成…": "Generating…",
+    "正在提取文字…": "Extracting text…",
+    "正在添加…": "Adding…",
+    "正在显示匹配结果（": "Showing matches (",
+    "正在显示匹配结果（{0} 项）": "Showing {0} matches",
+    "正在卸载…": "Uninstalling…",
+    质量评估: "Quality evaluation",
+    重试: "Retry",
+    重试这: "Retry these",
+    重新安装: "Retry installation",
+    重新读取: "Reload",
+    重新检查: "Check again",
+    重新评估全部技能: "Evaluate all skills again",
+    重置: "Reset",
+    "准备 Python 环境": "Set up Python",
+    字符: "characters",
+    自定义分析目录: "Custom analysis directory",
+    自动: "Auto",
+    "自动（优先向量）": "Auto (prefer vectors)",
+    最低星标: "Minimum stars",
+    最多: "Up to",
+    最多分析文件数: "Maximum files to analyze",
+    "最多显示 60 个技能": "Showing up to 60 skills",
+    "最多支持 5,000 项技能和 20,000 条关系，请导入较小的文件。": "Choose a file with at most 5,000 skills and 20,000 relationships.",
+    最近: "Recent",
+    "作业耗时 {0} 秒": "Job took {0} s",
+    作业结果: "Job result",
+    "API 密钥": "API key",
+    "Claude 探索器": "Claude explorer",
+    "Codex 探索器": "Codex explorer",
+    "兼容 DeepSeek Messages API。": "Compatible with the DeepSeek Messages API.",
+    "DSH 对话": "DSH conversation",
+    "DSH 个人技能库": "DSH personal library",
+    "DSH 可调用": "Available in DSH",
+    "DSH 默认模型": "DSH default model",
+    "DSH 默认模型{0}": "DSH default model{0}",
+    "DSH 目录中的技能描述只显示前 500 个字符。": "The DSH catalog shows only the first 500 characters of a skill description.",
+    "DSH 尚未识别": "Not yet recognized by DSH",
+    "DSH 探索器": "DSH explorer",
+    "GitHub {0}配额 {1} / {2}": "GitHub {0}quota {1} / {2}",
+    "GitHub 仓库": "GitHub repository",
+    "GitHub 匿名配额 {0} / {1}": "GitHub anonymous quota {0} / {1}",
+    "GitHub 配额 {0} / {1}": "GitHub quota {0} / {1}",
+    "GitHub 请求过于频繁，请稍后重试。": "Too many GitHub requests. Try again later.",
+    "GitHub 下载镜像": "GitHub download mirror",
+    "GitHub 暂时拒绝读取技能包（403）。请稍后重试；若持续失败，请检查仓库访问权限或 GitHub 请求额度。": "GitHub denied access (403). Retry or check repository access and API quota.",
+    "HTML 注释中包含指令": "Contains instructions in an HTML comment",
+    "Markdown、TXT、Word、PDF": "Markdown, TXT, Word, PDF",
+    "Markdown、TXT、Word、PPT、PDF": "Markdown, TXT, Word, PPT, PDF",
+    "兼容 OpenAI Chat Completions API。": "Compatible with the OpenAI Chat Completions API.",
+    "PyPI 官方源": "PyPI",
+    "Python {0} / SkillNet {1}（虚拟环境）": "Python {0} / SkillNet {1} (virtual environment)",
+    "Python 环境": "Python environment",
+    "Python 环境已就绪。": "Python is ready.",
+    "relations[{0}] 必须是对象。": "relations[{0}] must be an object.",
+    "relations[{0}] 不能将技能连接到自身。": "relations[{0}] connects a skill to itself.",
+    "relations[{0}] 的关系类型不受支持。": "relations[{0}] has an unsupported type.",
+    "relations[{0}] 缺少关系场景。": "relations[{0}] has no scenarios.",
+    "relations[{0}] 引用了不存在的技能。": "relations[{0}] references a missing skill.",
+    "relations[{0}].contexts[{1}] 必须是对象。": "relations[{0}].contexts[{1}] must be an object.",
+    "SKILL.md 已超过 500 行，建议将详细说明移入参考文件。": "SKILL.md exceeds 500 lines. Move detailed notes into references.",
+    "SKILL.md 源码": "SKILL.md source",
+    "SkillNet · 无法读取结果": "SkillNet · Could not read the result",
+    "SkillNet 官网": "SkillNet website",
+    "SkillNet 请求失败。": "SkillNet request failed.",
+    "SkillNet 正在匹配技能…": "SkillNet is matching skills…",
+    "SkillNet 正在搜索技能…": "SkillNet is searching…",
+    "skills[{0}] 必须是对象。": "skills[{0}] must be an object.",
+    "skills[{0}] 缺少源码元数据。": "skills[{0}] is missing source metadata.",
+    "每仓最多 2 项": "Max 2 per repo",
+    "文件 ({0})": "Files ({0})",
+    检测到的解释器: "Detected Python",
+    将使用当前对话的模型: "Uses this chat's model",
+    搜索技能名称或描述: "Search by name or description",
+    输入想完成的任务: "Describe what you need",
+    "DSH 可直接调用": "Ready in DSH",
+    "已安装，当前预设禁用调用": "Installed, disabled by preset",
+    路径: "Path",
+    版本: "Version",
+    "SkillNet 目录服务响应超时（504），请稍后重试。": "SkillNet catalog timed out (504). Try again later.",
+    "SkillNet 目录服务暂时不可用，请稍后重试。": "SkillNet catalog is temporarily unavailable. Try again later.",
+    "连接 SkillNet 目录服务超时，请检查网络后重试。": "Connection to the SkillNet catalog timed out. Check your network and try again.",
+    相似度: "Threshold",
+    初筛: "Screen",
+    候选对: "Candidates",
+    向量与候选: "Retrieval",
+    关系复核: "Pair review",
+    筛选条件: "Filters",
+    切换技能库: "Switch library",
+    使用情况分类: "Usage categories",
+    "在对话中使用技能后，会在这里统计常用项。": "Frequently used skills will appear here after you use them in chat.",
+    "正在读取已打开的对话…": "Loading open chats…",
+    技能活跃率: "Active rate",
+    图谱覆盖: "Graph coverage",
+    评估覆盖: "Evaluation coverage",
+    调用排行: "Usage ranking",
+    暂无技能: "No skills",
+    "活跃 {0} / {1}": "Active {0} / {1}",
+    "{0} / {1} 项使用过": "{0} / {1} used",
+    "已建图 {0} / {1}": "Graphed {0} / {1}",
+    "已评估 {0} / {1}": "Evaluated {0} / {1}",
+    活跃率: "Active",
+    图谱: "Graph",
+    "{0} 项技能 · 活跃 {1} 项": "Skills: {0} · Active: {1}",
+    验证并开始建图: "Verify and build",
+    验证并更新图谱: "Verify and update",
+    配置向量模型: "Configure embedding model",
+    验证并保存: "Verify and save",
+    向量服务: "Embedding providers",
+    本地: "Local",
+    自定义: "Custom",
+    显示密钥: "Show key",
+    隐藏密钥: "Hide key",
+    模型名称: "Model name",
+    "无法验证向量模型，请重试。": "Could not verify the embedding model. Try again.",
+    "接口返回的向量格式无效。": "The endpoint returned an invalid embedding format.",
+    "请填写不含凭据和查询参数的 HTTP(S) 地址。": "Enter an HTTP(S) URL without credentials, a query or a fragment.",
+    "已连接（{0} 维，{1} ms）": "Connected ({0} dimensions, {1} ms)",
+    "正在验证连接…": "Verifying connection…",
+    "认证失败，请检查 API 密钥是否正确。": "Authentication failed. Check your API key.",
+    "访问受限，请检查密钥权限或账号状态。": "Access denied. Check key permissions or your account status.",
+    "接口地址或模型名称不存在，请检查后重试。": "Endpoint or model unavailable. Check both and try again.",
+    "请求过于频繁或额度不足，请稍后重试。": "Rate limit or quota reached. Try again later.",
+    检查向量模型配置: "Check embedding settings",
+    配置向量模型并建图: "Set up embeddings and build",
+    "建图需要先配置向量模型（缺少：{0}）。": "Configure embeddings before building the graph. Missing: {0}.",
+    "请先配置向量模型并建图，再运行向量路由。": "Set up embeddings and build a graph before running vector routing.",
+    "当前图谱不含向量索引，请更新图谱后重试。": "Update the graph to create a vector index, then try again.",
+    "无法启动作业。": "Could not start the job.",
+    自动路由: "Auto-routing",
+    关于自动路由: "About auto-routing",
+    "已开启自动路由。": "Auto-routing enabled.",
+    "已关闭自动路由，对话不再自动调用技能路由。": "Auto-routing disabled. Chats will no longer trigger automatic skill routing.",
+    "自动路由设置保存失败，请重试。": "Could not save auto-routing setting. Try again.",
+    "无法取消建图，请重试。": "Could not cancel the graph build. Try again.",
+    查看实时建图进度: "View live graph build progress",
+    "建图中 {0}%": "Building {0}%",
+    建图进度: "Build progress",
+    收起建图进度: "Hide build progress",
+    建图阶段: "Build stages",
+    检查变更: "Checking changes",
+    提取技能画像: "Extracting skill profiles",
+    生成向量与候选: "Generating vectors and candidates",
+    复核技能关系: "Reviewing skill relationships",
+    发布图谱: "Publishing graph",
+    提取画像: "Profiles",
+    向量初筛: "Vectors",
+    正在建图: "Building graph",
+    正在准备建图: "Preparing graph build",
+    "正在取消建图…": "Cancelling graph build…",
+    展开查看实时建图进度: "Expand live build progress",
+    "{0} 并发": "Concurrent requests: {0}",
+    "限流等待 {0}s": "Rate limit {0}s",
+    详情: "Details",
+    "已用时 {0}": "Elapsed: {0}",
+    当前处理: "Processing",
+    准备中: "Preparing",
+    等待开始: "Waiting to start",
+    待初筛: "Pending",
+    向量初筛完成后进入: "Starts after vector shortlisting",
+    动态并发: "Concurrency",
+    按响应稳定性自动调速: "Adjusts automatically to API responsiveness",
+    "限流退避 {0} 秒": "Rate-limit backoff {0}s",
+    "已提取的画像与关系会实时写入本地缓存，随时可取消，下次建图自动续跑。": "Extracted profiles and relationships are cached locally as they complete. You can cancel anytime and resume later.",
+    取消建图: "Cancel build",
+    已保存中止前进度: "Progress saved before cancellation",
+    已保留失败前进度: "Progress saved before failure",
+    "用时 {0}": "Duration {0}",
+    "已完成项已写入本地缓存，重新建图将自动复用缓存继续执行。": "Completed items are cached locally. Starting another build will resume from cache automatically.",
+    从缓存继续建图: "Resume from cache",
+    "历史记录（{0}）": "History ({0})",
+    已缓存可续建: "Cached to resume",
+    "图谱已发布（{0} 个技能）": "Graph published ({0} skills)",
+    "建图耗时 {0}": "Build duration {0}",
+    "复核耗时 {0}": "Review duration {0}",
+    "初始化 SkillNet": "Set up SkillNet",
+    "未检测到可用的 Python 环境。": "No compatible Python environment found.",
+    "SkillNet 需要 Python 3.10 或更高版本。安装或更新 Python 后，点击「重新检测」。": "SkillNet requires Python 3.10 or later. After installing or updating Python, select Check again.",
+    "SkillNet 会在独立环境中安装所需组件。": "SkillNet will install its dependencies in an isolated environment.",
+    "正在检测…": "Checking…",
+    重新检测: "Check again",
+    "已尝试所有下载源，依赖仍未安装成功。请查看安装日志，如遇连接错误，可切换下载源或检查代理。": "Setup tried every package index. Check the installation log. If it shows a connection error, switch the download source or check your proxy.",
+    "安装超时，请查看安装日志后重试。": "Setup timed out. Check the installation log and try again.",
+    "正在取消安装…": "Cancelling setup…",
+    "正在准备运行环境…": "Preparing environment…",
+    "正在创建独立运行环境…": "Creating isolated environment…",
+    "正在下载并安装组件…": "Downloading and installing packages…",
+    "正在验证安装结果…": "Verifying installation…",
+    "正在安装运行组件…": "Installing runtime packages…",
+    国内镜像: "China mirror",
+    推荐: "Recommended",
+    开始安装: "Start setup",
+    查看安装日志: "Installation log",
+    "{0} 条": "{0}",
+    路由: "Routing",
+    技能路由: "Skill routing",
+    关于技能路由: "About skill routing",
+    "路由设置保存失败，请重试。": "Could not save routing setting. Try again.",
+    高级设置: "Advanced settings",
+    "自定义模型接口与 GitHub 设置": "Custom model endpoints and GitHub settings",
+    已自定义: "Customized",
+    更多筛选: "More filters",
+    更多筛选条件: "Additional filters",
+    "SkillNet 目录服务响应超时，请稍后重试。": "SkillNet catalog timed out. Try again later.",
+    "技能来源路径或版本不存在，请检查仓库中的技能文件。": "Source path or revision not found. Check the repository.",
+    "读取 GitHub 技能包失败，请稍后重试。": "Could not read the GitHub package. Try again later.",
+    复核关系: "Review relations",
+    进度已保存: "Progress saved",
+    待分析: "Pending",
+    "服务繁忙，{0} 秒后继续": "Busy, resuming in {0}s",
+    "已完成的进度已自动保存，重新建图将直接从断点继续。": "Completed progress is saved automatically. Starting another build will resume right where it left off.",
+    继续建图: "Resume build",
+    管理技能库: "Manage library",
+    关闭技能库管理: "Close library management",
+    存储位置: "Location",
+    连接我的技能库: "Connect My library",
+    建图历史列表: "Build history list",
+    最新: "Latest",
+    "正在读取详情…": "Loading details…",
+    失败原因: "Failure reason",
+    已保存的进度: "Saved progress",
+    下次建图自动复用: "Reused automatically on next build",
+    重新建图: "Rebuild graph",
+    插件更新: "Plugin update",
+    插件版本: "Plugin version",
+    插件版本与更新: "Plugin version and updates",
+    关闭更新窗口: "Close update dialog",
+    "正在读取当前插件版本…": "Checking current plugin version…",
+    "正在准备更新…": "Preparing update…",
+    "正在准备更新环境…": "Preparing update environment…",
+    "正在核对版本兼容性…": "Checking version compatibility…",
+    "正在替换旧版本…": "Replacing previous version…",
+    "正在下载并安装 v{0}…": "Downloading and installing v{0}…",
+    "更新未成功，正在恢复原版本…": "Update failed, restoring previous version…",
+    "已安装 v{0}": "Installed v{0}",
+    更新未完成: "Update incomplete",
+    更新中: "Updating",
+    "更新中…": "Updating…",
+    重启生效: "Restart required",
+    "重启 DSH 生效": "Restart DSH",
+    "已更新至 {0}，退出并重新打开 DeepSeek Harness 后生效。": "Updated to {0}. Quit and reopen DeepSeek Harness to apply.",
+    "新版本已安装，退出并重新打开 DeepSeek Harness 后生效。": "New version installed. Quit and reopen DeepSeek Harness to apply.",
+    更新失败: "Update failed",
+    "更新未能完成，请稍后重试。": "Update could not complete. Please retry later.",
+    "已自动恢复至原版本 {0}。": "Automatically restored to {0}.",
+    "自动恢复未完成，请到 DSH 插件管理页检查插件状态。": "Automatic rollback did not complete. Please check the DSH Plugins page.",
+    "当前仍保留原版本 {0}。": "Previous version {0} remains active.",
+    "正在检查新版本…": "Checking for updates…",
+    "可更新至 {0}": "Update to {0}",
+    "发现 {0}": "{0} available",
+    本地安装: "Local install",
+    "当前为本地目录安装（{0}），npm 最新版本为 {1}。": "Installed from a local directory ({0}). Latest npm release is {1}.",
+    "当前为本地目录安装（{0}）。": "Installed from a local directory ({0}).",
+    "最新版本 {0} 需要更新的 DeepSeek Harness 版本。": "Latest version {0} requires a newer DeepSeek Harness release.",
+    "暂未找到适配当前 DSH 版本的新发行版。": "No newer release compatible with this DSH version was found.",
+    "最新 {0}": "Latest {0}",
+    "当前版本 {0}。": "Current version {0}.",
+    已是最新: "Up to date",
+    "当前版本 {0}（本地目录安装）。": "Installed from a local folder. Current version: {0}.",
+    "当前版本 {0}，已是最新版本。": "Version {0}, up to date.",
+    "更新 v{0}": "Update v{0}",
+    立即更新: "Update now",
+    "立即更新至 v{0}": "Update to v{0}",
+    重试更新: "Retry update",
+    "检查中…": "Checking…",
+    "暂时无法连接 SkillNet 更新服务。": "Cannot reach the SkillNet update service right now.",
+    "检查更新失败。": "Failed to check for updates.",
+    "启动更新失败。": "Failed to start the update.",
+    托管库标识已改变: "Managed library identity has changed",
+    目录已移动或不存在: "Directory moved or missing",
+    目录指向已改变: "Directory target changed",
+    没有权限读取目录: "Permission denied when reading the directory",
+    重新连接技能库: "Reconnect library",
+    重新连接: "Reconnect",
+    选择目录: "Choose directory",
+    "无法打开目录选择器，请输入技能目录的绝对路径。": "Cannot open the folder picker. Enter the full path to the skills directory.",
+    "个人技能库使用 DSH 的固定目录，请恢复原位置。": "DSH uses a fixed directory for your personal library. Restore it to its original location.",
+    "请选择原托管库的技能目录，并保留上一级的技能库标识文件。": "Choose the managed library’s skills directory, keeping the library manifest in its parent folder.",
+    "该目录已连接到其他技能库。": "This directory is already connected to another library.",
+    "技能库连接已改变，请刷新后重试。": "The library connection has changed. Refresh and try again.",
+    "请等待技能库作业结束后重新连接。": "Wait for the library job to finish before reconnecting.",
+    "该目录属于其他托管技能库。": "This directory belongs to another managed library.",
+    "该托管库已有连接，请在技能库面板重新连接。": "This managed library already has a connection. Reconnect it in My Library.",
+    "默认使用 DSH 模型，可按任务单独配置接口。": "Tasks use a DSH model by default. You can configure a custom endpoint for each task group.",
+    自定义模型接口: "Custom model endpoints",
+    "请先在设置中配置：{0}": "Configure these fields in Settings: {0}.",
+    "分析模型 API 密钥": "analysis model API key",
+    向量模型地址: "embedding endpoint URL",
+    向量模型名称: "embedding model name",
+    "路由模型 API 密钥": "routing API key",
+    路由模型地址: "routing endpoint URL",
+    路由模型名称: "routing model name",
+    "请为批量评估选择 DSH 默认模型、对话模型或自定义分析模型。": "For batch evaluation, select the DSH default model, a chat model, or the custom analysis model.",
+    "请先在「建图、创建与评估」中配置分析模型。": "Configure the analysis model under Graph building, creation, and evaluation.",
+    "自定义分析模型配置已改变，请恢复本批次使用的模型名称和接口地址。": "The custom analysis model settings have changed. Restore the model name and endpoint URL used for this batch.",
+    "匿名下载失败时，使用此镜像重试。": "This mirror is used if an anonymous download fails.",
+    "GitHub 访问令牌": "GitHub access token",
+    向已保存的接口发送一次测试请求: "Send one test request to the saved endpoint",
+    发现技能: "Discover skills",
+    "尚未配置向量模型。": "No embedding model configured.",
+    未配置: "Not configured",
+    用于建图: "Used for graph builds",
+    配置: "Configure",
+    仅评估当前版本无报告的技能: "Only skills without a report for the current version",
+    "技能路由已关闭。": "Skill routing turned off.",
+    "技能路由已开启。": "Skill routing turned on.",
+    评估所选技能: "Evaluate the selected skill",
+    "请输入 HTTP 或 HTTPS 地址，去除其中的账号、密码、查询参数和片段标识。": "Enter an HTTP or HTTPS URL without credentials, a query string, or a fragment.",
+    "使用兼容 OpenAI Embeddings API 的服务构建技能关系图。": "Build skill graphs with a service compatible with the OpenAI Embeddings API.",
+    "默认使用 {0}。": "Defaults to {0}.",
+    "服务无需认证时可留空。": "Leave blank if the service allows anonymous access.",
+    "请填写向量模型的接口地址和模型名称。": "Enter the base URL and model name for the embedding service.",
+    留空使用已保存的密钥: "Leave blank to use the saved key",
+    取消搜索: "Cancel search",
+    最近更新: "Recently updated",
+    最低星标数: "Minimum stars",
+    最低相似度: "Minimum similarity",
+    "正在加载技能列表…": "Loading skills…",
+    刷新技能列表: "Refresh skill list",
+    返回全部技能: "Back to all skills",
+    "当前列表中没有技能。": "No skills in this list.",
+    "未找到匹配的技能。请调整搜索内容或筛选条件。": "No matching skills. Try a different search or change the filters.",
+    "查看来源 ↗": "View source on GitHub ↗",
+    另一个同名技能已生效: "Another skill with this name is active",
+    "技能包未通过结构校验，无法安装。": "This package failed validation and cannot be installed.",
+    "个人技能库中已安装此技能。": "This skill is already installed in your personal library.",
+    "技能将添加到对话草稿，可在发送前编辑。": "The skill will be added to the conversation draft. You can edit it before sending.",
+    "GitHub 拒绝了技能包请求。请检查仓库访问权限和 API 请求配额后重试。": "GitHub denied access to the skill package. Check repository permissions and your API rate limit, then try again.",
+    "正在准备安装组件…": "Preparing packages…",
+    需求描述: "Task description",
+    "选择来源，生成可编辑的技能草稿。": "Choose a source to generate an editable skill draft.",
+    读取对话: "Load conversation",
+    技能需求: "Skill requirements",
+    "描述技能的用途、主要步骤和预期结果。": "Describe what the skill should do, its main steps, and the expected result.",
+    提取的文本: "Extracted text",
+    "选择文档后，可在此编辑提取的文本。": "Choose a document to extract and edit its text here.",
+    "读取对话后，可在此编辑用于生成草稿的内容。": "Load a conversation to edit the text used for the draft.",
+    最多分析的文件数: "Maximum files to analyze",
+    将任务添加到对话草稿: "Add task to conversation draft",
+    将技能添加到对话草稿: "Add skills to conversation draft",
+    "请在 DSH 中打开或新建对话，然后刷新列表。": "Open or start a conversation in DSH, then refresh the list.",
+    "原任务和推荐的技能将添加到草稿末尾，可在发送前编辑。": "The task and recommended skills will be appended to your draft. You can edit it before sending.",
+    "技能将添加到草稿末尾，可在发送前编辑。": "Skills will be appended to your draft. You can edit it before sending.",
+    "正在检查技能能否用于此对话…": "Checking skill availability in this conversation…",
+    查看无法加载的技能: "View skill that could not be loaded",
+    "此报告对应技能包的较早版本。": "This report is for an earlier version of the skill package.",
+    "本次质量评估将使用所选模型。": "The selected model will evaluate this skill.",
+    "近 30 天技能活动": "Skill activity in the last 30 days",
+    各技能的活动次数: "Activity by skill",
+    技能库统计: "Library statistics",
+    建图覆盖率: "Graph coverage",
+    评估覆盖率: "Evaluation coverage",
+    "近 30 天没有技能活动记录。": "No skill activity in the last 30 days.",
+    "暂无技能活动记录。": "No skill activity recorded yet.",
+    按名称或描述搜索技能: "Search skills",
+    安装到个人技能库: "Install in personal library",
+    上移: "Move up",
+    下移: "Move down",
+    "选择已连接的技能库，或打开「管理」连接技能目录。": "Select a connected library or open Manage to connect a skill folder.",
+    技能库中暂无技能: "This library has no skills yet",
+    "从「发现」安装技能，或将技能包添加到此目录。": "Install a skill from Discover or add a skill package to this folder.",
+    "将技能添加到此目录后，刷新技能库。": "Add skills to this folder, then refresh the library.",
+    关系图: "Graph",
+    "选择节点查看技能，选择连线查看关系。": "Select a node to view a skill or an edge to view a relationship.",
+    "选择「建图」分析技能之间的关系。": "Select Build graph to analyze relationships between skills.",
+    "暂无描述。可查看 SKILL.md 了解技能用法。": "No description provided. See SKILL.md for usage.",
+    技能关系: "Skill relationships",
+    "此目录中没有可用的分析结果。": "No analysis results found in this folder.",
+    分析技能: "Analyze skills",
+    技能分析: "Skill analysis",
+    检索候选关系: "Find candidate pairs",
+    "建图进度会自动保存。取消后可从已保存的进度继续。": "Build progress is saved automatically. You can cancel and resume from the saved progress.",
+    "正在取消建图并保留已完成的进度…": "Cancelling the build and keeping completed work…",
+    并发请求数: "Concurrent requests",
+    根据接口响应自动调整: "Adjusted automatically based on API responses",
+    等待候选关系检索完成: "Waiting for candidate pairs",
+    收起进度: "Hide progress",
+    重试分析: "Retry analysis",
+    重试失败的评估: "Retry failed evaluations",
+    已有当前版本的报告: "Report exists for this version",
+    "更新期间请保持 DSH 打开。": "Keep DSH open during the update.",
+    "已有技能库和 Python 环境会保留。": "Your existing libraries and Python environment are preserved.",
+    "安装完成后，重启 DSH 以使用新版本。": "Restart DSH after installation to use the new version.",
+    "无法连接更新服务。请稍后重试。": "Could not connect to the update service. Try again later.",
+    查看已安装版本: "View installed",
+    "「{0}」中已安装此技能。": "This skill is already installed in “{0}”.",
+    "例如，检查 CSV 文件的必填字段，并列出缺失值所在的行。": "For example, check required CSV fields and list the rows with missing values.",
+    "每项技能被推荐、被加载或加入对话草稿时，各计一次活动。": "Each recommendation, load, or addition to a draft counts as one activity per skill.",
+    "所选模型将评估技能的安全性、完整性、可执行性、成本意识和可维护性。": "The selected model will assess safety, completeness, executability, cost awareness, and maintainability.",
+    "此技能将从「{0}」添加到对话草稿，已有输入将保留。": "This skill will be added from “{0}” to the conversation draft. Your existing text will be kept.",
+    将继续任务的请求添加到对话草稿: "Add a request to continue the task to the conversation draft",
+    "疑似提示注入（{0} 处）": "Possible prompt injection ({0})",
+    "已分析 {0}/{1}": "Skills analyzed: {0}/{1}",
+    "{0} 秒后重试": "Retrying in {0} s",
+    "已复用 {0}，本次分析 {1}，待重试 {2}": "Reused: {0}, analyzed: {1}, to retry: {2}",
+    "已复用 {0}，本次分析 {1}": "Reused: {0}, analyzed: {1}",
+    "已复用 {0}，本次复核 {1}": "Reused: {0}, reviewed: {1}",
+    "模型服务繁忙，{0} 秒后重试。已完成的进度已保存。": "The model service is busy. Retrying in {0} s. Completed work has been saved.",
+    "{0} 项技能分析失败：{1}": "Skills that could not be analyzed ({0}): {1}",
+    "{0} 对候选关系待复核": "Candidate pairs pending review: {0}",
+    重试关系复核: "Retry relationship review",
+    "{0} 需要更高版本的 DSH。当前可更新至 {1}。": "{0} requires a newer version of DSH. You can update to {1}.",
+    "可更新至 {0}（当前版本 {1}）。": "Version {0} is available. Current version: {1}.",
+    "有新版本 {0}（当前版本 {1}）。请通过原安装来源更新。": "Version {0} is available. Update from your original installation source. Current version: {1}.",
+    "请输入向量模型名称。": "Enter the embedding model name.",
+    暂无活动的技能: "Skills with no recorded activity",
+    "仅列出本地目录已创建满 14 天的技能。": "Only skills whose local folders are at least 14 days old are listed.",
+    "{0} 项未能加载": "Failed to load: {0}",
+    "已加载 {0} 项，{1} 项未能加载": "Loaded: {0}. Failed to load: {1}.",
+    "技能库已变更（新增 {0} 项，修改 {1} 项，移除 {2} 项）。选择「更新图谱」以同步这些变更。": "Library changes: {0} added, {1} modified, {2} removed. Select Update graph to include these changes.",
+    安装日志: "Installation log",
+    "结构校验（{0}）": "Validation issues ({0})",
+    "技能已卸载，可在「已移除技能」中恢复。": "Skill uninstalled. You can restore it from Removed skills.",
+    "当前 DSH 配置不支持更新正在运行的插件。": "This DSH profile cannot update a running plugin.",
+    "安装未完成。请查看安装日志后重试。": "Installation did not finish. Check the installation log and try again.",
+    "GitHub 剩余配额 {0} / {1}": "GitHub requests remaining: {0} / {1}",
+    "GitHub 匿名请求剩余配额 {0} / {1}": "Anonymous GitHub requests remaining: {0} / {1}",
+    "{0} 秒": "{0} s",
+    "{0} 分 {1} 秒": "{0} min {1} s",
+    "{0} 分钟": "{0} min",
+    "{0} 小时 {1} 分": "{0} h {1} min",
+    "{0} 小时": "{0} h",
+    "{0} 个技能，可组合 {1}，相似 {2}": "Skills: {0}, composable pairs: {1}, similar pairs: {2}",
+    "关系 {0}/{1}": "Relationships reviewed: {0}/{1}",
+    "{0} 个技能文件无法读取": "Skill files that could not be read: {0}",
+    来源: "Source",
+    目标: "Target",
+    "正在搜索技能…": "Searching for skills…",
+    "正在匹配技能…": "Matching skills…",
+    无法读取结果: "Could not read the result",
+    "SkillNet 无法读取结果": "SkillNet could not read the result",
+    "可在「{0}」建图或更新图谱。": "Build or update the graph in “{0}”.",
+    "请使用 UTF-8 编码的 Markdown 或 TXT。": "Choose a UTF-8 Markdown or TXT file.",
+    "请选择有效的文档。": "Choose a valid document.",
+    "支持 Markdown、TXT、Word、PPT 和 PDF。": "Supported formats: Markdown, TXT, DOCX, PPTX, and PDF.",
+    "支持 Markdown、TXT、Word（.docx）和 PDF。": "Supported formats: Markdown, TXT, DOCX, and PDF.",
+    "无法读取上传的文档。": "Could not read the selected document.",
+    "该文件包含二进制内容，请选择文本文件。": "This file contains binary data. Choose a text file.",
+    "未提取到文字。扫描 PDF 需要先转换为可选中的文字。": "No text could be extracted. For a scanned PDF, run text recognition first.",
+    "技能未通过官方结构校验。": "This skill failed package validation.",
+    "草稿未通过官方结构校验。": "This draft failed package validation.",
+    "来源技能未通过官方结构校验。": "The source skill failed package validation.",
+    "技能预览无效，请重新预览。": "The preview is no longer valid. Reopen the skill.",
+    "技能预览目录已改变，请重新预览。": "The preview folder has changed. Reopen the skill.",
+    "来源技能或预览中的技能包已改变，请重新预览。": "The source or the preview package has changed. Reopen the skill.",
+    "来源技能包在预览期间已改变，请重新预览。": "The source package changed during preview. Reopen the skill.",
+    "安装期间出现同名技能，已保留现有文件。": "A skill with this name appeared during installation. The existing files were kept.",
+    "同名技能已存在，未覆盖：{0}": "A skill with this name already exists at {0}. Its files were kept.",
+    "备份目录已有内容，已保留两个副本，请先检查冲突。": "The backup folder already contains files. Both copies were kept. Check the conflicting paths.",
+    "同名技能已存在，恢复不会覆盖现有文件。": "A skill with this name already exists. Resolve the name conflict before restoring.",
+    "技能记录无效，请重新打开详情。": "Invalid skill record. Reopen the skill details.",
+    "技能记录不存在，请重新预览。": "Skill record not found. Reopen the preview.",
+    "请选择技能安装位置。": "Choose where to install the skill.",
+    "技能已移除，请先恢复。": "This skill was uninstalled. Restore it first.",
+    "技能尚未移除。": "This skill is still installed.",
+    "草稿须为 256 KiB 以内的文本。": "The draft must be a text file of 256 KiB or less.",
+    "只能编辑创建页生成的草稿。": "Only drafts generated on the Create page can be edited.",
+    "正在核对目标版本和宿主兼容性。": "Checking whether the new version is compatible with DSH.",
+    "DSH 正在停止并卸载旧版插件。": "DSH is stopping and uninstalling the previous version.",
+    "DSH 正在安装新版插件。": "DSH is installing the new version.",
+    "DSH 正在恢复旧版插件。": "DSH is restoring the previous version.",
+    "新版本需要其他 DSH 版本。": "The new plugin requires a different version of DSH.",
+    "DSH 仍在使用插件。请结束相关任务后重试。": "DSH is still using the plugin. Finish the active tasks and try again.",
+    "插件的安装来源或版本已变化，请重新检查。": "The installation source or version has changed. Check for updates again.",
+    "新版本不支持当前平台。": "The new version does not support this platform.",
+    "安装包与目标版本不符。": "The package does not match the requested version.",
+    "已有插件更新正在执行。": "A plugin update is already in progress.",
+    "请先检查并选择当前可安装的版本。": "Check for updates and select an available version.",
+    "当前无法更新此插件。": "The plugin cannot be updated in this installation.",
+    "正在准备 Python 环境并停止后台进程。": "Preparing the Python environment and stopping background processes.",
+    "新版已安装，请重新启动 DSH。": "The new version is installed. Restart DSH.",
+    "DSH 未完成插件更新。": "DSH could not complete the plugin update.",
+    "SkillNet 有任务在运行，请等待任务结束。": "Wait for active SkillNet tasks to finish, then try again.",
+    "无法安全准备 Python 环境，请检查运行环境后重试。": "Could not prepare Python for the update. Check the runtime and try again.",
+    暂无关联技能: "No related skills",
+    "图谱尚未记录此技能的关系。": "The graph has no relationships for this skill.",
+    "建图仅支持自动或向量检索模式。": "Graph builds support automatic or vector retrieval.",
+    任务过程与结果: "Task steps and outcome",
+    "SkillNet 借助技能关系图，为当前任务推荐合适的技能或技能组合。": "SkillNet uses the skill graph to recommend a skill or combination of skills for the current task.",
+    选择目标对话: "Select a conversation",
+    "1 行": "1 line",
+    "1 条关系": "1 relationship",
+    "1 个技能": "1 skill",
+    "1 项匹配": "1 match",
+    可添加到草稿: "Can be added to a draft",
+    无法添加到草稿: "Cannot be added to a draft",
+    助手可直接调用: "The assistant can use this skill directly",
+    助手无法直接调用: "The assistant cannot use this skill directly",
+    "正在验证 SkillNet SDK 和依赖组件…": "Verifying the SkillNet SDK and required packages…",
+    "未能加载所需版本的 SkillNet SDK 或依赖组件。": "Could not load the required SkillNet SDK version or its dependencies.",
+    "指定的 Python 环境缺少可用的 SkillNet 依赖。": "The configured Python environment is missing required SkillNet packages.",
+    "请在该环境中安装 skillnet-ai[ui,graph,dsh]=={0}，然后点击「重新检测」。": "Install skillnet-ai[ui,graph,dsh]=={0} in that environment, then select Check again.",
+    "草稿已被其他窗口修改。请复制当前编辑内容，重新打开草稿后再保存。": "The draft was changed in another window. Copy your edits and reopen the draft before saving.",
+    "草稿记录无效。": "The draft record is invalid.",
+    "保存 API 密钥前，请填写对应的模型接口地址。": "Enter the model endpoint URL before saving its API key.",
+    "预览缓存目录包含链接。": "The preview cache directory contains a symbolic link.",
+    "新增 {0} 项": "{0} added",
+    "修改 {0} 项": "{0} modified",
+    "移除 {0} 项": "{0} removed",
+    "技能库已变更（{0}），点击更新图谱": "Library updated ({0}). Click to update graph.",
+    "来源技能库「{0}」 · 目标对话「{1}」": "Library “{0}” · Chat “{1}”",
+    "已读取 {0}": "Read {0}",
+    "已读取 {0}，仅保留前 50,000 字符": "Read {0}. Only the first 50,000 characters are included.",
+    "{0} 字符": "{0} characters",
+    "{0} / {1} 个": "{0} / {1} skills",
+    "{0} / {1} 对": "{0} / {1} pairs",
+    "可组合 {0}": "Works with: {0}",
+    "相似 {0}": "Similar: {0}",
+    "本次仅复核 {0} 对关系，共耗时 {1}。": "Reviewed {0} pairs in {1}.",
+    "共 {0} 项 · 已评估 {1} · 失败 {2} · 跳过 {3} · 待评估 {4}": "Total: {0} · Evaluated: {1} · Failed: {2} · Skipped: {3} · Pending: {4}",
+    "{0} 未安装": "{0} is not installed",
+    "场景 {0}": "Scenario {0}",
+    "来源：{0}": "Source: {0}",
+    "目标：{0}": "Target: {0}",
+    "{0}，未分析": "{0}, not analyzed",
+    "{0}，待更新": "{0}, update pending",
+    "{0}，{1} 条关系": "{0}, {1} relationships",
+    "{0}，1 条关系": "{0}, 1 relationship",
+    "1 项": "1 item",
+    "1 项技能": "1 skill",
+    "1 个技能文件无法读取": "1 skill file could not be read",
+    "已跳过 1 个无法读取的技能，图谱不完整。": "Skipped 1 unreadable skill. The graph is incomplete.",
+    "共 1 项 · 已评估 {0} · 失败 {1} · 跳过 {2} · 待评估 {3}": "Total: 1 · Evaluated: {0} · Failed: {1} · Skipped: {2} · Pending: {3}",
+    "技能库「我的技能库」": "Library “My library”",
+    "已安装到「我的技能库」。": "Installed in My library.",
+    "「我的技能库」中已安装此技能。": "This skill is already installed in My library.",
+    "可在「我的技能库」建图或更新图谱。": "Build or update the graph in My library.",
+    "此技能将从「我的技能库」添加到对话草稿，已有输入将保留。": "Add this skill from My library without replacing the current draft.",
+    "技能文件有变化，请先重新建图。": "Skill files have changed. Update the graph first.",
+    "任务不存在或不属于当前会话。": "This job is unavailable in the current conversation.",
+    "模型限流，等待 {0} 秒后重试。": "Rate limit reached. Retrying in {0} s.",
+    "已处理 {0} / {1}": "Processed {0} / {1}",
+    "已处理 {0} / {1} · 正在评估 {2}": "Processed {0} / {1} · Evaluating {2}",
+    正在规划建图: "Planning the graph",
+    正在生成技能向量: "Embedding skills",
+    正在发布图谱快照: "Publishing the graph",
+    正在复核待判候选: "Reviewing pending pairs",
+    正在提取技能画像: "Analyzing skills",
+    已筛选候选关系: "Selected candidate pairs",
+    正在复用技能画像缓存: "Reusing saved profiles",
+    有技能画像待补: "Some profiles are missing",
+    正在复核候选关系: "Reviewing candidate pairs",
+    "正在复核剩余 {0} 对候选": "Reviewing the remaining {0} pairs",
+    "最多 10 个相邻技能，全部关系见列表": "Up to 10 neighbors. See all in List.",
+    "最多 10 个相邻技能，全部关系见列表。": "Up to 10 neighbors. See all in List.",
+    并发: "Concurrent requests",
+    "所选 DSH 对话 / {0}": "Selected DSH chat / {0}",
+    关闭建图记录: "Close build history",
+    关闭批量评估: "Close batch evaluation",
+    关闭任务匹配: "Close skill matching",
+    "1 项未能加载": "Failed to load: 1",
+    "尚未配置分析模型。": "Configure an analysis model first.",
+    正在创建技能: "Creating a skill",
+    正在评估: "Evaluating",
+    正在批量评估: "Evaluating skills",
+    正在任务路由: "Matching skills",
+    正在技能匹配: "Matching skills",
+    当前库: "Current library",
+    开发: "Development",
+    "生成式 AI": "AIGC",
+    效率: "Productivity",
+    商业: "Business",
+    科研: "Research",
+    生活: "Lifestyle",
+    数据: "Data",
+    "选择安装位置…": "Install in…",
+    "SKILL.md 源码 / {0} 行": "SKILL.md source / {0} lines",
+    "分析时的 SKILL.md / {0} 行": "Original SKILL.md / {0} lines",
+    "来源技能库「我的技能库」 · 目标对话「{0}」": "Library “My library” · Chat “{0}”",
+    "正在安装依赖（{0}）…": "Installing dependencies from {0}…",
+    "正在自动切换至{0}重试安装…": "Retrying installation with {0}…",
+    "安装失败（{0}）：{1}": "Installation failed ({0}): {1}",
+    "错误详情：{0}": "Details: {0}",
+    阿里云镜像: "Alibaba Cloud mirror",
+    "读取安装记录失败。{0}": "Could not load the installation history. {0}",
+    "请输入目录的绝对路径。": "Enter the full path to a folder.",
+    "所选路径不是目录。": "Select a folder.",
+    "单个技能库最多支持 5,000 项技能。": "A library can contain up to 5,000 skills.",
+    "技能源码总大小超过 20 MB，请选择较小的技能库。": "Skill sources exceed 20 MB. Choose a smaller library.",
+    "技能源码总大小超过 20 MiB，请选择较小的技能库。": "Skill sources exceed 20 MiB. Choose a smaller library.",
+    "无法加载分析快照，请重新建图。": "Could not read the snapshot. Rebuild the graph.",
+    "分析结果超过 5,000 项技能或 20,000 条关系的限制。": "This graph exceeds the limit of 5,000 skills or 20,000 relationships.",
+    "分析目录与当前技能库不匹配。": "The analysis folder does not match this library.",
+    "分析结果中的技能标识必须唯一且非空。": "Each skill in the graph needs a unique, nonempty ID.",
+    "分析关系引用了不存在的技能。": "A relationship references an unknown skill.",
+    "关系必须连接两个不同的技能。": "A relationship must connect two different skills.",
+    "SKILL.md 必须以 YAML 元数据区（---）开头。": "SKILL.md must begin with YAML frontmatter (---).",
+    "YAML 元数据区未闭合。": "Close the YAML frontmatter with ---.",
+    "YAML 元数据格式不正确。": "Invalid YAML frontmatter.",
+    "元数据区必须使用 YAML 键值格式。": "Use YAML key-value pairs in the frontmatter.",
+    "技能未通过结构校验：{0}": "Skill validation failed: {0}",
+    "技能描述不能为空，且不能超过 1,024 个字符。": "The description must contain 1 to 1,024 characters.",
+    "可移植元数据需使用文本键值，其他格式可能被忽略。": "Use text for metadata keys and values. Other formats may be ignored.",
+    "无法连接模型服务，请检查接口地址和网络。": "Could not reach the model. Check the endpoint and your connection.",
+    "模型服务请求超时，请稍后重试。": "The model request timed out. Try again later.",
+    "技能源码超过大小限制：{0}": "Skill source exceeds the size limit: {0}",
+    "技能源码为空：{0}": "Empty skill source: {0}",
+    "技能名称必须是文本：{0}": "Skill names must be text: {0}",
+    "请选择仅使用模型或向量检索模式。": "Choose model-only or vector retrieval.",
+    "请输入搜索内容。": "Enter a search term.",
+    "请选择技能来源链接。": "Select a skill source URL.",
+    "请选择技能包内的文件。": "Choose a file in the skill package.",
+    "未生成技能草稿，请检查输入内容和模型返回后重试。": "No skill draft was generated. Review the input and model response, then try again.",
+    "技能库读取结果过大。请选择较小的技能库。": "The library is too large to load. Choose a smaller one.",
+    "技能库目录不存在或不可读取。": "The library folder is missing or unreadable.",
+    "无法读取当前图谱的待分析记录，已按当前文件显示变更。": "Could not load pending graph items. Changes reflect the current files.",
+    "图谱正在更新，请稍后重新读取。": "The graph is updating. Refresh it in a moment.",
+    "图谱快照超过桌面读取上限（32 MiB）。技能源码仍可查看。": "The graph snapshot exceeds the 32 MiB desktop limit. You can still view skill sources.",
+    "技能库没有可用于路由的技能。": "No skills are available for routing in this library.",
+    "请输入路由任务。": "Describe a task to match skills.",
+    "路由数量应为 1 至 20。": "Choose between 1 and 20 matches.",
+    "技能库没有可用于路由的技能。请检查：{0}。": "This library has no routable skills. Check {0}.",
+    "未知的 SkillNet 操作。": "Unknown SkillNet action.",
+    未知模块: "Unknown module",
+    "SkillNet Python 环境缺少依赖：{0}。请重新检查运行环境。": "A required Python package is missing ({0}). Check the SkillNet environment.",
+    "SkillNet Python 无法加载本机依赖。请重新检查运行环境。": "Python could not load a native dependency. Check the SkillNet environment.",
+    "SkillNet {0}进程未返回有效结果。请检查 Python 运行环境后重试。": "The SkillNet {0} process returned no valid result. Check the Python environment and try again.",
+    "SkillNet 后端操作失败（{0}）。请检查 Python 运行环境。": "SkillNet encountered a backend error ({0}). Check the Python environment.",
+    本地读取: "local reader",
+    模型作业: "model job",
+    后端: "backend",
+    "SkillNet 技能库通信缺少图谱引用的技能正文。": "A skill source referenced by the graph is missing from the response.",
+    "SkillNet 插件已停止。": "The SkillNet plugin has stopped.",
+    "SkillNet 技能库通信数据无效或超过大小限制。": "The library response is invalid or too large.",
+    "SkillNet 技能库分段通信数据无效。": "Received an invalid part of the library response.",
+    "SkillNet 技能库通信数据超过大小限制。": "The library response is too large.",
+    "SkillNet 技能库分段通信数据不完整。": "The library response is incomplete.",
+    "SkillNet 技能库分段通信提前结束。": "The library response ended early.",
+    "SkillNet 技能库通信结果无效。": "The library returned an invalid response.",
+    "SkillNet 本地操作失败。": "The local SkillNet operation failed.",
+    "SkillNet 路由通信数据无效或超过大小限制。": "The routing response is invalid or too large.",
+    "SkillNet 路由通信通道已关闭。": "The routing connection closed.",
+    "SkillNet 路由进程已退出，请重试。": "The routing process stopped. Try again.",
+    "SkillNet 路由进程返回了多余的数据。": "Routing returned unexpected data.",
+    "SkillNet 路由模型通信请求无效。": "Invalid routing model request.",
+    "SkillNet 路由进程返回了无效结果。": "Routing returned an invalid result.",
+    "SkillNet 路由未完成。": "Routing did not finish.",
+    "DSH 模型通道尚未连接。": "The DSH model is not connected yet.",
+    "模型通信进程已退出。": "The model connection closed.",
+    "SkillNet 后端提前退出。": "The SkillNet backend stopped unexpectedly.",
+    "模型通信数据超过大小限制。": "The model response exceeds the size limit.",
+    "模型通信请求无效或超过并发上限。": "Invalid model request or too many concurrent requests.",
+    "SkillNet 模型作业未完成。": "The model job did not finish.",
+    "SkillNet 返回内容超过预览大小限制。": "The result exceeds the preview size limit.",
+    "SkillNet 操作失败。": "The SkillNet operation failed.",
+    "SkillNet 操作已结束。": "The SkillNet operation ended.",
+    "SkillNet Python 环境目录不可用。": "The SkillNet Python folder is unavailable.",
+    "未找到所需程序。": "A required program is missing.",
+    "依赖命令执行失败：{0}": "Dependency command failed: {0}",
+    "依赖命令执行失败。": "A dependency command failed.",
+    "无法确认 Python 子进程已退出，已保留本次环境目录。": "Could not confirm that the Python process stopped. The environment folder was kept.",
+    "现有 Python 环境检测超时。": "The Python environment check timed out.",
+    "已保留现有 Python 环境，请稍等后点击「重新检测」。": "Your existing Python environment was kept. Wait a moment and select Check again.",
+    "uv 未能创建环境，改用系统 Python 重试。": "uv could not create the environment. Retrying with system Python.",
+    "首次启动 Python 超时，正在重新检测已安装的环境。": "Python timed out on first launch. Checking the installed environment again.",
+    "本次依赖已安装，但 Python 验证连续超时，已保留该环境。": "Dependencies were installed, but Python verification timed out repeatedly. The environment was kept.",
+    "SkillNet 依赖校验未通过。": "SkillNet dependency verification failed.",
+    "手动配置的 Python 位于插件目录内。": "The configured Python interpreter is inside the plugin folder.",
+    "旧版 Python 环境检测超时，请重新检测后再更新插件。": "The previous Python environment check timed out. Check again before updating.",
+    "无法验证新建的 Python 环境，请重新检测后再更新插件。": "Could not verify the new Python environment. Check again before updating.",
+    "Python 依赖目录超出虚拟环境。": "Python dependencies are located outside the virtual environment.",
+    "迁移后的 SkillNet SDK 未通过校验。": "Could not verify the migrated SkillNet SDK.",
+    "模型服务要求等待时间超过本次重试预算。已保留建图缓存，请稍后重试。": "The requested retry delay exceeds the time limit. Your graph progress was saved. Try again later.",
+    "模型持续限流，已保留完成的建图缓存。稍后可重新点击建图。": "The model is still rate-limited. Completed work was saved. Resume the build later.",
+    "请求稳定，调整为 {0} 并发": "Requests are stable. Using {0} concurrent requests.",
+    "模型请求过密，等待 {0} 秒后单并发重试": "Too many requests. Retrying one at a time in {0} s.",
+    "模型请求过密，等待 {0} 秒后重试": "Too many requests. Retrying in {0} s.",
+    "模型请求过密，等待 {0} 秒后{1} 并发重试": "Too many requests. Retrying in {0} s with {1} concurrent requests.",
+    正在评估技能: "Evaluating a skill",
+    "正在判断关系：{0}、{1}": "Reviewing the relationship between {0} and {1}",
+    "正在提取画像：{0}": "Analyzing {0}",
+    "正在批量判断关系：{0}（{1} 个候选）": "Reviewing {1} candidate pairs for {0}",
+    "正在复核剩余 {0} 对候选：{1}、{2}": "Reviewing {1} and {2} ({0} pairs remaining)",
+    "向量模型维度已改变，正在重算缓存": "Embedding dimensions changed. Rebuilding the cache.",
+    语义检索: "Semantic search",
+    关键词检索: "Keyword search",
+    "{0}服务拒绝访问，请检查访问权限。": "{0} denied access. Check your permissions.",
+    "{0}请求过于频繁，请稍后重试。": "{0} is rate-limited. Try again later.",
+    "{0}响应超时，请稍后重试。": "{0} timed out. Try again later.",
+    "{0}服务暂时不可用，请稍后重试。": "{0} is temporarily unavailable. Try again later.",
+    "无法连接{0}服务，请检查网络后重试。": "Could not reach {0}. Check your connection and try again.",
+    "{0}未完成，请稍后重试。": "{0} did not finish. Try again later.",
+    "请输入不超过 4000 字的检索任务。": "Enter a search query of up to 4,000 characters.",
+    "SkillNet 正在更新。": "SkillNet is updating.",
+    "SkillNet 有任务在运行。": "SkillNet has active jobs.",
+    "SkillNet 无法读取自动路由设置。": "Could not load the automatic routing settings.",
+    "force 必须为布尔值。": "Set force to true or false.",
+    "插件前后端版本不一致。": "The plugin’s client and server versions do not match.",
+    "请求参数必须是对象。": "The request must contain an object.",
+    "SkillNet 无法清理预览缓存：{0}": "Could not clean up the SkillNet preview cache: {0}",
+    "技能包指令路径无效。": "Invalid path to the skill instructions.",
+    "技能包路径已改变或包含链接。": "The skill package path changed or contains a symbolic link.",
+    "技能包含有链接或非普通文件。": "The package contains symbolic links or special files.",
+    "独立技能库记录无效。": "Invalid record for an independent library.",
+    "请选择项目的绝对目录路径。": "Select the full path to the project folder.",
+    "项目路径必须是文件夹。": "The project path must point to a folder.",
+    "技能目录不能是链接或普通文件：{0}": "The skill folder cannot be a symbolic link or a file: {0}",
+    "独立技能库标识无效。": "Invalid independent library ID.",
+    "独立技能库的目录已改变，请重新连接。": "The independent library folder changed. Reconnect it.",
+    "无效的技能名称。": "Invalid skill name.",
+    "安装记录与实际目录不一致，已停止操作。": "Stopped because the installation record does not match the folder.",
+    "技能目录已被替换为链接，已停止操作。": "Stopped because the skill folder was replaced by a symbolic link.",
+    "更新预览标识无效。": "Invalid update preview ID.",
+    "技能更新尚未恢复。已保留现有文件与旧版本备份，请先检查路径冲突。": "The skill update could not be restored. Check for conflicting paths. Your files and the previous backup were kept.",
+    "技能备份目录已被替换为链接。": "The skill backup folder was replaced by a symbolic link.",
+    "原目录和备份同时存在，请检查冲突；两个副本均已保留。": "The original folder and backup both exist. Check for conflicts. Both copies were kept.",
+    "安装记录无法读取：{0}": "Could not read the installation record: {0}",
+    "技能已移除。": "Skill removed.",
+    "来源技能标识无效。": "Invalid source skill ID.",
+    "草稿源码路径已改变。": "The path to the draft source changed.",
+    "无法读取 SkillNet 的 {0}：{1}。请修复 JSON，或先备份该文件再移出此目录并重新配置。": "Could not read {0}: {1}. Fix the JSON or back up the file, move it out of this folder and configure SkillNet again.",
+    "任务编号无效。": "Invalid job ID.",
+    "原作业结果引用无效，已保留原记录。": "The reference to the previous result is invalid. The original record was kept.",
+    "结果文件无法读取，其他作业不受影响。": "Could not read this result file. Other jobs are unaffected.",
+    "请填写技能库的绝对路径。": "Enter the full library path.",
+    "已有同名技能库，请换一个名称。": "That library name is already taken. Choose another name.",
+    "请选择个人技能库或独立技能库。": "Choose your personal library or an independent library.",
+    "请选择在 SkillNet 新建的技能库。": "Choose a library created in SkillNet.",
+    "请先在 SkillNet 面板连接这个技能库。": "Connect this library in the SkillNet panel first.",
+    "{0}：{1}。请重新连接。": "{0}: {1}. Reconnect the library.",
+    "技能库 ID": "Library ID",
+    "已连接的技能库目录均不可用，请在技能库面板重新连接。": "No connected library folders are available. Reconnect them in the library panel.",
+    任务路由: "Task routing",
+    "DSH 已重启或作业已退出，这个任务已中断。请重新运行。": "DSH restarted or the job stopped. Run it again.",
+    技能标识: "Skill ID",
+    "未知的作业类型。": "Unknown job type.",
+    "当前未启用暂存包评估。": "Evaluation of staged packages is disabled.",
+    "这个建图任务没有可重试的候选。": "This build has no candidate pairs to retry.",
+    "图谱已有更新，请查看最新建图结果。": "The graph changed. Check the latest build.",
+    "请选择自动、仅使用模型或向量检索模式。": "Choose automatic, model-only or vector retrieval.",
+    "技能库中还没有可用技能。": "This library has no available skills.",
+    "请选择需求、轨迹、当前对话或 GitHub 来源。": "Choose a task description, task log, chat or GitHub repository.",
+    内容: "Content",
+    "请填写 GitHub 仓库地址。": "Enter a GitHub repository URL.",
+    "最多分析文件数应为 1 至 200。": "Set the file limit between 1 and 200.",
+    "这个技能不在当前库中。": "This skill is not in the current library.",
+    "评估期间技能包已改变，请重新评估。": "The package changed during evaluation. Evaluate it again.",
+    "请选择未评估的技能或全部技能。": "Choose unevaluated skills or all skills.",
+    "请选择本库已结束的批量评估作业。": "Choose a batch evaluation that has finished in this library.",
+    "这批评估没有可重试的失败项。": "There are no failed evaluations to retry in this batch.",
+    "无法确认该批次使用的 DSH 模型。": "Could not confirm the DSH model used for this batch.",
+    "这个技能库还没有可评估的技能。": "There are no skills to evaluate in this library.",
+    "这个技能库已有批量评估作业在运行。": "A batch evaluation is already running in this library.",
+    "这个技能已不在当前库中。": "This skill is no longer in the current library.",
+    "作业已取消。": "Job canceled.",
+    "SkillNet 无法保存本次建图的中间进度。": "SkillNet could not save progress for this build.",
+    "{0}执行超时，已完成的缓存与已有图谱保留。": "{0} timed out. The cache and existing graph were kept.",
+    "请选择已完成的创建作业。": "Choose a completed creation job.",
+    "草稿不存在。": "This draft no longer exists.",
+    "还没有准备好的固定复核小样本。": "No fixed review sample is ready yet.",
+    "请在支持 High 和 Off 的 DSH 模型对话里运行小样本。": "Run the sample in a DSH chat with a model that supports both High and Off.",
+    "该技能库已有建图或复核小样本作业在运行。": "This library is already building a graph or reviewing a sample.",
+    "SkillNet 关系复核小样本": "SkillNet relationship review sample",
+    "复核小样本已取消。": "Sample review canceled.",
+    "已从 SkillNet 面板取消": "Canceled from the SkillNet panel",
+    "{0}不能为空或超过长度限制。": "{0} cannot be empty or exceed the length limit.",
+    "向量索引缺少部分技能画像，请在面板更新图谱后重新路由。": "The index is missing skill profiles. Update the graph in the panel and retry routing.",
+    "配置必须是对象。": "Configuration must be an object.",
+    "未知的配置字段。": "Unknown configuration field.",
+    "配置值过长。": "The configuration value is too long.",
+    "enabled 必须是布尔值。": "Set enabled to true or false.",
+    "所选检查项无效。": "Invalid diagnostic check.",
+    "仅向量连接测试支持临时配置。": "Temporary settings are only available for embedding connection tests.",
+    "本次图谱暂未更新。": "The graph has not been updated.",
+    "建图对话标识无效。": "Invalid graph-building chat ID.",
+    "这个对话没有绑定建图任务，请从技能库点击建图。": "This chat has no graph build. Start one from your library.",
+    "对话建图使用 DSH 模型，请先选择 DSH 模型。": "Select a DSH model to build the graph in a chat.",
+    "DSH 未创建新的建图对话。": "DSH did not create a graph-building chat.",
+    "新建图对话尚未就绪。": "The new graph-building chat is not ready yet.",
+    "技能库连接已改变，请重新点击建图。": "The library connection changed. Start a new build.",
+    "模型已改变，请恢复原模型继续，或新开建图对话。": "The model changed. Switch back to the original model to resume, or start a new graph-building chat.",
+    "这个技能库正在建图。": "A build is already running in this library.",
+    "图谱已更新。分析了 {0} 个技能，得到 {1} 条关系。": "Graph updated. Analyzed {0} skills and found {1} relationships.",
+    "请从技能库打开建图对话。": "Open a graph-building chat from the library.",
+    "已接收建图请求。": "Graph build requested.",
+    用户暂停建图: "Build paused by user",
+    "请在建图对话中执行。": "Run this in the graph-building chat.",
+    "这个技能库正在处理另一个建图步骤，请稍后重试。": "Another build step is running in this library. Try again later.",
+    "建图已暂停。": "Graph build paused.",
+    "建图使用向量检索。": "Graph builds use vector retrieval.",
+    "技能路径不在当前库中或不是 SKILL.md 文件。": "The path must point to a SKILL.md file in this library.",
+    "技能库探索器未返回有效的选择结果。": "The library explorer returned an invalid selection.",
+    "已连接的库暂无可供选择的技能。": "No skills are available in the connected libraries.",
+    "目录范围过大，请指定参与匹配的技能库。": "The catalog is too large. Select the libraries to search.",
+    "探索器返回了无效的技能库选择。": "The explorer selected an invalid library.",
+    "跨库探索器返回了无效数量的技能。": "The cross-library explorer returned an invalid number of skills.",
+    "跨库探索器返回了重复、未知或缺少理由的技能。": "The cross-library results include duplicate or unknown skills, or missing reasons.",
+    未命名对话: "Untitled chat",
+    "请先选择要使用的 DSH 对话。": "Select a DSH chat first.",
+    "请先在 DSH 打开目标对话，然后刷新对话列表。": "Open the target chat in DSH and refresh the chat list.",
+    "请选择用户对话，不能选择内部模型作业。": "Select a user chat. Internal model jobs are unavailable.",
+    "请先在 DSH 选择可用模型，或在面板选择已有对话。": "Choose an available DSH model or select an existing chat in the panel.",
+    "{0}DSH 模型调用超时（{1} 秒），已停止本次调用。": "{0}The DSH model timed out after {1} s. The request was stopped.",
+    "此任务只允许读取候选 Wiki。": "This job can only read the candidate wiki.",
+    "模型作业超过步骤预算。": "The model reached its step limit.",
+    "请使用 Wiki 相对路径。": "Use a path relative to the wiki.",
+    "不能访问候选 Wiki 以外的文件。": "Only files in the candidate wiki are accessible.",
+    "超过 Wiki 读取预算。": "The wiki read limit was reached.",
+    "Wiki 文件不可读取或超过大小限制。": "The wiki file is unreadable or too large.",
+    "超过 Wiki 目录查看预算。": "The wiki directory listing limit was reached.",
+    "SkillNet 作业已取消": "SkillNet job canceled",
+    "DSH 模型 {0} 调用失败{1}：{2}": "DSH model {0} failed{1}: {2}",
+    "未收到模型回复。": "The model did not respond.",
+    "DSH 模型输出达到长度上限，结果被截断，请调整所选模型的输出上限后重试。": "The DSH response was truncated. Increase the model’s output limit and try again.",
+    "DSH 模型输出未完整结束（{0}）。": "The DSH response was incomplete ({0}).",
+    "DSH 模型任务已中断，未获得完整结果（{0}）。": "The DSH model job ended without a complete response ({0}).",
+    "DSH 模型任务已中断，未获得完整结果（{0}，没有助手回复）。": "The DSH model job ended with no assistant reply ({0}).",
+    "DSH 模型任务已中断，未获得完整结果（{0}，回复被中断）。": "The DSH model reply was interrupted ({0}).",
+    "DSH 模型任务已中断，未获得完整结果（缺少结束事件，没有助手回复）。": "The model job returned no completion event or assistant reply.",
+    "DSH 模型没有返回文本结果。": "The DSH model returned no text.",
+    "无法核验当前对话的技能作用域。": "Could not verify which skills are available in this chat.",
+    "当前对话中找不到此技能的原生定义。": "The native skill definition is unavailable in this chat.",
+    "当前对话命中的原生定义指向其他路径。": "The native definition in this chat points to a different path.",
+    "个人库同名技能未绑定到此次所选的来源。": "The skill with this name in your personal library comes from another source.",
+    "已安装副本与所选来源包版本不一致。": "The installed copy and the selected package have different versions.",
+    "未能核验当前对话的原生定义。": "Could not verify the native definition in this chat.",
+    "原生技能工具未成功返回完整指令。": "The native skill tool did not return the full instructions.",
+    "原生工具返回的资源目录与核验通过的包不一致。": "The native resource folder does not match the verified package.",
+    "技能库已改变，请重新运行路由。": "The library changed. Run routing again.",
+    "这个技能已不在当前库中，请刷新技能库。": "The skill is no longer in this library. Refresh the library.",
+    "该技能已在个人库。": "This skill is already in your personal library.",
+    "请先确认使用当前对话的模型。": "Confirm that you want to use the current chat model.",
+    "技能记录无效。": "Invalid skill record.",
+    "请选择 2 至 5 个不同的技能。": "Select 2 to 5 different skills.",
+    "技能列表已更新，请重新选择。": "The skill list changed. Select skills again.",
+    "技能「{0}」：{1}": "Skill “{0}”: {1}",
+    "路由结果已过期，请重新运行。": "This routing result expired. Run routing again.",
+    "自动路由已关闭，如需使用请在 SkillNet 面板开启。": "Turn on automatic routing in the SkillNet panel to use this feature.",
+    "请在当前 DSH 对话中调用技能路由。": "Use skill routing in the current DSH chat.",
+    "当前对话已有技能路由正在处理，请等它结束。": "Wait for the active routing request in this chat to finish.",
+    "无法保留来源包版本，使用这些技能前需要重新路由。": "Could not retain the source package version. Run routing again before using these skills.",
+    "跨库匹配从各库当前源码选择，请使用自动或仅使用模型。": "Cross-library matching uses current skill sources. Choose automatic or model-only retrieval.",
+    "技能库路径已改变，请重新路由。": "The library path changed. Run routing again.",
+    "已选技能源码已改变，请重新路由。": "The selected skill source changed. Run routing again.",
+    "指定参与库列表时，请使用跨库匹配。": "Use cross-library matching to specify participating libraries.",
+    "当前对话没有这份可继续的选择结果，请重新路由。": "This selection cannot be resumed in the current chat. Run routing again.",
+    "请等用户在本对话明确要求继续，再加载选中的技能。": "Wait for the user to ask to continue in this chat before loading the selected skills.",
+    "技能库路径已改变。": "The library path changed.",
+    "无法确认上次选择的技能来源，请重新路由。": "Could not verify the previous skill source. Run routing again.",
+    "上次选择的技能包已变化，请重新路由。": "The previously selected packages changed. Run routing again.",
+    "请选择已有技能结果的已完成路由。": "Choose a completed routing job with matched skills.",
+    "需安装到个人库。": "Install this skill in your personal library.",
+    "原缓存和恢复缓存均已损坏。请关闭建图作业后备份并移开损坏的缓存文件，现有图谱仍可保留。": "Both the original and recovery caches are corrupt. Stop graph building, then back up and move the damaged cache files. You can keep the current graph.",
+    "向量超出可用数值范围。": "Embedding values are out of range.",
+    "分析目录不能替换技能库或其上级目录。": "The analysis folder cannot replace the library or a parent folder.",
+    "{0} 项技能无法读取。请先修正这些技能，或通过面板查看建图诊断。": "Couldn’t read {0} skills. Fix them or open graph diagnostics in the panel.",
+    "该技能库中没有可用于建图的 SKILL.md。": "This library has no SKILL.md files suitable for building a graph.",
+    "已有更新的图谱发布，请新开建图对话；本次校验缓存保留。": "A newer graph is available. Start a new graph chat. Validated results are still cached.",
+    "技能库源码已改变，未发布图谱。请重新点击建图。": "The library changed. No graph was published. Select Build graph again.",
+    "跳过 {0} 项无法读取的技能": "Skipped {0} unreadable skills",
+    "复用 {0} 项画像": "Reused {0} profiles",
+    "模型或建图模式已改变。请恢复原设置继续，或新开建图对话。": "The model or graph mode changed. Restore the previous settings to continue, or start a new graph chat.",
+    "建图配置已改变，请重新点击建图；已校验缓存与已有图谱保留。": "Graph settings changed. Select Build graph again. The existing graph and validated results are safe.",
+    "技能库源码已改变，请重新点击建图；已校验缓存与已有图谱保留。": "The library changed. Select Build graph again. The existing graph and validated results are safe.",
+    "请先领取分析步骤。": "Get the next analysis step first.",
+    "步骤已过期，请重新领取当前步骤。": "This step expired. Request the current step again.",
+    删除: "Delete",
+    "待分析 {0} 项": "Pending analysis · {0}",
+    "文件不是可读的 {0} 文档。": "Couldn’t read this file as a {0} document.",
+    "无法提取文档文字，请检查格式或加密状态。": "Couldn’t extract text. Check the file format and whether the document is encrypted.",
+    "{0} 文档展开后过大。": "The expanded {0} document is too large.",
+    "向量服务未返回有效数据。": "The embedding service returned no valid data.",
+    "向量服务返回的序号与输入不一致。": "The embedding response indices do not match the inputs.",
+    "GitHub 读取技能包失败（{0}），请稍后重试。": "Couldn’t fetch the skill package from GitHub ({0}). Try again later.",
+    "GitHub 读取超时或连接失败，请稍后重试。": "The GitHub connection failed or timed out. Try again later.",
+    "GitHub API 暂时限流，未能读取技能包，请稍后重试。": "The GitHub API rate limit blocked the download. Try again later.",
+    "技能来源的路径或版本不存在（404）；私有仓库请检查访问权限。": "Source path or version not found (404). For private repositories, check your access.",
+    "GitHub 拒绝读取技能包（{0}），响应未表明是请求额度耗尽。": "GitHub denied access to the skill package ({0}). The response did not indicate a rate limit.",
+    "GitHub 重定向次数过多，已停止读取。": "Stopped the download after too many GitHub redirects.",
+    "技能来源列表无效。": "The list of skill sources is invalid.",
+    "GitHub 镜像返回的文件与仓库版本不匹配，未安装该技能。": "The mirror returned files that don’t match the repository version. The skill was not installed.",
+    "GitHub 镜像返回了网页，未安装该技能。": "The mirror returned a web page. The skill was not installed.",
+    "GitHub 返回了无法验证的重定向，已停止读取。": "Stopped the download because a GitHub redirect could not be verified.",
+    "同一版本的官方归档不可读取（{0}）。": "Couldn’t read the official archive for this version ({0}).",
+    "GitHub API 无法连接": "The GitHub API is unreachable",
+    "GitHub API 暂时限流": "The GitHub API rate limit has been reached",
+    "仓库归档超过 64 MiB，未解包或安装。": "The repository archive exceeds 64 MiB. Nothing was extracted or installed.",
+    "仓库归档的文件列表无效或过大。": "The repository archive’s file list is invalid or too large.",
+    "该版本的归档中不存在所选技能目录。": "The selected skill folder is missing from this version’s archive.",
+    "{0}，官方归档也无法连接，请稍后重试。": "{0}. The official archive is also unreachable. Try again later.",
+    "{0}，官方归档内容无效，请稍后重试。": "{0}. The official archive is invalid. Try again later.",
+    "{0}；官方归档读取也未完成：{1}": "{0}. Couldn’t read the official archive either. {1}",
+    "技能归档包含不支持的链接或特殊文件。": "The skill archive contains unsupported links or special files.",
+    "技能归档超过 20 MiB，未解包或安装。": "The skill archive exceeds 20 MiB. Nothing was extracted or installed.",
+    "分析模型配置已改变，请恢复原模型配置后重试。": "Analysis model settings changed. Restore the previous settings and try again.",
+    "技能源码已改变，请使用「更新图谱」。": "Skill sources changed. Select Update graph.",
+    "当前图谱的候选已全部复核。": "All candidates in this graph have been reviewed.",
+    旧图谱已保留: "The previous graph is safe",
+    没有可用于建图的技能: "No skills are available to build a graph",
+    "{0} 项技能无法读取，{1}。请修正后重新建图。{2}": "Couldn’t read {0} skills. {1}. Fix the affected skills and rebuild the graph. {2}",
+    "模型未正常结束（{0}）。": "The model stopped unexpectedly ({0}).",
+    "向量批次已停止。": "The embedding batch stopped.",
+    "向量请求超过总时限，请稍后重试。已完成的向量缓存保留。": "Embedding requests timed out. Try again later. Completed embeddings are still cached.",
+    "已有图谱指针无法读取。请备份并移开损坏的 CURRENT，再重新建图。": "Couldn’t read the graph pointer. Back up and move the damaged CURRENT file, then rebuild the graph.",
+    "已有更新的图谱发布，请重新建图。已校验缓存保留。": "A newer graph is available. Rebuild the graph. Validated results are still cached.",
+    "关系缓存已改变，请重新建图。已有图谱与已校验缓存保留。": "The relation cache changed. Rebuild the graph. The existing graph and validated results are safe.",
+    "建图数据库已损坏。请保留现有图谱，备份并检查缓存文件后重试。": "The graph database is corrupt. Keep the existing graph, back up and inspect the cache files, then try again.",
+    "模型请求超过总时限。": "The model request timed out.",
+    "单项技能文本超过所配置向量模型的输入限制。请缩短技能画像或选择支持更长输入的模型。": "A skill exceeds the embedding model’s input limit. Shorten its profile or choose a model with a longer context window.",
+    "请切回原语言继续建图。": "Switch back to the original language to resume building the graph.",
+    "提取画像：{0}": "Extract profile for {0}",
+    "向量服务返回的数据格式无效，请检查向量模型配置。": "Invalid embedding response. Check the embedding model settings.",
+    "向量服务在同一次建图中返回了不同维度。请固定向量模型和输出维度后重试。": "Embedding dimensions changed during the build. Use a single model and output dimension and try again.",
+    "未生成技能草稿，请检查输入与模型返回。": "No skill draft was generated. Check the input and model response.",
+    "部分草稿已生成，后续步骤失败。已保留生成的内容。": "The draft is incomplete. We kept the content generated before the error.",
+    "不支持的创建来源。": "Unsupported source for skill creation.",
+    "DSH 模型调用失败。": "The DSH model request failed.",
+    "DSH 模型通道已关闭。": "The DSH model connection closed.",
+    "请检查：{0}。": "Check {0}.",
+    "模型未返回文本。": "The model returned no text.",
+    "模型返回了空文本。": "The model returned empty text.",
+    "{0}.evidence 缺少有效引用，合法行号为 1..{1}。": "{0}.evidence needs a valid reference to a line between 1 and {1}.",
+    "（格式纠正 1/1）": "(format correction 1/1)",
+    "模型输出达到长度上限。请缩短说明，保留完整的 JSON 结构和必填字段。": "The model reached its output limit. Shorten the description and keep the complete JSON structure and required fields.",
+    "JSON 根对象": "JSON root object",
+    "复核剩余 {0} 对候选：{1}、{2}": "Review {0} remaining pairs · {1} and {2}",
+    "判断关系：{0}、{1}": "Assess relation between {0} and {1}",
+    "固定小样本对应的图谱已更新，请重新准备样本。": "The graph for this sample changed. Prepare a new sample.",
+    "固定小样本包含无效或重复的关系对。": "The sample contains invalid or duplicate relation pairs.",
+    "批量判断关系：{0}（{1} 个候选）": "Assess relations for {0} ({1} candidates)",
+    "模型输出达到长度上限。": "The model reached its output limit.",
+    "复核小样本需要 DSH 模型。": "Sample review requires a DSH model.",
+    "请求参数必须是 JSON 对象。": "Request parameters must be a JSON object.",
+    "这个进程仅支持 SkillNet 本地操作。": "This process supports local SkillNet operations only.",
+    "这个进程仅支持当前 DSH 模型的技能路由。": "This process only supports skill routing with the current DSH model."
+  }
+};
+
+// src/localize.js
+var english = en_default2.ui;
+var escape = (value) => value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+var localizedSlots = {
+  "技能库刷新失败：{0}": [0],
+  "技能未通过结构校验：{0}": [0],
+  "读取安装记录失败。{0}": [0],
+  "SkillNet {0}进程未返回有效结果。请检查 Python 运行环境后重试。": [0],
+  "正在安装依赖（{0}）…": [0],
+  "正在自动切换至{0}重试安装…": [0],
+  "安装失败（{0}）：{1}": [0, 1],
+  "错误详情：{0}": [0],
+  "{0}服务拒绝访问，请检查访问权限。": [0],
+  "{0}请求过于频繁，请稍后重试。": [0],
+  "{0}响应超时，请稍后重试。": [0],
+  "{0}服务暂时不可用，请稍后重试。": [0],
+  "无法连接{0}服务，请检查网络后重试。": [0],
+  "{0}未完成，请稍后重试。": [0],
+  "{0}不能为空或超过长度限制。": [0],
+  "{0}执行超时，已完成的缓存与已有图谱保留。": [0],
+  "技能「{0}」：{1}": [1],
+  "{0}：{1}。请重新连接。": [1],
+  "{0} 项技能无法读取，{1}。请修正后重新建图。{2}": [1, 2],
+  "{0}，官方归档也无法连接，请稍后重试。": [0],
+  "{0}，官方归档内容无效，请稍后重试。": [0],
+  "{0}；官方归档读取也未完成：{1}": [0, 1],
+  "无法读取 SkillNet 的 {0}：{1}。请修复 JSON，或先备份该文件再移出此目录并重新配置。": [1],
+  "DSH 模型 {0} 调用失败{1}：{2}": [2]
+};
+var patterns = Object.entries(english).flatMap(([key, value]) => {
+  if (!/\{\d+\}/.test(key)) return [];
+  const pieces = key.split(/(\{\d+\})/);
+  const countOnly = /^\{0\}\s*[项行次对秒条]$/.test(key);
+  if (/\{\d+\}\{\d+\}/.test(key)) return [];
+  if (!countOnly && pieces.filter((_part, index) => index % 2 === 0).join("").trim().length < 2) return [];
+  const slots = [];
+  const regex = new RegExp("^" + pieces.map((part, index) => {
+    if (index % 2 === 0) return escape(part);
+    slots.push(Number(part.slice(1, -1)));
+    return countOnly ? "([\\d,.]+)" : key.includes("\n") ? "([\\s\\S]*?)" : "(.*?)";
+  }).join("") + "$");
+  const fieldList = key === "请先在设置中配置：{0}" || key === "建图需要先配置向量模型（缺少：{0}）。" || key === "技能库已变更（{0}），点击更新图谱";
+  const nested = localizedSlots[key];
+  return [{ regex, slots, value, fieldList, nested, literalLength: key.replace(/\{\d+\}/g, "").length }];
+}).sort((a, b) => b.literalLength - a.literalLength);
+function englishText(text) {
+  if (typeof text !== "string" || !/[\u3400-\u9fff]/.test(text)) return text;
+  const key = text.trim();
+  if (Object.hasOwn(english, key)) return text.replace(key, () => english[key]);
+  for (const { regex, slots, value, fieldList, nested } of patterns) {
+    const match = key.match(regex);
+    if (match) return text.replace(key, () => value.replace(/\{(\d+)\}/g, (slot, n) => {
+      const argument = match[slots.indexOf(Number(n)) + 1] ?? slot;
+      if (nested?.includes(Number(n))) return englishText(argument);
+      return fieldList ? argument.split("、").map(englishText).join(", ") : argument;
+    }));
+  }
+  if (key.includes("\n")) return text.split("\n").map(englishText).join("\n");
+  if (key.includes(" · ")) return text.split(" · ").map(englishText).join(" · ");
+  return text;
+}
 
 // client/features.ts
 var import_react = require("react");
@@ -2149,6 +4570,11 @@ var feature_names_default = {
 };
 
 // client/api.ts
+var outputLocale = "zh-CN";
+function setOutputLocale(active2) {
+  outputLocale = /^en(?:[-_]|$)/i.test(active2 ?? "") ? "en-US" : "zh-CN";
+  return outputLocale;
+}
 var ApiError = class extends Error {
   constructor(message, code) {
     super(message);
@@ -2157,12 +4583,22 @@ var ApiError = class extends Error {
   }
 };
 async function api(action, args = {}, signal) {
-  const response = await fetch(`api/skillnet/${action}`, action === "status" ? { signal } : {
+  const options = action === "status" ? { signal } : {
     method: "POST",
-    headers: { "content-type": "application/json" },
+    headers: { "content-type": "application/json", "x-skillnet-locale": outputLocale },
     body: JSON.stringify(args),
     signal
-  });
+  };
+  const send = () => fetch(`api/skillnet/${action}`, options);
+  let response = await send();
+  if (["features", "status", "libraries", "workspace-config"].includes(action)) {
+    for (const delay of [120, 300, 700, 1400]) {
+      if (response.status !== 404) break;
+      await new Promise((resolve) => setTimeout(resolve, delay));
+      signal?.throwIfAborted();
+      response = await send();
+    }
+  }
   if (!response.headers.get("content-type")?.includes("application/json")) throw new Error(response.status === 404 ? "插件后端仍是旧版。请在当前任务结束后重启 DSH，再打开 SkillNet。" : "无法连接 SkillNet 后端。");
   const value = await response.json();
   if (!response.ok || !value.ok) throw new ApiError(value.error?.message || "SkillNet 请求失败。", value.error?.code);
@@ -2199,9 +4635,12 @@ function loadFeatures() {
 
 // client/i18n.ts
 var source = zh_default.ui || {};
-var english = en_default.ui || {};
-var meta = { zh: { ...zh_default.meta, ...source }, en: { ...en_default.meta, ...english } };
+var english2 = en_default.ui || {};
+var meta = { zh: { ...zh_default.meta, ...source }, en: { ...en_default.meta, ...english2 } };
 var language = "zh";
+var host = "zh";
+var preference = "auto";
+var restored = false;
 var listeners2 = /* @__PURE__ */ new Set();
 var active = () => language;
 var subscribe2 = (listener) => {
@@ -2213,14 +4652,35 @@ var subscribe2 = (listener) => {
 function useHostLocale() {
   return (0, import_react2.useSyncExternalStore)(subscribe2, active, active);
 }
+var selected = () => preference;
+function useLanguagePreference() {
+  return (0, import_react2.useSyncExternalStore)(subscribe2, selected, selected);
+}
+function syncLanguage(mode) {
+  const next = mode === "auto" ? host : mode;
+  if (preference === mode && next === language) return;
+  preference = mode;
+  language = next;
+  setOutputLocale(next);
+  for (const notify of listeners2) notify();
+}
+function restoreLanguagePreference(mode) {
+  if (restored) return;
+  restored = true;
+  syncLanguage(mode === "zh" || mode === "en" ? mode : "auto");
+}
+async function chooseLanguage(mode) {
+  const response = await api("language", { language: mode }, AbortSignal.timeout(5e3));
+  if (response?.language !== mode) throw new Error("未能保存插件语言，请重试。");
+  restored = true;
+  syncLanguage(mode);
+}
 function followHostLocale(locale) {
   if (!FEATURES.i18nFollowHost || !locale?.getSnapshot || !locale.subscribe) return;
   const dispose = locale.register?.("skillnet", meta);
   const sync = () => {
-    const next = /^en(?:[-_]|$)/i.test(locale.getSnapshot().active || "") ? "en" : "zh";
-    if (next === language) return;
-    language = next;
-    for (const notify of listeners2) notify();
+    host = /^en(?:[-_]|$)/i.test(locale.getSnapshot().active || "") ? "en" : "zh";
+    syncLanguage(preference);
   };
   const unsubscribe = locale.subscribe(sync);
   sync();
@@ -2229,34 +4689,8 @@ function followHostLocale(locale) {
     if (typeof dispose === "function") dispose();
   };
 }
-var escape = (value) => value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-var patterns = Object.entries(english).flatMap(([key, value]) => {
-  if (!/\{\d+\}/.test(key)) return [];
-  const pieces = key.split(/(\{\d+\})/);
-  const countOnly = /^\{0\}\s*[项行次对秒条]$/.test(key);
-  if (!countOnly && pieces.filter((_part, index) => index % 2 === 0).join("").trim().length < 2) return [];
-  const slots = [];
-  const regex = new RegExp("^" + pieces.map((part, index) => {
-    if (index % 2 === 0) return escape(part);
-    slots.push(Number(part.slice(1, -1)));
-    return countOnly ? "([\\d,.]+)" : "([\\s\\S]*?)";
-  }).join("") + "$");
-  const fieldList = key === "请先在设置中配置：{0}" || key === "建图需要先配置向量模型（缺少：{0}）。" || key === "技能库已变更（{0}），点击更新图谱";
-  return [{ regex, slots, value, fieldList, literalLength: key.replace(/\{\d+\}/g, "").length }];
-}).sort((a, b) => b.literalLength - a.literalLength);
 function translateUI(text) {
-  if (language !== "en" || !FEATURES.i18nFollowHost || !/[\u3400-\u9fff]/.test(text)) return text;
-  const key = text.trim();
-  if (Object.hasOwn(english, key)) return text.replace(key, () => english[key]);
-  for (const { regex, slots, value, fieldList } of patterns) {
-    const match = key.match(regex);
-    if (match) return text.replace(key, () => value.replace(/\{(\d+)\}/g, (slot, n) => {
-      const argument = match[slots.indexOf(Number(n)) + 1] ?? slot;
-      return fieldList ? argument.split("、").map(translateUI).join(", ") : argument;
-    }));
-  }
-  if (key.includes(" · ")) return text.split(" · ").map(translateUI).join(" · ");
-  return text;
+  return language === "en" && FEATURES.i18nFollowHost ? englishText(text) : text;
 }
 var labels = ["aria-label", "aria-description", "title", "placeholder", "label", "subtitle", "closeLabel", "heading", "searchPlaceholder"];
 var raw = /* @__PURE__ */ new Set(["pre", "code", "script", "style", "textarea"]);
@@ -2583,6 +5017,16 @@ var Info = createLucideIcon("Info", [
   ["circle", { cx: "12", cy: "12", r: "10", key: "1mglay" }],
   ["path", { d: "M12 16v-4", key: "1dtifu" }],
   ["path", { d: "M12 8h.01", key: "e9boi3" }]
+]);
+
+// node_modules/lucide-react/dist/esm/icons/languages.js
+var Languages = createLucideIcon("Languages", [
+  ["path", { d: "m5 8 6 6", key: "1wu5hv" }],
+  ["path", { d: "m4 14 6-6 2-3", key: "1k1g8d" }],
+  ["path", { d: "M2 5h12", key: "or177f" }],
+  ["path", { d: "M7 2h1", key: "1t2jsx" }],
+  ["path", { d: "m22 22-5-10-5 10", key: "don7ne" }],
+  ["path", { d: "M14 18h6", key: "1m8k6r" }]
 ]);
 
 // node_modules/lucide-react/dist/esm/icons/layers.js
@@ -3026,7 +5470,7 @@ function SkillPath({ path }) {
   const { workbenchPolish } = useFeatures();
   const [status, setStatus] = (0, import_react6.useState)("");
   const label = status || "复制路径";
-  return /* @__PURE__ */ skillnetElement("div", { className: `skill-path${workbenchPolish ? " is-compact" : ""}` }, /* @__PURE__ */ skillnetElement(FileText, { size: 14, "aria-hidden": "true" }), /* @__PURE__ */ skillnetElement("span", { title: workbenchPolish ? path : void 0 }, path), workbenchPolish && /* @__PURE__ */ skillnetElement("button", { type: "button", title: label, "aria-label": label, onClick: async () => {
+  return /* @__PURE__ */ skillnetElement("div", { className: `skill-path${workbenchPolish ? " is-compact" : ""}` }, /* @__PURE__ */ skillnetElement(FileText, { size: 14, "aria-hidden": "true" }), /* @__PURE__ */ skillnetElement("span", { translate: "no", title: workbenchPolish ? path : void 0 }, path), workbenchPolish && /* @__PURE__ */ skillnetElement("button", { type: "button", title: label, "aria-label": label, onClick: async () => {
     try {
       await navigator.clipboard.writeText(path);
       setStatus("已复制路径");
@@ -3140,6 +5584,7 @@ function RelationInspector({
     {
       type: "button",
       className: "relation-skill-chip",
+      translate: "no",
       title: sourceName,
       onClick: () => onSelectSkill(relation.source)
     },
@@ -3149,6 +5594,7 @@ function RelationInspector({
     {
       type: "button",
       className: "relation-skill-chip",
+      translate: "no",
       title: targetName,
       onClick: () => onSelectSkill(relation.target)
     },
@@ -3251,10 +5697,7 @@ async function localRequest(action, body, signal) {
 }
 async function initialLibraryPath() {
   try {
-    const response = await fetch("api/skillnet/workspace-config", { method: "POST", headers: { "Content-Type": "application/json" }, body: "{}", signal: AbortSignal.timeout(5e3) });
-    if (!response.ok || !response.headers.get("content-type")?.includes("application/json"))
-      return null;
-    const value = (await response.json()).data;
+    const value = await api("workspace-config", {}, AbortSignal.timeout(5e3));
     return typeof value.sourcePath === "string" ? value.sourcePath : null;
   } catch {
     return null;
@@ -3499,22 +5942,22 @@ function useWorkspace() {
   const [refreshVersion, wakeRefresh] = (0, import_react8.useState)(0);
   const currentView = (0, import_react8.useRef)({ collection, sourceId, selectedSkillId, analysisRevision: localData?.analysisRevision });
   currentView.current = { collection, sourceId, selectedSkillId, analysisRevision: localData?.analysisRevision };
-  const select = (data, library, source2, local = null, selected = "") => {
+  const select = (data, library, source2, local = null, selected2 = "") => {
     setDataset(data);
     setCollection(library);
     setSourceId(source2);
     setLocalData(local);
     setSelectedSkillId(
-      data.skills.some((skill) => skill.id === selected) ? selected : firstConnectedSkill(data)
+      data.skills.some((skill) => skill.id === selected2) ? selected2 : firstConnectedSkill(data)
     );
   };
-  const selectLocal = (library, data, selected = "") => {
+  const selectLocal = (library, data, selected2 = "") => {
     select(
       unifiedLibrary(data),
       library.id,
       "local-library",
       data,
-      selected
+      selected2
     );
   };
   const run = async (work, read = false) => {
@@ -3833,8 +6276,8 @@ function graphLabel(skill) {
 function getVisible(dataset, selectedSkillId, depth, enhanced) {
   const maxNodes = depth === 1 ? 11 : 17;
   if (dataset.relations.length === 0) {
-    const selected = dataset.skills.find((skill) => skill.id === selectedSkillId);
-    const skills = selected ? [selected, ...dataset.skills.filter((skill) => skill.id !== selectedSkillId)] : dataset.skills;
+    const selected2 = dataset.skills.find((skill) => skill.id === selectedSkillId);
+    const skills = selected2 ? [selected2, ...dataset.skills.filter((skill) => skill.id !== selectedSkillId)] : dataset.skills;
     return { skills: skills.slice(0, enhanced ? 1 : maxNodes), relations: [] };
   }
   const levels2 = /* @__PURE__ */ new Map([[selectedSkillId, 0]]);
@@ -3971,7 +6414,7 @@ function GraphView({
         relation.source === selectedSkillId ? 18 : 13,
         relation.target === selectedSkillId ? 19 : 14
       );
-      const selected = selectedRelationId === relation.id || Boolean(highlighted?.includes(relation.source) && highlighted.includes(relation.target));
+      const selected2 = selectedRelationId === relation.id || Boolean(highlighted?.includes(relation.source) && highlighted.includes(relation.target));
       const hoveredEdge = enhancedGraphView && hover === relation;
       const showFlow = enhancedGraphView && (hoveredEdge || selectedRelationId === relation.id);
       const secondary = relation.source !== selectedSkillId && relation.target !== selectedSkillId;
@@ -3981,10 +6424,10 @@ function GraphView({
         "g",
         {
           key: relation.id,
-          className: `graph-edge ${relation.type} ${(lane?.count ?? 0) > 1 ? "is-parallel" : ""} ${secondary ? "is-secondary" : ""} ${selected ? "is-selected" : ""}${hoveredEdge ? " is-hovered" : ""}`,
+          className: `graph-edge ${relation.type} ${(lane?.count ?? 0) > 1 ? "is-parallel" : ""} ${secondary ? "is-secondary" : ""} ${selected2 ? "is-selected" : ""}${hoveredEdge ? " is-hovered" : ""}`,
           role: "button",
           tabIndex: 0,
-          "aria-label": `${byId.get(relation.source)?.name} ${relationLabel(relation.type)} ${byId.get(relation.target)?.name}`,
+          "aria-label": `${byId.get(relation.source)?.name} ${translateUI(relationLabel(relation.type))} ${byId.get(relation.target)?.name}`,
           onClick: activate,
           onMouseEnter: enhancedGraphView ? () => setHover(relation) : void 0,
           onMouseLeave: enhancedGraphView ? () => setHover(null) : void 0,
@@ -4046,7 +6489,7 @@ function GraphView({
   if (!enhancedGraphView) return graph;
   const hovered = visible.relations.includes(hover) ? hover : null;
   const empty2 = !visible.relations.length;
-  return /* @__PURE__ */ skillnetElement("div", { className: "graph-viewport" }, graph, (hovered || empty2) && /* @__PURE__ */ skillnetElement("div", { className: "graph-viewport-caption", role: "status" }, hovered ? /* @__PURE__ */ skillnetElement("span", { className: "graph-hover-bar" }, /* @__PURE__ */ skillnetElement("span", { className: `graph-hover-badge is-${hovered.type}` }, relationLabel(hovered.type)), /* @__PURE__ */ skillnetElement("strong", { className: "graph-hover-pair" }, byId.get(hovered.source)?.name, " → ", byId.get(hovered.target)?.name), hovered.contexts[0]?.scenario && /* @__PURE__ */ skillnetElement("span", { className: "graph-hover-scenario" }, hovered.contexts[0].scenario)) : /* @__PURE__ */ skillnetElement("span", { className: "graph-hover-bar" }, "暂无关联技能")));
+  return /* @__PURE__ */ skillnetElement("div", { className: "graph-viewport" }, graph, (hovered || empty2) && /* @__PURE__ */ skillnetElement("div", { className: "graph-viewport-caption", role: "status" }, hovered ? /* @__PURE__ */ skillnetElement("span", { className: "graph-hover-bar" }, /* @__PURE__ */ skillnetElement("span", { className: `graph-hover-badge is-${hovered.type}` }, relationLabel(hovered.type)), /* @__PURE__ */ skillnetElement("strong", { className: "graph-hover-pair" }, byId.get(hovered.source)?.name, " → ", byId.get(hovered.target)?.name), hovered.contexts[0]?.scenario && /* @__PURE__ */ skillnetElement("span", { className: "graph-hover-scenario", translate: "no" }, hovered.contexts[0].scenario)) : /* @__PURE__ */ skillnetElement("span", { className: "graph-hover-bar" }, "暂无关联技能")));
 }
 
 // client/Select.tsx
@@ -4071,7 +6514,7 @@ function matchingChoices(choices, query) {
 }
 function Select({ value, onValueChange, children, disabled, title, "aria-label": label, compact, searchPlaceholder }) {
   const allChoices = (0, import_react10.useMemo)(() => choicesFrom(children), [children]);
-  const selected = allChoices.find((choice) => choice.value === String(value));
+  const selected2 = allChoices.find((choice) => choice.value === String(value));
   const id = (0, import_react10.useId)();
   const trigger = (0, import_react10.useRef)(null);
   const portal = (0, import_react10.useRef)(null);
@@ -4086,7 +6529,7 @@ function Select({ value, onValueChange, children, disabled, title, "aria-label":
   const enabled = choices.map((choice, index) => choice.disabled ? -1 : index).filter((index) => index >= 0);
   const groups = new Set(choices.map((choice) => choice.group).filter(Boolean));
   const activeId = open && choices[active2] ? `${id}-${active2}` : void 0;
-  function show(index = selected && !selected.disabled ? allChoices.indexOf(selected) : enabled[0]) {
+  function show(index = selected2 && !selected2.disabled ? allChoices.indexOf(selected2) : enabled[0]) {
     if (trigger.current?.matches(":disabled") || !enabled.length) return;
     typeahead.current = { text: "", time: 0 };
     setQuery("");
@@ -4222,11 +6665,11 @@ function Select({ value, onValueChange, children, disabled, title, "aria-label":
       "aria-controls": open ? id : void 0,
       "aria-activedescendant": searchPlaceholder ? void 0 : activeId,
       disabled: disabled || !enabled.length,
-      title: title || selected?.label,
+      title: title || selected2?.label,
       onClick: () => open ? setOpen(false) : show(),
       onKeyDown: keyDown
     },
-    /* @__PURE__ */ skillnetElement("span", { className: "sn-select-value" }, selected?.label || "请选择"),
+    /* @__PURE__ */ skillnetElement("span", { className: "sn-select-value" }, selected2?.label || "请选择"),
     /* @__PURE__ */ skillnetElement(ChevronDown, { size: 16, "aria-hidden": "true" })
   ), open && (0, import_react_dom.createPortal)(/* @__PURE__ */ skillnetElement("div", { ref: portal, className: "skillnet-shell sn-select-portal" }, /* @__PURE__ */ skillnetElement("div", { ref: menu, className: `sn-select-menu${searchPlaceholder ? " sn-select-searchable" : ""}`, style: position }, searchPlaceholder && /* @__PURE__ */ skillnetElement("div", { className: "sn-select-search" }, /* @__PURE__ */ skillnetElement(Search, { size: 15, "aria-hidden": "true" }), /* @__PURE__ */ skillnetElement(
     "input",
@@ -4484,8 +6927,8 @@ function App({ pickDirectory, logoUrl = "/skillnet.png", headerActions, renderAc
     [relationDataset, selectedRelationId]
   );
   const graphFocus = (0, import_react12.useMemo)(() => {
-    const selected = graphDataset.skills.find((skill) => skill.id === selectedSkillId);
-    if (selected) return selected;
+    const selected2 = graphDataset.skills.find((skill) => skill.id === selectedSkillId);
+    if (selected2) return selected2;
     const fallback = firstConnectedSkill(graphDataset);
     return graphDataset.skills.find((skill) => skill.id === fallback);
   }, [graphDataset, selectedSkillId]);
@@ -4720,7 +7163,7 @@ function App({ pickDirectory, logoUrl = "/skillnet.png", headerActions, renderAc
         "aria-label": `${skill.name}${status ? `，${status}` : relationDataset.kind === "snapshot" ? `，${count} 条关系` : ""}`,
         title: skill.name
       },
-      /* @__PURE__ */ skillnetElement("span", { className: "skill-row-name" }, skill.name),
+      /* @__PURE__ */ skillnetElement("span", { className: "skill-row-name", translate: "no" }, skill.name),
       status ? /* @__PURE__ */ skillnetElement("span", { className: "skill-row-count" }, status) : relationDataset.kind === "snapshot" && /* @__PURE__ */ skillnetElement("span", { className: "skill-row-count", "aria-hidden": "true", title: `${count} 条关系` }, /* @__PURE__ */ skillnetElement(GitBranch, { size: 14 }), " ", count)
     );
   }))), /* @__PURE__ */ skillnetElement("div", { className: "graph-panel" }, /* @__PURE__ */ skillnetElement("div", { className: "panel-title graph-panel-title" }, /* @__PURE__ */ skillnetElement("strong", null, "关系视图"), /* @__PURE__ */ skillnetElement("div", { className: "graph-panel-actions" }, renderGraphActions?.(workbenchContext), relationDataset.kind === "snapshot" && /* @__PURE__ */ skillnetElement("div", { className: "graph-view-controls" }, /* @__PURE__ */ skillnetElement("div", { className: "graph-tools" }, /* @__PURE__ */ skillnetElement(
@@ -4803,8 +7246,8 @@ function App({ pickDirectory, logoUrl = "/skillnet.png", headerActions, renderAc
       className: `relation-row ${selectedRelationId === relation.id ? "is-active" : ""}`,
       onClick: () => selectRelation(relation.id)
     },
-    /* @__PURE__ */ skillnetElement("span", { className: "relation-row-path" }, /* @__PURE__ */ skillnetElement("strong", null, relationSkillName(relation.source)), /* @__PURE__ */ skillnetElement("span", null, relation.type === "similar_to" ? "↔" : "→"), /* @__PURE__ */ skillnetElement("strong", null, relationSkillName(relation.target))),
-    /* @__PURE__ */ skillnetElement("span", { className: "relation-row-detail" }, /* @__PURE__ */ skillnetElement("small", { className: `relation-badge ${relation.type}` }, relationLabel(relation.type)), /* @__PURE__ */ skillnetElement("span", null, relation.contexts[0]?.scenario || relation.contexts[0]?.explanation))
+    /* @__PURE__ */ skillnetElement("span", { className: "relation-row-path" }, /* @__PURE__ */ skillnetElement("strong", { translate: "no" }, relationSkillName(relation.source)), /* @__PURE__ */ skillnetElement("span", null, relation.type === "similar_to" ? "↔" : "→"), /* @__PURE__ */ skillnetElement("strong", { translate: "no" }, relationSkillName(relation.target))),
+    /* @__PURE__ */ skillnetElement("span", { className: "relation-row-detail" }, /* @__PURE__ */ skillnetElement("small", { className: `relation-badge ${relation.type}` }, relationLabel(relation.type)), /* @__PURE__ */ skillnetElement("span", { translate: "no" }, relation.contexts[0]?.scenario || relation.contexts[0]?.explanation))
   )))), relationDataset.kind === "snapshot" && /* @__PURE__ */ skillnetElement("div", { className: "graph-footer" }, /* @__PURE__ */ skillnetElement("div", { className: "legend" }, /* @__PURE__ */ skillnetElement("span", null, /* @__PURE__ */ skillnetElement("i", { className: "legend-line compose" }), " 可组合"), /* @__PURE__ */ skillnetElement("span", null, /* @__PURE__ */ skillnetElement("i", { className: "legend-line similar" }), " 相似")), /* @__PURE__ */ skillnetElement("span", { className: "graph-desktop-help" }, viewMode === "graph" ? "点击节点或连线查看详情" : "点击关系查看场景与证据"), compactControls ? /* @__PURE__ */ skillnetElement("button", { type: "button", className: "text-button graph-details-jump", onClick: () => {
     detailPanel.current?.scrollIntoView({ block: "start" });
     detailPanel.current?.focus({ preventScroll: true });
@@ -5196,7 +7639,7 @@ function EmbeddingSetupDialog({ mode, initial, onClose, onSaved }) {
 // client/ConversationDraftDialog.tsx
 var import_react16 = require("react");
 function ConversationDraftDialog({ selection, onClose, onUseSkill, onRouteDraft }) {
-  useHostLocale();
+  const language2 = useHostLocale();
   const dialog = (0, import_react16.useRef)(null);
   const pending = (0, import_react16.useRef)(false);
   const [sessions, setSessions] = (0, import_react16.useState)([]);
@@ -5258,7 +7701,7 @@ function ConversationDraftDialog({ selection, onClose, onUseSkill, onRouteDraft 
     setBlocked(null);
     try {
       if (selection.kind === "prompt") {
-        const prompt = ["请继续修改以下技能草稿。", changes.trim(), "", selection.source].join("\n");
+        const prompt = [translateUI("请继续修改以下技能草稿。"), changes.trim(), "", selection.source].join("\n");
         onRouteDraft({ sessionId, prompt });
         onClose();
         return;
@@ -5281,7 +7724,7 @@ function ConversationDraftDialog({ selection, onClose, onUseSkill, onRouteDraft 
   }
   return /* @__PURE__ */ skillnetElement("dialog", { className: "dsh-use-dialog", ref: dialog, "aria-labelledby": "dsh-use-heading", onClose, onCancel: (event) => {
     if (pending.current) event.preventDefault();
-  } }, /* @__PURE__ */ skillnetElement("form", { onSubmit: (event) => void submit(event) }, /* @__PURE__ */ skillnetElement(DialogHeader, { id: "dsh-use-heading", title: selection.kind === "prompt" ? "在对话中继续修改" : isRoute ? "将任务添加到对话草稿" : "将技能添加到对话草稿", disabled: busy, onClose: () => dialog.current?.close() }), /* @__PURE__ */ skillnetElement("h3", { className: "dsh-use-skills" }, "names" in selection ? selection.names.join(selection.kind === "compose" ? " → " : "、") : selection.name), /* @__PURE__ */ skillnetElement("div", { className: "dsh-destination" }, /* @__PURE__ */ skillnetElement("div", { className: "dsh-destination-header" }, /* @__PURE__ */ skillnetElement("span", null, "目标对话"), /* @__PURE__ */ skillnetElement("button", { type: "button", className: "dsh-destination-refresh", disabled: loading2 || busy, onClick: () => void refresh() }, "刷新")), loading2 ? /* @__PURE__ */ skillnetElement("p", { className: "dsh-destination-empty", role: "status" }, "正在读取已打开的对话…") : sessions.length ? /* @__PURE__ */ skillnetElement("div", { className: "dsh-session-list", role: "radiogroup", "aria-label": "目标对话" }, sessions.map((item) => {
+  } }, /* @__PURE__ */ skillnetElement("form", { onSubmit: (event) => void submit(event) }, /* @__PURE__ */ skillnetElement(DialogHeader, { id: "dsh-use-heading", title: selection.kind === "prompt" ? "在对话中继续修改" : isRoute ? "将任务添加到对话草稿" : "将技能添加到对话草稿", disabled: busy, onClose: () => dialog.current?.close() }), /* @__PURE__ */ skillnetElement("h3", { className: "dsh-use-skills", translate: "no" }, "names" in selection ? selection.names.join(selection.kind === "compose" ? " → " : language2 === "en" ? ", " : "、") : selection.name), /* @__PURE__ */ skillnetElement("div", { className: "dsh-destination" }, /* @__PURE__ */ skillnetElement("div", { className: "dsh-destination-header" }, /* @__PURE__ */ skillnetElement("span", null, "目标对话"), /* @__PURE__ */ skillnetElement("button", { type: "button", className: "dsh-destination-refresh", disabled: loading2 || busy, onClick: () => void refresh() }, "刷新")), loading2 ? /* @__PURE__ */ skillnetElement("p", { className: "dsh-destination-empty", role: "status" }, "正在读取已打开的对话…") : sessions.length ? /* @__PURE__ */ skillnetElement("div", { className: "dsh-session-list", role: "radiogroup", "aria-label": "目标对话" }, sessions.map((item) => {
     const active2 = item.sessionId === sessionId;
     return /* @__PURE__ */ skillnetElement(
       "button",
@@ -5464,10 +7907,11 @@ var import_react20 = require("react");
 // client/InjectionDetails.tsx
 var import_react19 = require("react");
 function InjectionDetails({ scan, onLocate }) {
+  const language2 = useHostLocale();
   if (!scan || !scan.count || !scan.findings?.length) return null;
   return /* @__PURE__ */ skillnetElement("details", { className: "dsh-injection-details" }, /* @__PURE__ */ skillnetElement("summary", null, /* @__PURE__ */ skillnetElement(ChevronRight, { size: 14, strokeWidth: 1.9, className: "dsh-disclosure-chevron", "aria-hidden": "true" }), /* @__PURE__ */ skillnetElement("span", null, `疑似提示注入（${scan.count} 处）`)), /* @__PURE__ */ skillnetElement("ul", null, scan.findings.map((finding, index) => {
     const location = `${finding.file}:${finding.line}`;
-    return /* @__PURE__ */ skillnetElement("li", { key: index }, onLocate ? /* @__PURE__ */ skillnetElement("button", { type: "button", onClick: () => onLocate(finding) }, location) : /* @__PURE__ */ skillnetElement("code", null, location), " ", finding.message_zh || finding.message, " ", /* @__PURE__ */ skillnetElement("small", null, finding.rule_id), finding.excerpt && /* @__PURE__ */ skillnetElement("code", { className: "dsh-injection-excerpt" }, finding.excerpt));
+    return /* @__PURE__ */ skillnetElement("li", { key: index }, onLocate ? /* @__PURE__ */ skillnetElement("button", { type: "button", onClick: () => onLocate(finding) }, location) : /* @__PURE__ */ skillnetElement("code", null, location), " ", language2 === "en" && finding.message ? finding.message : finding.message_zh || finding.message, " ", /* @__PURE__ */ skillnetElement("small", null, finding.rule_id), finding.excerpt && /* @__PURE__ */ skillnetElement("code", { className: "dsh-injection-excerpt" }, finding.excerpt));
   })));
 }
 function PackageSource({ source: source2, file, line }) {
@@ -5512,9 +7956,10 @@ var activePollIntervals = [200, 400, 800, 1500, 3e3];
 var recentActions = /* @__PURE__ */ new Set(["analyze", "route", "create", "evaluate-batch"]);
 var isRunning = (task) => task.status === "running" || task.status === "stopping";
 function SkippedSources({ items }) {
+  const language2 = useHostLocale();
   const skipped = Array.isArray(items) ? items.filter((item) => typeof item?.id === "string" && typeof item.message === "string") : [];
   if (!skipped.length) return null;
-  return /* @__PURE__ */ skillnetElement("div", { className: "dsh-analyze-pending" }, /* @__PURE__ */ skillnetElement("p", { role: "status" }, "已跳过 ", skipped.length, " 个无法读取的技能，图谱不完整。"), /* @__PURE__ */ skillnetElement("details", null, /* @__PURE__ */ skillnetElement("summary", null, "查看跳过的技能"), /* @__PURE__ */ skillnetElement("ul", null, skipped.map((item) => /* @__PURE__ */ skillnetElement("li", { key: item.id, translate: "no" }, item.id, "：", item.message)))));
+  return /* @__PURE__ */ skillnetElement("div", { className: "dsh-analyze-pending" }, /* @__PURE__ */ skillnetElement("p", { role: "status" }, "已跳过 ", skipped.length, " 个无法读取的技能，图谱不完整。"), /* @__PURE__ */ skillnetElement("details", null, /* @__PURE__ */ skillnetElement("summary", null, "查看跳过的技能"), /* @__PURE__ */ skillnetElement("ul", null, skipped.map((item) => /* @__PURE__ */ skillnetElement("li", { key: item.id, translate: "no" }, item.id, language2 === "en" ? ": " : "：", translateUI(item.message))))));
 }
 function TaskList({
   revision,
@@ -5539,6 +7984,7 @@ function TaskList({
   onConfigureEmbedding,
   retryDisabled
 }) {
+  const language2 = useHostLocale();
   const { remoteEvaluateAndCreateExtras } = useFeatures();
   const [tasks, setTasks] = (0, import_react20.useState)(null);
   const [history, setHistory] = (0, import_react20.useState)([]);
@@ -5767,22 +8213,22 @@ function TaskList({
     const savedProfiles = pd ? Math.max(pd.profilesDone || 0, (pd.profilesCached || 0) + (pd.profilesGenerated || 0)) : 0;
     const savedRelations = pd ? Math.max(pd.relationsDone || 0, (pd.relationsCached || 0) + (pd.relationsJudged || 0)) : 0;
     const hasSavedProgress = savedProfiles > 0 || savedRelations > 0;
-    return /* @__PURE__ */ skillnetElement("div", { className: "dsh-analyze-detail" }, record2.error && (record2.status === "failed" ? /* @__PURE__ */ skillnetElement("div", { className: "dsh-graph-error" }, /* @__PURE__ */ skillnetElement("div", { className: "dsh-row" }, /* @__PURE__ */ skillnetElement(CircleAlert, { size: 16, "aria-hidden": "true" }), /* @__PURE__ */ skillnetElement("strong", null, "失败原因"), /* @__PURE__ */ skillnetElement("button", { type: "button", "data-copied": copied === record2.id, onClick: () => void copyError(record2) }, copied === record2.id ? /* @__PURE__ */ skillnetElement(Check, { size: 14, "aria-hidden": "true" }) : /* @__PURE__ */ skillnetElement(Copy, { size: 14, "aria-hidden": "true" }), /* @__PURE__ */ skillnetElement("span", { "aria-live": "polite" }, copied === record2.id ? "已复制" : copied === "failed:" + record2.id ? "复制失败，请重试" : "复制")), onConfigureEmbedding && /向量|embedding|\b40[13]\b|认证|API 密钥|API key|连接/i.test(record2.error) && /* @__PURE__ */ skillnetElement("button", { type: "button", onClick: onConfigureEmbedding }, "检查向量模型配置")), /* @__PURE__ */ skillnetElement("pre", { role: "alert" }, record2.error)) : /* @__PURE__ */ skillnetElement("p", { className: "dsh-analyze-cancel-note", role: "status" }, record2.error)), record2.resultError && /* @__PURE__ */ skillnetElement("p", { role: "alert" }, record2.resultError), (record2.status === "killed" || record2.status === "failed") && hasSavedProgress && /* @__PURE__ */ skillnetElement("div", { className: "dsh-analyze-interrupted" }, /* @__PURE__ */ skillnetElement("div", { className: "dsh-analyze-interrupted-head" }, /* @__PURE__ */ skillnetElement("strong", null, "已保存的进度"), /* @__PURE__ */ skillnetElement("span", { className: "dsh-analyze-cache-tag" }, "下次建图自动复用")), /* @__PURE__ */ skillnetElement("dl", { className: "dsh-timing-metrics" }, (pd.totalSkills || 0) > 0 && savedProfiles > 0 && /* @__PURE__ */ skillnetElement("div", null, /* @__PURE__ */ skillnetElement("dt", null, "技能分析"), /* @__PURE__ */ skillnetElement("dd", null, savedProfiles, " / ", pd.totalSkills, " 个")), (pd.relationsTotal || 0) > 0 && savedRelations > 0 && /* @__PURE__ */ skillnetElement("div", null, /* @__PURE__ */ skillnetElement("dt", null, "关系复核"), /* @__PURE__ */ skillnetElement("dd", null, savedRelations, " / ", pd.relationsTotal, " 对")))), (record2.status === "killed" || record2.status === "failed") && isLatest && onRetryProfiles && /* @__PURE__ */ skillnetElement("div", { className: "dsh-analyze-resume-row" }, /* @__PURE__ */ skillnetElement("button", { type: "button", className: "primary-button", disabled: retryDisabled, onClick: onRetryProfiles }, /* @__PURE__ */ skillnetElement(Play, { size: 13, strokeWidth: 2, "aria-hidden": "true" }), hasSavedProgress ? "继续建图" : "重新建图")), record2.result && /* @__PURE__ */ skillnetElement("div", { className: "dsh-analyze-body" }, /* @__PURE__ */ skillnetElement("div", { className: "dsh-analyze-actions" }, /* @__PURE__ */ skillnetElement("p", { className: "dsh-analyze-lead" }, "图谱已发布（", record2.result.skill_count, " 个技能）"), /* @__PURE__ */ skillnetElement("div", { className: "dsh-analyze-stats" }, /* @__PURE__ */ skillnetElement("span", null, "可组合 ", record2.result.relation_counts?.compose_with || 0), /* @__PURE__ */ skillnetElement("span", null, "相似 ", record2.result.relation_counts?.similar_to || 0))), /* @__PURE__ */ skillnetElement(SkippedSources, { items: record2.result.skipped_sources }), record2.result.pending_profiles?.length > 0 && /* @__PURE__ */ skillnetElement("div", { className: "dsh-analyze-pending" }, /* @__PURE__ */ skillnetElement("span", null, record2.result.pending_profiles.length, " 项技能分析失败：", record2.result.pending_profiles.join("、")), isLatest && onRetryProfiles && /* @__PURE__ */ skillnetElement("button", { type: "button", disabled: retryDisabled, onClick: onRetryProfiles }, "重试分析")), record2.result.pending_relations > 0 && /* @__PURE__ */ skillnetElement("div", { className: "dsh-analyze-pending" }, /* @__PURE__ */ skillnetElement("span", null, record2.result.pending_relations, " 对候选关系待复核"), isLatest && onRetryRelations && /* @__PURE__ */ skillnetElement("button", { type: "button", disabled: retryDisabled, onClick: () => onRetryRelations(record2.id) }, "重试关系复核")), record2.result.seconds && /* @__PURE__ */ skillnetElement("div", { className: "dsh-analyze-timing-body" }, record2.result.retried_candidates ? /* @__PURE__ */ skillnetElement("p", null, "本次仅复核 ", record2.result.retried_candidates, " 对关系，共耗时 ", formatBuildDuration(record2.result.seconds.total), "。") : /* @__PURE__ */ skillnetElement("dl", { className: "dsh-timing-metrics" }, /* @__PURE__ */ skillnetElement("div", null, /* @__PURE__ */ skillnetElement("dt", null, "分析技能"), /* @__PURE__ */ skillnetElement("dd", null, Math.round(record2.result.seconds.profiles), " 秒")), /* @__PURE__ */ skillnetElement("div", null, /* @__PURE__ */ skillnetElement("dt", null, "检索候选关系"), /* @__PURE__ */ skillnetElement("dd", null, Math.round(record2.result.seconds.retrieval), " 秒")), (record2.result.model_calls?.screen || record2.result.screened_out) > 0 && /* @__PURE__ */ skillnetElement("div", null, /* @__PURE__ */ skillnetElement("dt", null, "初筛"), /* @__PURE__ */ skillnetElement("dd", null, Math.round(record2.result.seconds.screen), " 秒")), /* @__PURE__ */ skillnetElement("div", null, /* @__PURE__ */ skillnetElement("dt", null, "关系复核"), /* @__PURE__ */ skillnetElement("dd", null, Math.round(record2.result.seconds.relations), " 秒"))))));
+    return /* @__PURE__ */ skillnetElement("div", { className: "dsh-analyze-detail" }, record2.error && (record2.status === "failed" ? /* @__PURE__ */ skillnetElement("div", { className: "dsh-graph-error" }, /* @__PURE__ */ skillnetElement("div", { className: "dsh-row" }, /* @__PURE__ */ skillnetElement(CircleAlert, { size: 16, "aria-hidden": "true" }), /* @__PURE__ */ skillnetElement("strong", null, "失败原因"), /* @__PURE__ */ skillnetElement("button", { type: "button", "data-copied": copied === record2.id, onClick: () => void copyError(record2) }, copied === record2.id ? /* @__PURE__ */ skillnetElement(Check, { size: 14, "aria-hidden": "true" }) : /* @__PURE__ */ skillnetElement(Copy, { size: 14, "aria-hidden": "true" }), /* @__PURE__ */ skillnetElement("span", { "aria-live": "polite" }, copied === record2.id ? "已复制" : copied === "failed:" + record2.id ? "复制失败，请重试" : "复制")), onConfigureEmbedding && /向量|embedding|\b40[13]\b|认证|API 密钥|API key|连接/i.test(record2.error) && /* @__PURE__ */ skillnetElement("button", { type: "button", onClick: onConfigureEmbedding }, "检查向量模型配置")), /* @__PURE__ */ skillnetElement("pre", { role: "alert" }, translateUI(record2.error))) : /* @__PURE__ */ skillnetElement("p", { className: "dsh-analyze-cancel-note", role: "status" }, record2.error)), record2.resultError && /* @__PURE__ */ skillnetElement("p", { role: "alert" }, record2.resultError), (record2.status === "killed" || record2.status === "failed") && hasSavedProgress && /* @__PURE__ */ skillnetElement("div", { className: "dsh-analyze-interrupted" }, /* @__PURE__ */ skillnetElement("div", { className: "dsh-analyze-interrupted-head" }, /* @__PURE__ */ skillnetElement("strong", null, "已保存的进度"), /* @__PURE__ */ skillnetElement("span", { className: "dsh-analyze-cache-tag" }, "下次建图自动复用")), /* @__PURE__ */ skillnetElement("dl", { className: "dsh-timing-metrics" }, (pd.totalSkills || 0) > 0 && savedProfiles > 0 && /* @__PURE__ */ skillnetElement("div", null, /* @__PURE__ */ skillnetElement("dt", null, "技能分析"), /* @__PURE__ */ skillnetElement("dd", null, savedProfiles, " / ", pd.totalSkills, " 个")), (pd.relationsTotal || 0) > 0 && savedRelations > 0 && /* @__PURE__ */ skillnetElement("div", null, /* @__PURE__ */ skillnetElement("dt", null, "关系复核"), /* @__PURE__ */ skillnetElement("dd", null, savedRelations, " / ", pd.relationsTotal, " 对")))), (record2.status === "killed" || record2.status === "failed") && isLatest && onRetryProfiles && /* @__PURE__ */ skillnetElement("div", { className: "dsh-analyze-resume-row" }, /* @__PURE__ */ skillnetElement("button", { type: "button", className: "primary-button", disabled: retryDisabled, onClick: onRetryProfiles }, /* @__PURE__ */ skillnetElement(Play, { size: 13, strokeWidth: 2, "aria-hidden": "true" }), hasSavedProgress ? "继续建图" : "重新建图")), record2.result && /* @__PURE__ */ skillnetElement("div", { className: "dsh-analyze-body" }, /* @__PURE__ */ skillnetElement("div", { className: "dsh-analyze-actions" }, /* @__PURE__ */ skillnetElement("p", { className: "dsh-analyze-lead" }, "图谱已发布（", record2.result.skill_count, " 个技能）"), /* @__PURE__ */ skillnetElement("div", { className: "dsh-analyze-stats" }, /* @__PURE__ */ skillnetElement("span", null, "可组合 ", record2.result.relation_counts?.compose_with || 0), /* @__PURE__ */ skillnetElement("span", null, "相似 ", record2.result.relation_counts?.similar_to || 0))), /* @__PURE__ */ skillnetElement(SkippedSources, { items: record2.result.skipped_sources }), record2.result.pending_profiles?.length > 0 && /* @__PURE__ */ skillnetElement("div", { className: "dsh-analyze-pending" }, /* @__PURE__ */ skillnetElement("span", null, record2.result.pending_profiles.length, " 项技能分析失败：", record2.result.pending_profiles.join(language2 === "en" ? ", " : "、")), isLatest && onRetryProfiles && /* @__PURE__ */ skillnetElement("button", { type: "button", disabled: retryDisabled, onClick: onRetryProfiles }, "重试分析")), record2.result.pending_relations > 0 && /* @__PURE__ */ skillnetElement("div", { className: "dsh-analyze-pending" }, /* @__PURE__ */ skillnetElement("span", null, record2.result.pending_relations, " 对候选关系待复核"), isLatest && onRetryRelations && /* @__PURE__ */ skillnetElement("button", { type: "button", disabled: retryDisabled, onClick: () => onRetryRelations(record2.id) }, "重试关系复核")), record2.result.seconds && /* @__PURE__ */ skillnetElement("div", { className: "dsh-analyze-timing-body" }, record2.result.retried_candidates ? /* @__PURE__ */ skillnetElement("p", null, "本次仅复核 ", record2.result.retried_candidates, " 对关系，共耗时 ", formatBuildDuration(record2.result.seconds.total), "。") : /* @__PURE__ */ skillnetElement("dl", { className: "dsh-timing-metrics" }, /* @__PURE__ */ skillnetElement("div", null, /* @__PURE__ */ skillnetElement("dt", null, "分析技能"), /* @__PURE__ */ skillnetElement("dd", null, Math.round(record2.result.seconds.profiles), " 秒")), /* @__PURE__ */ skillnetElement("div", null, /* @__PURE__ */ skillnetElement("dt", null, "检索候选关系"), /* @__PURE__ */ skillnetElement("dd", null, Math.round(record2.result.seconds.retrieval), " 秒")), (record2.result.model_calls?.screen || record2.result.screened_out) > 0 && /* @__PURE__ */ skillnetElement("div", null, /* @__PURE__ */ skillnetElement("dt", null, "初筛"), /* @__PURE__ */ skillnetElement("dd", null, Math.round(record2.result.seconds.screen), " 秒")), /* @__PURE__ */ skillnetElement("div", null, /* @__PURE__ */ skillnetElement("dt", null, "关系复核"), /* @__PURE__ */ skillnetElement("dd", null, Math.round(record2.result.seconds.relations), " 秒"))))));
   };
   const routeSeconds = detail?.action === "route" && detail.finishedAt ? (Date.parse(detail.finishedAt) - Date.parse(detail.startedAt)) / 1e3 : NaN;
-  const routeDuration = Number.isFinite(routeSeconds) && routeSeconds >= 0 ? `作业耗时 ${routeSeconds.toLocaleString("zh-CN", { maximumFractionDigits: 1 })} 秒` : null;
-  const routeSummary = [retrievalModes[detail?.retrievalMode], routeDuration].filter(Boolean).join(" · ");
+  const routeDuration = Number.isFinite(routeSeconds) && routeSeconds >= 0 ? `作业耗时 ${routeSeconds.toLocaleString(language2, { maximumFractionDigits: 1 })} 秒` : null;
+  const routeSummary = [retrievalModes[detail?.retrievalMode], routeDuration].filter((part) => Boolean(part)).map(translateUI).join(" · ");
   if (!tasks?.length && !detail && !evaluation && !error && !history.length)
     return showHistory && tasks ? /* @__PURE__ */ skillnetElement("p", { className: "dsh-history-empty" }, "暂无建图记录。") : null;
-  return /* @__PURE__ */ skillnetElement("section", { className: "dsh-tasks" }, error && /* @__PURE__ */ skillnetElement("p", { role: "alert" }, error), tasks?.map((task) => /* @__PURE__ */ skillnetElement("div", { className: "dsh-task", key: task.id }, /* @__PURE__ */ skillnetElement("button", { type: "button", onClick: () => void open(task.id) }, task.action === "analyze" && /* @__PURE__ */ skillnetElement(LoaderCircle, { className: "dsh-progress-icon", size: 15, "aria-hidden": "true" }), names[task.action], " ", /* @__PURE__ */ skillnetElement("span", null, states[cancelling.includes(task.id) ? "stopping" : task.status])), /* @__PURE__ */ skillnetElement("span", null, task.error || task.progress || new Date(task.startedAt).toLocaleString()), ["running", "stopping"].includes(task.status) && /* @__PURE__ */ skillnetElement("button", { disabled: task.status === "stopping" || cancelling.includes(task.id), onClick: () => void cancel(task.id) }, "取消"))), showHistory ? history.length > 0 && /* @__PURE__ */ skillnetElement("ul", { className: "dsh-build-timeline", "aria-label": "建图历史列表" }, history.map((item, index) => {
+  return /* @__PURE__ */ skillnetElement("section", { className: "dsh-tasks" }, error && /* @__PURE__ */ skillnetElement("p", { role: "alert" }, error), tasks?.map((task) => /* @__PURE__ */ skillnetElement("div", { className: "dsh-task", key: task.id }, /* @__PURE__ */ skillnetElement("button", { type: "button", onClick: () => void open(task.id) }, task.action === "analyze" && /* @__PURE__ */ skillnetElement(LoaderCircle, { className: "dsh-progress-icon", size: 15, "aria-hidden": "true" }), names[task.action], " ", /* @__PURE__ */ skillnetElement("span", null, states[cancelling.includes(task.id) ? "stopping" : task.status])), /* @__PURE__ */ skillnetElement("span", null, task.error || task.progress || new Date(task.startedAt).toLocaleString(language2)), ["running", "stopping"].includes(task.status) && /* @__PURE__ */ skillnetElement("button", { disabled: task.status === "stopping" || cancelling.includes(task.id), onClick: () => void cancel(task.id) }, "取消"))), showHistory ? history.length > 0 && /* @__PURE__ */ skillnetElement("ul", { className: "dsh-build-timeline", "aria-label": "建图历史列表" }, history.map((item, index) => {
     const isLatest = index === 0;
     const isOpen = expandedId === item.id;
     const full = historyDetails[item.id] || (latestDetail?.id === item.id ? latestDetail : item);
     const summary = summarizeBuildTask(full);
     const duration = resolveTaskDurationSeconds(full);
     const isLoading = loadingId === item.id && !historyDetails[item.id] && latestDetail?.id !== item.id;
-    return /* @__PURE__ */ skillnetElement("li", { key: item.id, className: "dsh-build-timeline-item", "data-open": isOpen ? "true" : void 0 }, /* @__PURE__ */ skillnetElement("button", { type: "button", className: "dsh-build-timeline-head", "aria-expanded": isOpen, onClick: () => void toggleHistoryItem(item.id) }, /* @__PURE__ */ skillnetElement("span", { className: "dsh-history-top" }, /* @__PURE__ */ skillnetElement(ChevronRight, { size: 14, strokeWidth: 1.9, className: "dsh-disclosure-chevron", "aria-hidden": "true" }), /* @__PURE__ */ skillnetElement("span", { className: "dsh-task-state", "data-state": item.status }, states[item.status]), isLatest && /* @__PURE__ */ skillnetElement("span", { className: "dsh-history-latest" }, "最新"), /* @__PURE__ */ skillnetElement("time", { dateTime: item.startedAt }, new Date(item.startedAt).toLocaleString()), duration !== void 0 && /* @__PURE__ */ skillnetElement("span", { className: "dsh-history-duration" }, /* @__PURE__ */ skillnetElement(Clock, { size: 12, strokeWidth: 1.8, "aria-hidden": "true" }), formatBuildDuration(duration))), summary.progressText && /* @__PURE__ */ skillnetElement("span", { className: "dsh-history-meta" }, summary.progressText)), isOpen && /* @__PURE__ */ skillnetElement("div", { className: "dsh-build-timeline-body" }, isLoading ? /* @__PURE__ */ skillnetElement("p", { className: "dsh-history-loading", role: "status" }, /* @__PURE__ */ skillnetElement(LoaderCircle, { size: 14, className: "dsh-progress-icon", "aria-hidden": "true" }), "正在读取详情…") : renderAnalyzeDetail(full, isLatest)));
-  })) : detail && /* @__PURE__ */ skillnetElement("section", { className: "dsh-result", "aria-label": "作业结果" }, /* @__PURE__ */ skillnetElement("div", { className: "dsh-row" }, /* @__PURE__ */ skillnetElement("h3", null, detail.action === "create" && detail.status === "completed" ? "生成的草稿" : `${names[detail.action]} ${states[detail.status]}`), detail.action !== "route" && detail.action !== "evaluate-batch" && /* @__PURE__ */ skillnetElement("button", { type: "button", onClick: () => setLatestDetail(null) }, "关闭")), detail.error && /* @__PURE__ */ skillnetElement("p", { role: "alert" }, detail.error), detail.resultError && /* @__PURE__ */ skillnetElement("p", { role: "alert" }, detail.resultError), detail.action === "route" && /* @__PURE__ */ skillnetElement(React.Fragment, null, detail.query && /* @__PURE__ */ skillnetElement("p", null, detail.query), routeSummary && /* @__PURE__ */ skillnetElement("p", { className: "dsh-route-meta" }, routeSummary)), detail.result?.skills?.map((skill) => /* @__PURE__ */ skillnetElement("button", { type: "button", className: "dsh-route-result", key: skill.skill_id, onClick: () => onPick?.(skill.skill_id) }, /* @__PURE__ */ skillnetElement("strong", { translate: "no" }, skill.name), /* @__PURE__ */ skillnetElement("span", { translate: "no" }, skill.reason), /* @__PURE__ */ skillnetElement(ArrowUpRight, { size: 16, "aria-hidden": "true" }))), detail.action === "route" && detail.result?.skills?.length === 0 && /* @__PURE__ */ skillnetElement("p", null, "未找到适合该任务的技能。"), detail.action === "route" && detail.status === "completed" && detail.result?.skills?.length > 0 && onUse && /* @__PURE__ */ skillnetElement("footer", { className: "dsh-result-actions" }, /* @__PURE__ */ skillnetElement("button", { type: "button", className: "primary-button", onClick: () => onUse(detail) }, "添加到对话草稿")), detail.action === "route" && detail.status === "completed" && detail.result?.skills?.length > 0 && onLocate && /* @__PURE__ */ skillnetElement("button", { type: "button", onClick: () => onLocate(detail.result.skills.map((skill) => skill.skill_id)) }, "在关系图中查看"), detail.result?.drafts?.map((draft) => /* @__PURE__ */ skillnetElement("article", { className: "dsh-create-draft", key: draft.name }, /* @__PURE__ */ skillnetElement("h3", { translate: "no" }, draft.metadata?.name || draft.name), typeof draft.metadata?.description === "string" && /* @__PURE__ */ skillnetElement("p", { translate: "no" }, draft.metadata.description), draft.previewError && /* @__PURE__ */ skillnetElement("p", { role: "alert" }, draft.previewError), /* @__PURE__ */ skillnetElement("div", { className: "dsh-create-draft-footer" }, draft.validation?.valid === false && /* @__PURE__ */ skillnetElement("span", { className: "dsh-create-invalid" }, "结构校验未通过"), /* @__PURE__ */ skillnetElement("div", { className: "dsh-create-draft-actions" }, remoteEvaluateAndCreateExtras && draft.validation?.valid !== false && /* @__PURE__ */ skillnetElement("button", { type: "button", disabled: Boolean(previewing), onClick: () => void previewDraft(detail.id, draft.name, true) }, "评估草稿"), /* @__PURE__ */ skillnetElement("button", { type: "button", "aria-disabled": Boolean(previewing), disabled: Boolean(previewing) && previewing !== draft.name, onClick: () => void previewDraft(detail.id, draft.name) }, previewing === draft.name ? "正在打开…" : "查看草稿"))))), detail.result?.warning && /* @__PURE__ */ skillnetElement("p", { role: "alert" }, detail.result.warning), detail.action === "evaluate" && detail.result && /* @__PURE__ */ skillnetElement(EvaluationReport, { task: detail }), detail.action === "evaluate-batch" && detail.result && /* @__PURE__ */ skillnetElement("div", { "aria-label": "批量评估结果" }, /* @__PURE__ */ skillnetElement("p", null, "共 ", detail.result.total, " 项 · 已评估 ", detail.result.completed, " · 失败 ", detail.result.failed, " · 跳过 ", detail.result.skipped ?? 0, " · 待评估 ", detail.result.unattempted), detail.result.items?.length > 0 && /* @__PURE__ */ skillnetElement("details", null, /* @__PURE__ */ skillnetElement("summary", null, /* @__PURE__ */ skillnetElement(ChevronRight, { size: 14, strokeWidth: 1.8, className: "dsh-disclosure-chevron", "aria-hidden": "true" }), /* @__PURE__ */ skillnetElement("span", null, "查看逐项结果")), /* @__PURE__ */ skillnetElement("ul", null, detail.result.items.map(
+    return /* @__PURE__ */ skillnetElement("li", { key: item.id, className: "dsh-build-timeline-item", "data-open": isOpen ? "true" : void 0 }, /* @__PURE__ */ skillnetElement("button", { type: "button", className: "dsh-build-timeline-head", "aria-expanded": isOpen, onClick: () => void toggleHistoryItem(item.id) }, /* @__PURE__ */ skillnetElement("span", { className: "dsh-history-top" }, /* @__PURE__ */ skillnetElement(ChevronRight, { size: 14, strokeWidth: 1.9, className: "dsh-disclosure-chevron", "aria-hidden": "true" }), /* @__PURE__ */ skillnetElement("span", { className: "dsh-task-state", "data-state": item.status }, states[item.status]), isLatest && /* @__PURE__ */ skillnetElement("span", { className: "dsh-history-latest" }, "最新"), /* @__PURE__ */ skillnetElement("time", { dateTime: item.startedAt }, new Date(item.startedAt).toLocaleString(language2)), duration !== void 0 && /* @__PURE__ */ skillnetElement("span", { className: "dsh-history-duration" }, /* @__PURE__ */ skillnetElement(Clock, { size: 12, strokeWidth: 1.8, "aria-hidden": "true" }), formatBuildDuration(duration))), summary.progressText && /* @__PURE__ */ skillnetElement("span", { className: "dsh-history-meta" }, summary.progressText)), isOpen && /* @__PURE__ */ skillnetElement("div", { className: "dsh-build-timeline-body" }, isLoading ? /* @__PURE__ */ skillnetElement("p", { className: "dsh-history-loading", role: "status" }, /* @__PURE__ */ skillnetElement(LoaderCircle, { size: 14, className: "dsh-progress-icon", "aria-hidden": "true" }), "正在读取详情…") : renderAnalyzeDetail(full, isLatest)));
+  })) : detail && /* @__PURE__ */ skillnetElement("section", { className: "dsh-result", "aria-label": "作业结果" }, /* @__PURE__ */ skillnetElement("div", { className: "dsh-row" }, /* @__PURE__ */ skillnetElement("h3", null, detail.action === "create" && detail.status === "completed" ? "生成的草稿" : `${translateUI(names[detail.action])} ${translateUI(states[detail.status])}`), detail.action !== "route" && detail.action !== "evaluate-batch" && /* @__PURE__ */ skillnetElement("button", { type: "button", onClick: () => setLatestDetail(null) }, "关闭")), detail.error && /* @__PURE__ */ skillnetElement("p", { role: "alert" }, detail.error), detail.resultError && /* @__PURE__ */ skillnetElement("p", { role: "alert" }, detail.resultError), detail.action === "route" && /* @__PURE__ */ skillnetElement(React.Fragment, null, detail.query && /* @__PURE__ */ skillnetElement("p", { translate: "no" }, detail.query), routeSummary && /* @__PURE__ */ skillnetElement("p", { className: "dsh-route-meta" }, routeSummary)), detail.result?.skills?.map((skill) => /* @__PURE__ */ skillnetElement("button", { type: "button", className: "dsh-route-result", key: skill.skill_id, onClick: () => onPick?.(skill.skill_id) }, /* @__PURE__ */ skillnetElement("strong", { translate: "no" }, skill.name), /* @__PURE__ */ skillnetElement("span", { translate: "no" }, skill.reason), /* @__PURE__ */ skillnetElement(ArrowUpRight, { size: 16, "aria-hidden": "true" }))), detail.action === "route" && detail.result?.skills?.length === 0 && /* @__PURE__ */ skillnetElement("p", null, "未找到适合该任务的技能。"), detail.action === "route" && detail.status === "completed" && detail.result?.skills?.length > 0 && onUse && /* @__PURE__ */ skillnetElement("footer", { className: "dsh-result-actions" }, /* @__PURE__ */ skillnetElement("button", { type: "button", className: "primary-button", onClick: () => onUse(detail) }, "添加到对话草稿")), detail.action === "route" && detail.status === "completed" && detail.result?.skills?.length > 0 && onLocate && /* @__PURE__ */ skillnetElement("button", { type: "button", onClick: () => onLocate(detail.result.skills.map((skill) => skill.skill_id)) }, "在关系图中查看"), detail.result?.drafts?.map((draft) => /* @__PURE__ */ skillnetElement("article", { className: "dsh-create-draft", key: draft.name }, /* @__PURE__ */ skillnetElement("h3", { translate: "no" }, draft.metadata?.name || draft.name), typeof draft.metadata?.description === "string" && /* @__PURE__ */ skillnetElement("p", { translate: "no" }, draft.metadata.description), draft.previewError && /* @__PURE__ */ skillnetElement("p", { role: "alert" }, draft.previewError), /* @__PURE__ */ skillnetElement("div", { className: "dsh-create-draft-footer" }, draft.validation?.valid === false && /* @__PURE__ */ skillnetElement("span", { className: "dsh-create-invalid" }, "结构校验未通过"), /* @__PURE__ */ skillnetElement("div", { className: "dsh-create-draft-actions" }, remoteEvaluateAndCreateExtras && draft.validation?.valid !== false && /* @__PURE__ */ skillnetElement("button", { type: "button", disabled: Boolean(previewing), onClick: () => void previewDraft(detail.id, draft.name, true) }, "评估草稿"), /* @__PURE__ */ skillnetElement("button", { type: "button", "aria-disabled": Boolean(previewing), disabled: Boolean(previewing) && previewing !== draft.name, onClick: () => void previewDraft(detail.id, draft.name) }, previewing === draft.name ? "正在打开…" : "查看草稿"))))), detail.result?.warning && /* @__PURE__ */ skillnetElement("p", { role: "alert" }, detail.result.warning), detail.action === "evaluate" && detail.result && /* @__PURE__ */ skillnetElement(EvaluationReport, { task: detail }), detail.action === "evaluate-batch" && detail.result && /* @__PURE__ */ skillnetElement("div", { "aria-label": "批量评估结果" }, /* @__PURE__ */ skillnetElement("p", null, "共 ", detail.result.total, " 项 · 已评估 ", detail.result.completed, " · 失败 ", detail.result.failed, " · 跳过 ", detail.result.skipped ?? 0, " · 待评估 ", detail.result.unattempted), detail.result.items?.length > 0 && /* @__PURE__ */ skillnetElement("details", null, /* @__PURE__ */ skillnetElement("summary", null, /* @__PURE__ */ skillnetElement(ChevronRight, { size: 14, strokeWidth: 1.8, className: "dsh-disclosure-chevron", "aria-hidden": "true" }), /* @__PURE__ */ skillnetElement("span", null, "查看逐项结果")), /* @__PURE__ */ skillnetElement("ul", null, detail.result.items.map(
     (item) => /* @__PURE__ */ skillnetElement("li", { key: item.skillId }, /* @__PURE__ */ skillnetElement("button", { type: "button", onClick: () => onPick?.(item.skillId) }, item.skillId), " ", batchStatuses[item.status], item.error && /* @__PURE__ */ skillnetElement("p", null, item.error))
   ))), detail.result.failed > 0 && onRetryBatch && /* @__PURE__ */ skillnetElement("button", { disabled: retryDisabled, onClick: () => onRetryBatch(detail.id) }, "重试失败的评估"))), evaluation && /* @__PURE__ */ skillnetElement(EvaluationReport, { task: evaluation }));
 }
@@ -6774,6 +9220,18 @@ function DraftEditor({ source: source2, busy, onSave, onCancel }) {
 
 // client/catalogPresentation.ts
 var categories = ["Development", "AIGC", "Productivity", "Business", "Research", "Lifestyle", "Data"];
+var categoryLabels = {
+  Development: "开发",
+  AIGC: "生成式 AI",
+  Productivity: "效率",
+  Business: "商业",
+  Research: "科研",
+  Lifestyle: "生活",
+  Data: "数据"
+};
+function categoryLabel(id) {
+  return Object.hasOwn(categoryLabels, id) ? categoryLabels[id] : id;
+}
 var catalogPageSize = 18;
 function catalogPage(result) {
   const { page } = result;
@@ -7179,7 +9637,7 @@ function Catalog({ preview, target, clearPreview, onUseSkill, active: active2 = 
       setCopyStatus("复制失败，请重试");
     }
   }
-  const packageFiles = detail && /* @__PURE__ */ skillnetElement("div", { className: "dsh-package-files" }, /* @__PURE__ */ skillnetElement("div", { className: "dsh-file-list", role: "group", "aria-label": "选择文件" }, detail.files.map((name) => /* @__PURE__ */ skillnetElement("button", { type: "button", key: name, "aria-pressed": file?.file === name, disabled: busy, onClick: () => openFile(name) }, name))), fileLoading && /* @__PURE__ */ skillnetElement("p", { role: "status" }, "正在读取文件…"), file && /* @__PURE__ */ skillnetElement("div", null, /* @__PURE__ */ skillnetElement("h3", null, file.file), !file.binary && (discoverAndDialogPolish || injectionDetails && location?.file === file.file) ? /* @__PURE__ */ skillnetElement(PackageSource, { source: file.text, file: file.file, line: location?.file === file.file ? location?.line : void 0 }) : /* @__PURE__ */ skillnetElement("pre", null, file.binary ? "二进制文件" : file.text), file.truncated && /* @__PURE__ */ skillnetElement("p", null, "仅显示前 256 KiB。")));
+  const packageFiles = detail && /* @__PURE__ */ skillnetElement("div", { className: "dsh-package-files" }, /* @__PURE__ */ skillnetElement("div", { className: "dsh-file-list", role: "group", "aria-label": "选择文件" }, detail.files.map((name) => /* @__PURE__ */ skillnetElement("button", { type: "button", key: name, "aria-pressed": file?.file === name, disabled: busy, onClick: () => openFile(name), translate: "no" }, name))), fileLoading && /* @__PURE__ */ skillnetElement("p", { role: "status" }, "正在读取文件…"), file && /* @__PURE__ */ skillnetElement("div", null, /* @__PURE__ */ skillnetElement("h3", { translate: "no" }, file.file), !file.binary && (discoverAndDialogPolish || injectionDetails && location?.file === file.file) ? /* @__PURE__ */ skillnetElement(PackageSource, { source: file.text, file: file.file, line: location?.file === file.file ? location?.line : void 0 }) : /* @__PURE__ */ skillnetElement("pre", null, file.binary ? translateUI("二进制文件") : file.text), file.truncated && /* @__PURE__ */ skillnetElement("p", null, "仅显示前 256 KiB。")));
   function inspect(skill, copies, action = "view") {
     if (acting.current || packageController.current) return;
     if (action === "view" && copies.length === 1) return viewInstalled(copies[0]);
@@ -7235,14 +9693,14 @@ function Catalog({ preview, target, clearPreview, onUseSkill, active: active2 = 
   } }, /* @__PURE__ */ skillnetElement("div", { className: "dsh-search-row" }, /* @__PURE__ */ skillnetElement("label", { className: "dsh-search-input" }, /* @__PURE__ */ skillnetElement(Search, { size: 16, "aria-hidden": "true" }), /* @__PURE__ */ skillnetElement("input", { "aria-label": "搜索技能", placeholder: searchMode === "keyword" ? "输入技能名称或关键词" : "描述你想完成的任务", required: true, value: query, onChange: (e) => changeFilters({ query: e.target.value }) })), /* @__PURE__ */ skillnetElement("button", { className: "primary-button", disabled: busy }, "搜索"), busy && searchController.current && /* @__PURE__ */ skillnetElement("button", { type: "button", onClick: () => searchController.current?.abort() }, "取消搜索")), /* @__PURE__ */ skillnetElement("div", { className: "dsh-filters-bar", role: "group", "aria-label": "筛选条件" }, /* @__PURE__ */ skillnetElement("label", { className: "dsh-filter-item" }, /* @__PURE__ */ skillnetElement("span", null, "检索方式"), /* @__PURE__ */ skillnetElement(Select, { compact: true, "aria-label": "检索方式", value: searchMode, onValueChange: (searchMode2) => changeFilters({ searchMode: searchMode2 }) }, /* @__PURE__ */ skillnetElement("option", { value: "keyword" }, "关键词"), /* @__PURE__ */ skillnetElement("option", { value: "vector" }, "语义"))), /* @__PURE__ */ skillnetElement("label", { className: "dsh-filter-item" }, /* @__PURE__ */ skillnetElement("span", null, "分类"), /* @__PURE__ */ skillnetElement(Select, { compact: true, "aria-label": "技能分类", value: category, onValueChange: (value) => {
     changeFilters({ category: value, ...!hasQuery && { browseCategory: value } });
     if (!hasQuery) void browse(1, value);
-  } }, /* @__PURE__ */ skillnetElement("option", { value: "" }, "全部"), categories.map((item) => /* @__PURE__ */ skillnetElement("option", { key: item, value: item }, item)))), (!hasQuery || searchMode === "keyword") && /* @__PURE__ */ skillnetElement("label", { className: "dsh-filter-item" }, /* @__PURE__ */ skillnetElement("span", null, "排序"), /* @__PURE__ */ skillnetElement(Select, { compact: true, "aria-label": "排序", disabled: !hasQuery, value: hasQuery ? sort : "stars", onValueChange: (sort2) => changeFilters({ sort: sort2 }) }, /* @__PURE__ */ skillnetElement("option", { value: "relevance" }, "相关度"), /* @__PURE__ */ skillnetElement("option", { value: "stars" }, "星标"), /* @__PURE__ */ skillnetElement("option", { value: "recent" }, "最近更新"))), /* @__PURE__ */ skillnetElement("button", { type: "button", className: "dsh-filter-toggle", "aria-expanded": moreFilters, onClick: () => changeFilters({ moreFilters: !moreFilters }) }, /* @__PURE__ */ skillnetElement(SlidersHorizontal, { size: 13, strokeWidth: 1.9, "aria-hidden": "true" }), /* @__PURE__ */ skillnetElement("span", null, "更多筛选"))), moreFilters && /* @__PURE__ */ skillnetElement("div", { className: "dsh-filters-advanced", role: "group", "aria-label": "更多筛选条件" }, /* @__PURE__ */ skillnetElement("label", { className: "dsh-filter-item dsh-filter-number" }, /* @__PURE__ */ skillnetElement("span", null, "最低星标数"), /* @__PURE__ */ skillnetElement("input", { "aria-label": "最低星标数", type: "number", min: "0", value: stars, onChange: (e) => changeFilters({ stars: Number(e.target.value) }) })), searchMode === "vector" && /* @__PURE__ */ skillnetElement("label", { className: "dsh-filter-item dsh-filter-number" }, /* @__PURE__ */ skillnetElement("span", null, "最低相似度"), /* @__PURE__ */ skillnetElement("input", { "aria-label": "最低相似度", type: "number", min: "0", max: "1", step: "0.05", value: threshold, onChange: (e) => changeFilters({ threshold: Number(e.target.value) }) })))), browseBusy && !result && /* @__PURE__ */ skillnetElement(React.Fragment, null, /* @__PURE__ */ skillnetElement("p", { role: "status" }, "正在加载技能列表…"), /* @__PURE__ */ skillnetElement("div", { className: "dsh-catalog", "aria-hidden": "true" }, Array.from({ length: 6 }, (_, i) => /* @__PURE__ */ skillnetElement("div", { className: "dsh-card dsh-catalog-placeholder", key: i }, /* @__PURE__ */ skillnetElement("span", null), /* @__PURE__ */ skillnetElement("span", null), /* @__PURE__ */ skillnetElement("span", null))))), browseError && /* @__PURE__ */ skillnetElement("div", { className: "error-banner", role: "alert" }, browseError, " ", /* @__PURE__ */ skillnetElement("button", { disabled: browseBusy, onClick: () => void browse(result?.page || 1, browseCategory, true) }, "重试")), result && /* @__PURE__ */ skillnetElement(React.Fragment, null, /* @__PURE__ */ skillnetElement("div", { className: "dsh-row dsh-catalog-heading" }, /* @__PURE__ */ skillnetElement("h2", null, result.browse ? "浏览技能" : "搜索结果"), result.browse && browseCategory && /* @__PURE__ */ skillnetElement("span", null, browseCategory), pagination && /* @__PURE__ */ skillnetElement("span", null, pagination.label), result.browse && /* @__PURE__ */ skillnetElement("button", { type: "button", className: "dsh-catalog-refresh", disabled: busy || browseBusy, title: "刷新技能列表", onClick: () => void browse(result.page || 1, browseCategory, true) }, /* @__PURE__ */ skillnetElement(RefreshCw, { size: 13, strokeWidth: 1.9, className: browseBusy ? "dsh-progress-icon" : void 0, "aria-hidden": "true" }), /* @__PURE__ */ skillnetElement("span", null, "刷新")), !result.browse && /* @__PURE__ */ skillnetElement("button", { disabled: busy || browseBusy, onClick: () => {
+  } }, /* @__PURE__ */ skillnetElement("option", { value: "" }, "全部"), categories.map((item) => /* @__PURE__ */ skillnetElement("option", { key: item, value: item }, categoryLabel(item))))), (!hasQuery || searchMode === "keyword") && /* @__PURE__ */ skillnetElement("label", { className: "dsh-filter-item" }, /* @__PURE__ */ skillnetElement("span", null, "排序"), /* @__PURE__ */ skillnetElement(Select, { compact: true, "aria-label": "排序", disabled: !hasQuery, value: hasQuery ? sort : "stars", onValueChange: (sort2) => changeFilters({ sort: sort2 }) }, /* @__PURE__ */ skillnetElement("option", { value: "relevance" }, "相关度"), /* @__PURE__ */ skillnetElement("option", { value: "stars" }, "星标"), /* @__PURE__ */ skillnetElement("option", { value: "recent" }, "最近更新"))), /* @__PURE__ */ skillnetElement("button", { type: "button", className: "dsh-filter-toggle", "aria-expanded": moreFilters, onClick: () => changeFilters({ moreFilters: !moreFilters }) }, /* @__PURE__ */ skillnetElement(SlidersHorizontal, { size: 13, strokeWidth: 1.9, "aria-hidden": "true" }), /* @__PURE__ */ skillnetElement("span", null, "更多筛选"))), moreFilters && /* @__PURE__ */ skillnetElement("div", { className: "dsh-filters-advanced", role: "group", "aria-label": "更多筛选条件" }, /* @__PURE__ */ skillnetElement("label", { className: "dsh-filter-item dsh-filter-number" }, /* @__PURE__ */ skillnetElement("span", null, "最低星标数"), /* @__PURE__ */ skillnetElement("input", { "aria-label": "最低星标数", type: "number", min: "0", value: stars, onChange: (e) => changeFilters({ stars: Number(e.target.value) }) })), searchMode === "vector" && /* @__PURE__ */ skillnetElement("label", { className: "dsh-filter-item dsh-filter-number" }, /* @__PURE__ */ skillnetElement("span", null, "最低相似度"), /* @__PURE__ */ skillnetElement("input", { "aria-label": "最低相似度", type: "number", min: "0", max: "1", step: "0.05", value: threshold, onChange: (e) => changeFilters({ threshold: Number(e.target.value) }) })))), browseBusy && !result && /* @__PURE__ */ skillnetElement(React.Fragment, null, /* @__PURE__ */ skillnetElement("p", { role: "status" }, "正在加载技能列表…"), /* @__PURE__ */ skillnetElement("div", { className: "dsh-catalog", "aria-hidden": "true" }, Array.from({ length: 6 }, (_, i) => /* @__PURE__ */ skillnetElement("div", { className: "dsh-card dsh-catalog-placeholder", key: i }, /* @__PURE__ */ skillnetElement("span", null), /* @__PURE__ */ skillnetElement("span", null), /* @__PURE__ */ skillnetElement("span", null))))), browseError && /* @__PURE__ */ skillnetElement("div", { className: "error-banner", role: "alert" }, browseError, " ", /* @__PURE__ */ skillnetElement("button", { disabled: browseBusy, onClick: () => void browse(result?.page || 1, browseCategory, true) }, "重试")), result && /* @__PURE__ */ skillnetElement(React.Fragment, null, /* @__PURE__ */ skillnetElement("div", { className: "dsh-row dsh-catalog-heading" }, /* @__PURE__ */ skillnetElement("h2", null, result.browse ? "浏览技能" : "搜索结果"), result.browse && browseCategory && /* @__PURE__ */ skillnetElement("span", null, browseCategory), pagination && /* @__PURE__ */ skillnetElement("span", null, pagination.label), result.browse && /* @__PURE__ */ skillnetElement("button", { type: "button", className: "dsh-catalog-refresh", disabled: busy || browseBusy, title: "刷新技能列表", onClick: () => void browse(result.page || 1, browseCategory, true) }, /* @__PURE__ */ skillnetElement(RefreshCw, { size: 13, strokeWidth: 1.9, className: browseBusy ? "dsh-progress-icon" : void 0, "aria-hidden": "true" }), /* @__PURE__ */ skillnetElement("span", null, "刷新")), !result.browse && /* @__PURE__ */ skillnetElement("button", { disabled: busy || browseBusy, onClick: () => {
     changeFilters({ query: "", category: "", browseCategory: "" });
     void browse(1, "");
   } }, "返回全部技能"), pagination && /* @__PURE__ */ skillnetElement(React.Fragment, null, /* @__PURE__ */ skillnetElement("button", { disabled: busy || browseBusy || pagination.previous === null, onClick: () => goToPage(pagination.previous ?? 1) }, "上一页"), /* @__PURE__ */ skillnetElement("button", { disabled: busy || browseBusy || !pagination.hasNext, onClick: () => goToPage(result.page + 1) }, "下一页"))), !visible.length && /* @__PURE__ */ skillnetElement("p", { role: "status" }, pagination ? pagination.hasNext ? "本页暂无可用技能，可继续查看下一页。" : "本页暂无技能，可返回上一页。" : result.browse ? "当前列表中没有技能。" : "未找到匹配的技能。请调整搜索内容或筛选条件。"), /* @__PURE__ */ skillnetElement("div", { className: "dsh-catalog" }, visible.map((skill) => {
     const repository = repositoryUrl(skill.skill_url);
     const source2 = /* @__PURE__ */ skillnetElement(React.Fragment, null, /* @__PURE__ */ skillnetElement(FolderGit2, { size: 15, "aria-hidden": "true" }), /* @__PURE__ */ skillnetElement("span", null, skill.repo_name || "来源仓库"));
     const copies = installationsFrom(inventory?.records || [], skill.skill_url);
-    return /* @__PURE__ */ skillnetElement("article", { className: "dsh-card", key: skill.skill_url }, /* @__PURE__ */ skillnetElement("header", { className: "dsh-catalog-card-heading" }, /* @__PURE__ */ skillnetElement("h2", { translate: "no" }, skill.skill_name), discoverAndDialogPolish && skill.category && /* @__PURE__ */ skillnetElement("span", { className: "dsh-card-category" }, skill.category)), /* @__PURE__ */ skillnetElement("p", { className: "dsh-catalog-description", translate: "no" }, skill.skill_description), /* @__PURE__ */ skillnetElement("div", { className: "dsh-catalog-meta" }, repository ? /* @__PURE__ */ skillnetElement("a", { className: "dsh-catalog-repository", href: repository, target: "_blank", rel: "noreferrer", title: skill.repo_name }, source2) : /* @__PURE__ */ skillnetElement("span", { className: "dsh-catalog-repository", title: skill.repo_name }, source2), /* @__PURE__ */ skillnetElement("span", { className: "dsh-catalog-stars", title: discoverAndDialogPolish ? Number(skill.stars ?? 0).toLocaleString("en-US") : "来源仓库星标" }, /* @__PURE__ */ skillnetElement(Star, { size: 15, fill: "currentColor", strokeWidth: 1.6, "aria-hidden": "true" }), discoverAndDialogPolish ? starLabel(Number(skill.stars ?? 0)) : skill.stars)), copies.length > 0 && /* @__PURE__ */ skillnetElement("div", { className: "dsh-evaluation dsh-installed-locations" }, /* @__PURE__ */ skillnetElement("span", null, "已安装于"), copies.map((record2) => /* @__PURE__ */ skillnetElement("span", { key: record2.id, title: record2.path }, installationLocation(record2, inventory?.libraries || [])))), /* @__PURE__ */ skillnetElement("footer", { className: "dsh-catalog-footer" }, Object.keys(skill.evaluation || {}).some((key) => evaluationNames[key]) && /* @__PURE__ */ skillnetElement("details", { className: "dsh-catalog-assessment" }, /* @__PURE__ */ skillnetElement("summary", null, /* @__PURE__ */ skillnetElement(ListChecks, { size: 14, "aria-hidden": "true" }), /* @__PURE__ */ skillnetElement("span", null, "质量评估"), /* @__PURE__ */ skillnetElement(ChevronDown, { size: 14, "aria-hidden": "true" })), /* @__PURE__ */ skillnetElement("div", { className: "dsh-evaluation" }, Object.entries(skill.evaluation).filter(([key]) => evaluationNames[key]).map(([key, value]) => /* @__PURE__ */ skillnetElement("span", { key }, evaluationNames[key], " ", /* @__PURE__ */ skillnetElement(EvaluationLevel, { value }))))), /* @__PURE__ */ skillnetElement("div", { className: "dsh-catalog-actions" }, /* @__PURE__ */ skillnetElement("button", { type: "button", "aria-disabled": busy, onClick: () => void inspect(skill, copies) }, copies.length ? "查看已安装版本" : "查看"), /* @__PURE__ */ skillnetElement("button", { type: "button", className: "dsh-catalog-download", "aria-disabled": busy, onClick: () => void inspect(skill, copies, "download") }, "安装"))));
+    return /* @__PURE__ */ skillnetElement("article", { className: "dsh-card", key: skill.skill_url }, /* @__PURE__ */ skillnetElement("header", { className: "dsh-catalog-card-heading" }, /* @__PURE__ */ skillnetElement("h2", { translate: "no" }, skill.skill_name), discoverAndDialogPolish && skill.category && /* @__PURE__ */ skillnetElement("span", { className: "dsh-card-category" }, categoryLabel(skill.category))), /* @__PURE__ */ skillnetElement("p", { className: "dsh-catalog-description", translate: "no" }, skill.skill_description), /* @__PURE__ */ skillnetElement("div", { className: "dsh-catalog-meta" }, repository ? /* @__PURE__ */ skillnetElement("a", { className: "dsh-catalog-repository", href: repository, target: "_blank", rel: "noreferrer", title: skill.repo_name }, source2) : /* @__PURE__ */ skillnetElement("span", { className: "dsh-catalog-repository", title: skill.repo_name }, source2), /* @__PURE__ */ skillnetElement("span", { className: "dsh-catalog-stars", title: discoverAndDialogPolish ? Number(skill.stars ?? 0).toLocaleString("en-US") : "来源仓库星标" }, /* @__PURE__ */ skillnetElement(Star, { size: 15, fill: "currentColor", strokeWidth: 1.6, "aria-hidden": "true" }), discoverAndDialogPolish ? starLabel(Number(skill.stars ?? 0)) : skill.stars)), copies.length > 0 && /* @__PURE__ */ skillnetElement("div", { className: "dsh-evaluation dsh-installed-locations" }, /* @__PURE__ */ skillnetElement("span", null, "已安装于"), copies.map((record2) => /* @__PURE__ */ skillnetElement("span", { key: record2.id, title: record2.path }, installationLocation(record2, inventory?.libraries || [])))), /* @__PURE__ */ skillnetElement("footer", { className: "dsh-catalog-footer" }, Object.keys(skill.evaluation || {}).some((key) => evaluationNames[key]) && /* @__PURE__ */ skillnetElement("details", { className: "dsh-catalog-assessment" }, /* @__PURE__ */ skillnetElement("summary", null, /* @__PURE__ */ skillnetElement(ListChecks, { size: 14, "aria-hidden": "true" }), /* @__PURE__ */ skillnetElement("span", null, "质量评估"), /* @__PURE__ */ skillnetElement(ChevronDown, { size: 14, "aria-hidden": "true" })), /* @__PURE__ */ skillnetElement("div", { className: "dsh-evaluation" }, Object.entries(skill.evaluation).filter(([key]) => evaluationNames[key]).map(([key, value]) => /* @__PURE__ */ skillnetElement("span", { key }, evaluationNames[key], " ", /* @__PURE__ */ skillnetElement(EvaluationLevel, { value }))))), /* @__PURE__ */ skillnetElement("div", { className: "dsh-catalog-actions" }, /* @__PURE__ */ skillnetElement("button", { type: "button", "aria-disabled": busy, onClick: () => void inspect(skill, copies) }, copies.length ? "查看已安装版本" : "查看"), /* @__PURE__ */ skillnetElement("button", { type: "button", className: "dsh-catalog-download", "aria-disabled": busy, onClick: () => void inspect(skill, copies, "download") }, copies.length ? "选择安装位置…" : "安装"))));
   }))), !packageOpen && /* @__PURE__ */ skillnetElement(React.Fragment, null, busy && /* @__PURE__ */ skillnetElement("p", { role: "status" }, "正在处理…"), error && /* @__PURE__ */ skillnetElement("p", { className: "error-banner", role: "alert" }, error), notice && /* @__PURE__ */ skillnetElement("p", { role: "status" }, notice)), inventoryError && /* @__PURE__ */ skillnetElement("p", { className: "error-banner", role: "alert" }, "读取安装记录失败。", inventoryError), inventory?.warnings.map((warning) => /* @__PURE__ */ skillnetElement("p", { key: warning, role: "status" }, warning))), active2 && packageOpen && /* @__PURE__ */ skillnetElement(PackageDialog, { name: detail?.name || packageName, pending: busy && !packageLoading, onClose: closePackage }, packageLoading && /* @__PURE__ */ skillnetElement("p", { role: "status" }, "正在读取技能包…"), packageError && /* @__PURE__ */ skillnetElement("p", { className: "error-banner", role: "alert" }, packageError), busy && !packageLoading && /* @__PURE__ */ skillnetElement("p", { role: "status" }, "正在处理…"), error && /* @__PURE__ */ skillnetElement("p", { className: "error-banner", role: "alert" }, error), notice && /* @__PURE__ */ skillnetElement("p", { role: "status" }, notice), packageCopies.length > 0 && /* @__PURE__ */ skillnetElement("section", { "aria-label": "选择安装位置" }, packageCopies.map((record2) => /* @__PURE__ */ skillnetElement("div", { className: "dsh-row", key: record2.id }, /* @__PURE__ */ skillnetElement("button", { type: "button", disabled: busy, onClick: () => void viewInstalled(record2) }, installationLocation(record2, inventory?.libraries || [])), /* @__PURE__ */ skillnetElement("span", { className: "dsh-path" }, record2.path)))), detail && /* @__PURE__ */ skillnetElement("section", { className: "dsh-package", "aria-label": "技能包内容" }, (detail.url || detail.installationId && !savedToManaged) && /* @__PURE__ */ skillnetElement("div", { className: "dsh-package-meta-bar" }, detail.url && /* @__PURE__ */ skillnetElement("a", { href: detail.url, target: "_blank", rel: "noreferrer" }, "查看来源 ↗"), detail.installationId && !savedToManaged && /* @__PURE__ */ skillnetElement("span", { className: "dsh-native-status", "data-state": detail.native?.effective && (detail.native.modelInvocable || detail.native.userInvocable) ? "ready" : detail.native?.available ? "restricted" : "missing" }, native(detail.native))), conversation && /* @__PURE__ */ skillnetElement("p", { className: "dsh-package-context" }, "来源技能库「", conversation.libraryName, "」 · 目标对话「", conversation.sessionTitle, "」"), packageAction === "download" && installation, detail.graphUpdate && /* @__PURE__ */ skillnetElement(GraphUpdateLink, { ...detail.graphUpdate, onOpen: closePackage }), [...detail.validation.errors, ...detail.validation.warnings].map((message, i) => /* @__PURE__ */ skillnetElement("p", { role: "status", key: i }, message)), (draftEditAndDerive && detail.draft && detail.previewId || remoteEvaluateAndCreateExtras && detail.previewId && detail.validation.valid) && !editing && /* @__PURE__ */ skillnetElement("div", { className: "dsh-package-tools" }, draftEditAndDerive && detail.draft && detail.previewId && /* @__PURE__ */ skillnetElement("button", { type: "button", disabled: busy, onClick: () => setEditing(true) }, "编辑"), remoteEvaluateAndCreateExtras && detail.previewId && detail.validation.valid && /* @__PURE__ */ skillnetElement(
     PreviewEvaluation,
     {
@@ -7637,8 +10095,38 @@ var advancedKeys = [...modelGroups, githubGroup].flatMap((group) => group.fields
 var endpointKeys = { base_url: "api_key", explorer_base_url: "explorer_api_key", embedding_base_url: "embedding_api_key" };
 var requiredDependencies = /* @__PURE__ */ new Set(["graph", "dsh"]);
 var dependencies = { graph: "图谱组件", dsh: "DSH 探索器" };
+var languageChoices = [["auto", "跟随 DSH"], ["zh", "中文"], ["en", "英文"]];
+function PluginLanguage() {
+  const preference2 = useLanguagePreference();
+  const [saving, setSaving] = (0, import_react30.useState)(false);
+  const [failed, setFailed] = (0, import_react30.useState)(false);
+  const title = (0, import_react30.useId)();
+  const change = async (mode) => {
+    if (saving || preference2 === mode) return;
+    setFailed(false);
+    setSaving(true);
+    try {
+      await chooseLanguage(mode);
+    } catch {
+      setFailed(true);
+    } finally {
+      setSaving(false);
+    }
+  };
+  return /* @__PURE__ */ skillnetElement("section", { className: "dsh-card dsh-language" }, /* @__PURE__ */ skillnetElement("header", null, /* @__PURE__ */ skillnetElement("div", { className: "dsh-settings-card-title" }, /* @__PURE__ */ skillnetElement("span", { className: "dsh-settings-card-icon", "aria-hidden": "true" }, /* @__PURE__ */ skillnetElement(Languages, { size: 15, strokeWidth: 1.85 })), /* @__PURE__ */ skillnetElement("h2", { id: title }, "插件语言")), /* @__PURE__ */ skillnetElement("p", null, "只更改 SkillNet 界面和新任务的语言。")), /* @__PURE__ */ skillnetElement("div", { role: "group", "aria-labelledby": title, "aria-busy": saving }, languageChoices.map(([mode, label]) => /* @__PURE__ */ skillnetElement(
+    "button",
+    {
+      key: mode,
+      type: "button",
+      "aria-pressed": preference2 === mode,
+      disabled: saving,
+      onClick: () => void change(mode)
+    },
+    label
+  ))), failed && /* @__PURE__ */ skillnetElement("div", { role: "alert" }, "未能保存插件语言，请重试。"));
+}
 function Settings({ active: active2 }) {
-  const { settingsDiagnostics } = useFeatures();
+  const { settingsDiagnostics, i18nFollowHost } = useFeatures();
   const id = (0, import_react30.useId)();
   const [settings, setSettings] = (0, import_react30.useState)(null);
   const [values, setValues] = (0, import_react30.useState)({});
@@ -7784,7 +10272,7 @@ function Settings({ active: active2 }) {
       }))
     ));
   }
-  return /* @__PURE__ */ skillnetElement("main", { className: "dsh-page dsh-settings-page", hidden: !active2 }, /* @__PURE__ */ skillnetElement("header", { className: "dsh-settings-head" }, /* @__PURE__ */ skillnetElement("h1", null, "设置"), settingsDiagnostics && active2 && /* @__PURE__ */ skillnetElement(DiagnosticCheck, { kind: "network", disabled: disabled || isEdited("github_token") })), reading && /* @__PURE__ */ skillnetElement("p", { className: "dsh-settings-read", role: "status" }, "正在读取设置…"), readError && /* @__PURE__ */ skillnetElement("div", { className: "dsh-settings-read" }, /* @__PURE__ */ skillnetElement("span", { role: "alert" }, readError), /* @__PURE__ */ skillnetElement("button", { type: "button", onClick: () => setReadRevision((value) => value + 1) }, "重新读取")), missingDependencies.length > 0 && /* @__PURE__ */ skillnetElement("div", { className: "dsh-settings-toolbar" }, /* @__PURE__ */ skillnetElement("div", { className: "dsh-checks", "aria-label": "依赖状态" }, missingDependencies.map(([name]) => /* @__PURE__ */ skillnetElement("span", { key: name, "data-ready": false }, dependencies[name] || name, " 未安装")))), /* @__PURE__ */ skillnetElement("div", { className: "dsh-settings-primary" }, renderGroup(primaryGroup)), /* @__PURE__ */ skillnetElement("details", { className: "dsh-settings-advanced" }, /* @__PURE__ */ skillnetElement("summary", null, /* @__PURE__ */ skillnetElement(ChevronRight, { size: 15, strokeWidth: 1.9, className: "dsh-disclosure-chevron", "aria-hidden": "true" }), /* @__PURE__ */ skillnetElement("span", { className: "dsh-settings-advanced-title" }, "高级设置"), /* @__PURE__ */ skillnetElement("span", { className: "dsh-settings-advanced-note" }, "自定义模型接口与 GitHub 设置"), hasCustomAdvanced && /* @__PURE__ */ skillnetElement("span", { className: "dsh-settings-advanced-tag" }, "已自定义")), /* @__PURE__ */ skillnetElement("div", { className: "dsh-settings-advanced-body" }, /* @__PURE__ */ skillnetElement("section", { className: "dsh-settings-models", "aria-labelledby": id + "-models" }, /* @__PURE__ */ skillnetElement("h2", { id: id + "-models" }, "自定义模型接口"), /* @__PURE__ */ skillnetElement("p", { className: "dsh-settings-help" }, "默认使用 DSH 模型，可按任务单独配置接口。"), /* @__PURE__ */ skillnetElement("div", { className: "dsh-settings-grid" }, modelGroups.map(renderGroup))), renderGroup(githubGroup))), /* @__PURE__ */ skillnetElement(PluginUpdateCard, null));
+  return /* @__PURE__ */ skillnetElement("main", { className: "dsh-page dsh-settings-page", hidden: !active2 }, /* @__PURE__ */ skillnetElement("header", { className: "dsh-settings-head" }, /* @__PURE__ */ skillnetElement("h1", null, "设置"), settingsDiagnostics && active2 && /* @__PURE__ */ skillnetElement(DiagnosticCheck, { kind: "network", disabled: disabled || isEdited("github_token") })), i18nFollowHost && /* @__PURE__ */ skillnetElement(PluginLanguage, null), reading && /* @__PURE__ */ skillnetElement("p", { className: "dsh-settings-read", role: "status" }, "正在读取设置…"), readError && /* @__PURE__ */ skillnetElement("div", { className: "dsh-settings-read" }, /* @__PURE__ */ skillnetElement("span", { role: "alert" }, readError), /* @__PURE__ */ skillnetElement("button", { type: "button", onClick: () => setReadRevision((value) => value + 1) }, "重新读取")), missingDependencies.length > 0 && /* @__PURE__ */ skillnetElement("div", { className: "dsh-settings-toolbar" }, /* @__PURE__ */ skillnetElement("div", { className: "dsh-checks", "aria-label": "依赖状态" }, missingDependencies.map(([name]) => /* @__PURE__ */ skillnetElement("span", { key: name, "data-ready": false }, dependencies[name] || name, " 未安装")))), /* @__PURE__ */ skillnetElement("div", { className: "dsh-settings-primary" }, renderGroup(primaryGroup)), /* @__PURE__ */ skillnetElement("details", { className: "dsh-settings-advanced" }, /* @__PURE__ */ skillnetElement("summary", null, /* @__PURE__ */ skillnetElement(ChevronRight, { size: 15, strokeWidth: 1.9, className: "dsh-disclosure-chevron", "aria-hidden": "true" }), /* @__PURE__ */ skillnetElement("span", { className: "dsh-settings-advanced-title" }, "高级设置"), /* @__PURE__ */ skillnetElement("span", { className: "dsh-settings-advanced-note" }, "自定义模型接口与 GitHub 设置"), hasCustomAdvanced && /* @__PURE__ */ skillnetElement("span", { className: "dsh-settings-advanced-tag" }, "已自定义")), /* @__PURE__ */ skillnetElement("div", { className: "dsh-settings-advanced-body" }, /* @__PURE__ */ skillnetElement("section", { className: "dsh-settings-models", "aria-labelledby": id + "-models" }, /* @__PURE__ */ skillnetElement("h2", { id: id + "-models" }, "自定义模型接口"), /* @__PURE__ */ skillnetElement("p", { className: "dsh-settings-help" }, "默认使用 DSH 模型，可按任务单独配置接口。"), /* @__PURE__ */ skillnetElement("div", { className: "dsh-settings-grid" }, modelGroups.map(renderGroup))), renderGroup(githubGroup))), /* @__PURE__ */ skillnetElement(PluginUpdateCard, null));
 }
 
 // client/chat/QuickSkills.tsx
@@ -7936,7 +10424,7 @@ function QuickSkills({ context, sessionId }) {
       key: skill.libraryId + "/" + skill.id,
       onClick: () => void pickOne(skill)
     },
-    /* @__PURE__ */ skillnetElement("span", { className: "dsh-skillnet-quick-main" }, /* @__PURE__ */ skillnetElement("strong", null, skill.name), /* @__PURE__ */ skillnetElement("small", null, searching || !activeLibrary ? skill.libraryName : skill.description || skill.libraryName))
+    /* @__PURE__ */ skillnetElement("span", { className: "dsh-skillnet-quick-main" }, /* @__PURE__ */ skillnetElement("strong", { translate: "no" }, skill.name), /* @__PURE__ */ skillnetElement("small", { translate: !searching && activeLibrary && skill.description ? "no" : void 0 }, searching || !activeLibrary ? skill.libraryName : skill.description || skill.libraryName))
   ))), unavailable.map((item) => /* @__PURE__ */ skillnetElement(
     ReconnectLibrary,
     {
@@ -8007,7 +10495,7 @@ function routeLabel(status, skills, loaded, blocked) {
   }
 }
 function ChatToolView({ tool, context, css, ...props }) {
-  useHostLocale();
+  const language2 = useHostLocale();
   const { workbenchPolish } = useFeatures();
   const state = readToolView(tool, props);
   const search = tool === "skillnet_search";
@@ -8021,7 +10509,7 @@ function ChatToolView({ tool, context, css, ...props }) {
   const skills = rows(state.result?.skills);
   const loaded = rows(state.result?.loaded);
   const blocked = rows(state.result?.blocked);
-  const library = string(record(state.result?.library)?.name) || rows(state.result?.libraries).map((item) => string(item.name)).filter(Boolean).join("、");
+  const library = string(record(state.result?.library)?.name) || rows(state.result?.libraries).map((item) => translateUI(string(item.name))).filter(Boolean).join(language2 === "en" ? ", " : "、");
   const badgeText = !state.result ? "无法读取结果" : search ? `找到 ${skills.length} 项技能` : routeLabel(status, skills.length, loaded.length, blocked.length);
   const tone = !state.result ? "error" : search ? "info" : status === "loaded" ? "loaded" : ["blocked", "partial"].includes(status) ? "warn" : "info";
   const ready = status === "recommended" || ["blocked", "partial"].includes(status) && blocked.length > 0 && blocked.every((item) => installed.includes(string(item.skillId)));
@@ -8047,7 +10535,7 @@ function ChatToolView({ tool, context, css, ...props }) {
   function continueRoute() {
     if (!props.sessionId || !resume) return;
     try {
-      openRouteDraft(context, { sessionId: props.sessionId, prompt: `请继续使用上次选中的技能执行任务（skillnet_route_continue，resumeId: ${resume}）。` });
+      openRouteDraft(context, { sessionId: props.sessionId, prompt: translateUI(`请继续使用上次选中的技能执行任务（skillnet_route_continue，resumeId: ${resume}）。`) });
       setError("");
     } catch (cause) {
       setError(cause.message);
@@ -8069,7 +10557,7 @@ function ChatToolView({ tool, context, css, ...props }) {
     const itemTone = installed.includes(id) || loadedSkill ? "loaded" : issue ? "warn" : "info";
     const statusNote = installed.includes(id) ? "已安装" : string(issue?.message) || (loadedSkill && state.result?.status !== "loaded" ? "已加载" : "");
     const reason = string(item.reason);
-    return /* @__PURE__ */ skillnetElement("li", { key: JSON.stringify([libraryId, id || name || index]) }, /* @__PURE__ */ skillnetElement("div", { className: "dsh-skillnet-tool-item" }, /* @__PURE__ */ skillnetElement("div", { className: "dsh-skillnet-tool-head" }, !search && /* @__PURE__ */ skillnetElement("i", { className: "dsh-skillnet-tool-item-dot", "data-tone": itemTone, "aria-hidden": "true" }), /* @__PURE__ */ skillnetElement("strong", null, name), sourceLibrary && /* @__PURE__ */ skillnetElement("span", { className: "dsh-skillnet-tool-lib" }, sourceLibrary)), search && /* @__PURE__ */ skillnetElement("small", null, string(item.repo_name), " ", typeof item.stars === "number" ? starLabel(item.stars) + " ★" : ""), !search && reason && /* @__PURE__ */ skillnetElement("small", { translate: "no" }, reason), !search && statusNote && /* @__PURE__ */ skillnetElement("span", { className: "dsh-skillnet-tool-note", "data-tone": itemTone }, statusNote)), search && string(item.skill_url) && /* @__PURE__ */ skillnetElement("button", { type: "button", className: "dsh-skillnet-tool-action", disabled: pending, onClick: () => void openPreview("inspect", { url: item.skill_url, catalog: item }) }, "查看"), !search && issue?.canInstallToPersonal === true && libraryId && id && !installed.includes(id) && /* @__PURE__ */ skillnetElement("button", { type: "button", className: "dsh-skillnet-tool-action", disabled: pending, onClick: () => void openPreview("preview-local", { libraryId, skillId: id }, id) }, "安装到个人技能库"));
+    return /* @__PURE__ */ skillnetElement("li", { key: JSON.stringify([libraryId, id || name || index]) }, /* @__PURE__ */ skillnetElement("div", { className: "dsh-skillnet-tool-item" }, /* @__PURE__ */ skillnetElement("div", { className: "dsh-skillnet-tool-head" }, !search && /* @__PURE__ */ skillnetElement("i", { className: "dsh-skillnet-tool-item-dot", "data-tone": itemTone, "aria-hidden": "true" }), /* @__PURE__ */ skillnetElement("strong", { translate: language2 === "en" ? "no" : void 0 }, name), sourceLibrary && /* @__PURE__ */ skillnetElement("span", { className: "dsh-skillnet-tool-lib" }, sourceLibrary)), search && /* @__PURE__ */ skillnetElement("small", null, string(item.repo_name), " ", typeof item.stars === "number" ? starLabel(item.stars) + " ★" : ""), !search && reason && /* @__PURE__ */ skillnetElement("small", { translate: "no" }, reason), !search && statusNote && /* @__PURE__ */ skillnetElement("span", { className: "dsh-skillnet-tool-note", "data-tone": itemTone }, statusNote)), search && string(item.skill_url) && /* @__PURE__ */ skillnetElement("button", { type: "button", className: "dsh-skillnet-tool-action", disabled: pending, onClick: () => void openPreview("inspect", { url: item.skill_url, catalog: item }) }, "查看"), !search && issue?.canInstallToPersonal === true && libraryId && id && !installed.includes(id) && /* @__PURE__ */ skillnetElement("button", { type: "button", className: "dsh-skillnet-tool-action", disabled: pending, onClick: () => void openPreview("preview-local", { libraryId, skillId: id }, id) }, "安装到个人技能库"));
   })), error && /* @__PURE__ */ skillnetElement("p", { className: "dsh-skillnet-tool-error", role: "alert" }, error), (ready && resume && props.sessionId || state.text) && /* @__PURE__ */ skillnetElement("div", { className: "dsh-skillnet-tool-foot" }, ready && resume && props.sessionId && /* @__PURE__ */ skillnetElement("button", { type: "button", className: "dsh-skillnet-tool-continue", onClick: continueRoute, title: "将继续任务的请求添加到对话草稿" }, "添加到对话草稿"), state.text && /* @__PURE__ */ skillnetElement("details", { className: "dsh-skillnet-tool-raw" }, /* @__PURE__ */ skillnetElement("summary", null, /* @__PURE__ */ skillnetElement(ChevronRight, { size: 12, strokeWidth: 1.8, className: "dsh-skillnet-tool-raw-chevron", "aria-hidden": "true" }), "查看原始数据"), /* @__PURE__ */ skillnetElement("pre", null, state.text))))), preview && /* @__PURE__ */ skillnetElement("div", { className: "skillnet-shell", "data-workbench-polish": workbenchPolish || void 0 }, /* @__PURE__ */ skillnetElement("style", null, css), /* @__PURE__ */ skillnetElement(
     Catalog,
     {
@@ -8216,7 +10704,7 @@ function SetupWizard({ report, onRefresh }) {
   const latestLog = [...job?.logs || []].reverse().find((line) => line.trim()) || "";
   const stageText = resolveInstallStage(job);
   const failed = job?.status === "failed";
-  return /* @__PURE__ */ skillnetElement("main", { className: "dsh-page dsh-setup-page" }, /* @__PURE__ */ skillnetElement("section", { className: "dsh-card dsh-setup-card" }, /* @__PURE__ */ skillnetElement("header", { className: "dsh-setup-header" }, /* @__PURE__ */ skillnetElement("div", { className: "dsh-setup-title-row" }, /* @__PURE__ */ skillnetElement("span", { className: "dsh-setup-badge", "aria-hidden": "true" }, /* @__PURE__ */ skillnetElement(PackageCheck, { size: 19, strokeWidth: 1.85 })), /* @__PURE__ */ skillnetElement("h1", null, "初始化 SkillNet")), report.canInstall && !active2 && /* @__PURE__ */ skillnetElement("p", null, "SkillNet 会在独立环境中安装所需组件。")), active2 ? /* @__PURE__ */ skillnetElement("div", { className: "dsh-setup-progress", role: "status", "aria-live": "polite" }, /* @__PURE__ */ skillnetElement("div", { className: "dsh-setup-progress-head" }, /* @__PURE__ */ skillnetElement("span", { className: "dsh-setup-progress-title" }, /* @__PURE__ */ skillnetElement(LoaderCircle, { size: 15, strokeWidth: 2, className: "dsh-progress-icon", "aria-hidden": "true" }), /* @__PURE__ */ skillnetElement("strong", null, stageText)), /* @__PURE__ */ skillnetElement("button", { type: "button", className: "dsh-setup-cancel", disabled: busy || job?.status === "cancelling", onClick: () => void act(true) }, job?.status === "cancelling" ? "正在取消…" : "取消")), /* @__PURE__ */ skillnetElement("div", { className: "dsh-setup-progress-track", "aria-hidden": "true" }, /* @__PURE__ */ skillnetElement("span", null)), /* @__PURE__ */ skillnetElement("div", { className: "dsh-setup-progress-foot" }, /* @__PURE__ */ skillnetElement("span", { className: "dsh-setup-progress-log" }, latestLog || "正在准备安装组件…"), /* @__PURE__ */ skillnetElement("span", { className: "dsh-setup-progress-mirror" }, mirror === "aliyun" ? "国内镜像" : "PyPI 官方源"))) : report.canInstall ? /* @__PURE__ */ skillnetElement(React.Fragment, null, /* @__PURE__ */ skillnetElement("div", { className: "dsh-setup-field" }, /* @__PURE__ */ skillnetElement("span", { className: "dsh-setup-field-label" }, "下载源"), /* @__PURE__ */ skillnetElement("div", { className: "dsh-setup-mirrors", role: "group", "aria-label": "下载源" }, /* @__PURE__ */ skillnetElement("button", { type: "button", "aria-pressed": mirror === "default", disabled: busy, onClick: () => setMirror("default") }, /* @__PURE__ */ skillnetElement("span", null, "PyPI 官方源")), /* @__PURE__ */ skillnetElement("button", { type: "button", "aria-pressed": mirror === "aliyun", disabled: busy, onClick: () => setMirror("aliyun") }, /* @__PURE__ */ skillnetElement("span", null, "国内镜像")))), /* @__PURE__ */ skillnetElement("div", { className: "dsh-setup-actions" }, /* @__PURE__ */ skillnetElement("button", { type: "button", className: "primary-button", disabled: busy, onClick: () => void act() }, job?.status === "failed" || job?.status === "cancelled" ? "重新安装" : "开始安装"))) : /* @__PURE__ */ skillnetElement(React.Fragment, null, /* @__PURE__ */ skillnetElement("div", { className: "dsh-setup-missing", role: "status" }, /* @__PURE__ */ skillnetElement(CircleAlert, { size: 16, "aria-hidden": "true" }), /* @__PURE__ */ skillnetElement("div", null, /* @__PURE__ */ skillnetElement("strong", null, report.reason), report.guidance && /* @__PURE__ */ skillnetElement("small", null, report.guidance))), /* @__PURE__ */ skillnetElement("div", { className: "dsh-setup-actions" }, /* @__PURE__ */ skillnetElement("button", { type: "button", className: "primary-button", disabled: busy, onClick: () => void recheck() }, /* @__PURE__ */ skillnetElement(RefreshCw, { size: 14, "aria-hidden": "true" }), busy ? "正在检测…" : "重新检测"))), (error || job?.error) && /* @__PURE__ */ skillnetElement("div", { className: "dsh-setup-error", role: "alert" }, /* @__PURE__ */ skillnetElement(CircleAlert, { size: 15, strokeWidth: 1.9, "aria-hidden": "true" }), /* @__PURE__ */ skillnetElement("p", null, error || job?.error)), !!job?.logs.length && /* @__PURE__ */ skillnetElement("div", { className: "dsh-setup-disclosures" }, /* @__PURE__ */ skillnetElement("details", { className: "dsh-setup-disclosure", open: failed || void 0 }, /* @__PURE__ */ skillnetElement("summary", null, /* @__PURE__ */ skillnetElement(ChevronRight, { size: 14, strokeWidth: 1.9, className: "dsh-disclosure-chevron", "aria-hidden": "true" }), /* @__PURE__ */ skillnetElement(Terminal, { size: 13, strokeWidth: 1.8, "aria-hidden": "true" }), /* @__PURE__ */ skillnetElement("span", null, "安装日志"), /* @__PURE__ */ skillnetElement("small", null, job.logs.length, " 条")), /* @__PURE__ */ skillnetElement("pre", null, job.logs.join("\n"))))));
+  return /* @__PURE__ */ skillnetElement("main", { className: "dsh-page dsh-setup-page" }, /* @__PURE__ */ skillnetElement("section", { className: "dsh-card dsh-setup-card" }, /* @__PURE__ */ skillnetElement("header", { className: "dsh-setup-header" }, /* @__PURE__ */ skillnetElement("div", { className: "dsh-setup-title-row" }, /* @__PURE__ */ skillnetElement("span", { className: "dsh-setup-badge", "aria-hidden": "true" }, /* @__PURE__ */ skillnetElement(PackageCheck, { size: 19, strokeWidth: 1.85 })), /* @__PURE__ */ skillnetElement("h1", null, "初始化 SkillNet")), report.canInstall && !active2 && /* @__PURE__ */ skillnetElement("p", null, "SkillNet 会在独立环境中安装所需组件。")), active2 ? /* @__PURE__ */ skillnetElement("div", { className: "dsh-setup-progress", role: "status", "aria-live": "polite" }, /* @__PURE__ */ skillnetElement("div", { className: "dsh-setup-progress-head" }, /* @__PURE__ */ skillnetElement("span", { className: "dsh-setup-progress-title" }, /* @__PURE__ */ skillnetElement(LoaderCircle, { size: 15, strokeWidth: 2, className: "dsh-progress-icon", "aria-hidden": "true" }), /* @__PURE__ */ skillnetElement("strong", null, stageText)), /* @__PURE__ */ skillnetElement("button", { type: "button", className: "dsh-setup-cancel", disabled: busy || job?.status === "cancelling", onClick: () => void act(true) }, job?.status === "cancelling" ? "正在取消…" : "取消")), /* @__PURE__ */ skillnetElement("div", { className: "dsh-setup-progress-track", "aria-hidden": "true" }, /* @__PURE__ */ skillnetElement("span", null)), /* @__PURE__ */ skillnetElement("div", { className: "dsh-setup-progress-foot" }, /* @__PURE__ */ skillnetElement("span", { className: "dsh-setup-progress-log" }, latestLog || "正在准备安装组件…"), /* @__PURE__ */ skillnetElement("span", { className: "dsh-setup-progress-mirror" }, mirror === "aliyun" ? "国内镜像" : "PyPI 官方源"))) : report.canInstall ? /* @__PURE__ */ skillnetElement(React.Fragment, null, /* @__PURE__ */ skillnetElement("div", { className: "dsh-setup-field" }, /* @__PURE__ */ skillnetElement("span", { className: "dsh-setup-field-label" }, "下载源"), /* @__PURE__ */ skillnetElement("div", { className: "dsh-setup-mirrors", role: "group", "aria-label": "下载源" }, /* @__PURE__ */ skillnetElement("button", { type: "button", "aria-pressed": mirror === "default", disabled: busy, onClick: () => setMirror("default") }, /* @__PURE__ */ skillnetElement("span", null, "PyPI 官方源")), /* @__PURE__ */ skillnetElement("button", { type: "button", "aria-pressed": mirror === "aliyun", disabled: busy, onClick: () => setMirror("aliyun") }, /* @__PURE__ */ skillnetElement("span", null, "国内镜像")))), /* @__PURE__ */ skillnetElement("div", { className: "dsh-setup-actions" }, /* @__PURE__ */ skillnetElement("button", { type: "button", className: "primary-button", disabled: busy, onClick: () => void act() }, job?.status === "failed" || job?.status === "cancelled" ? "重新安装" : "开始安装"))) : /* @__PURE__ */ skillnetElement(React.Fragment, null, /* @__PURE__ */ skillnetElement("div", { className: "dsh-setup-missing", role: "status" }, /* @__PURE__ */ skillnetElement(CircleAlert, { size: 16, "aria-hidden": "true" }), /* @__PURE__ */ skillnetElement("div", null, /* @__PURE__ */ skillnetElement("strong", null, report.reason), report.guidance && /* @__PURE__ */ skillnetElement("small", null, report.guidance))), /* @__PURE__ */ skillnetElement("div", { className: "dsh-setup-actions" }, /* @__PURE__ */ skillnetElement("button", { type: "button", className: "primary-button", disabled: busy, onClick: () => void recheck() }, /* @__PURE__ */ skillnetElement(RefreshCw, { size: 14, "aria-hidden": "true" }), busy ? "正在检测…" : "重新检测"))), (error || job?.error) && /* @__PURE__ */ skillnetElement("div", { className: "dsh-setup-error", role: "alert" }, /* @__PURE__ */ skillnetElement(CircleAlert, { size: 15, strokeWidth: 1.9, "aria-hidden": "true" }), /* @__PURE__ */ skillnetElement("p", null, error || job?.error)), !!job?.logs.length && /* @__PURE__ */ skillnetElement("div", { className: "dsh-setup-disclosures" }, /* @__PURE__ */ skillnetElement("details", { className: "dsh-setup-disclosure", open: failed || void 0 }, /* @__PURE__ */ skillnetElement("summary", null, /* @__PURE__ */ skillnetElement(ChevronRight, { size: 14, strokeWidth: 1.9, className: "dsh-disclosure-chevron", "aria-hidden": "true" }), /* @__PURE__ */ skillnetElement(Terminal, { size: 13, strokeWidth: 1.8, "aria-hidden": "true" }), /* @__PURE__ */ skillnetElement("span", null, "安装日志"), /* @__PURE__ */ skillnetElement("small", null, job.logs.length, " 条")), /* @__PURE__ */ skillnetElement("pre", null, job.logs.map(translateUI).join("\n"))))));
 }
 
 // client/PanelBoundary.tsx
@@ -15366,6 +17854,57 @@ body[data-ds-dark-theme] .skillnet-shell button.dsh-graph-action .dsh-graph-acti
   border-radius: 8px;
   background: var(--sn-dialog-muted);
 }
+.skillnet-shell .dsh-settings-page .dsh-language {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 20px;
+  margin-bottom: 14px;
+  padding-block: 14px;
+}
+.skillnet-shell .dsh-settings-page .dsh-language > header {
+  display: grid;
+  justify-items: start;
+  gap: 6px;
+  margin: 0;
+}
+.skillnet-shell .dsh-language p { margin: 0; color: var(--sn-dialog-secondary); font-size: 13px; }
+.skillnet-shell .dsh-language [role="group"] {
+  display: grid;
+  grid-template-columns: 1.35fr 1fr 1fr;
+  width: min(100%, 276px);
+  gap: 2px;
+  padding: 3px;
+  background: var(--sn-dialog-muted);
+  border-radius: 9px;
+}
+.skillnet-shell .dsh-settings-page .dsh-language [role="group"] button {
+  height: 32px;
+  min-height: 32px;
+  padding: 0 6px;
+  font: 500 13px/1.4 var(--sn-ui-font);
+  border-radius: 7px;
+  border: 1px solid transparent;
+  color: var(--sn-dialog-secondary);
+  background: transparent;
+}
+.skillnet-shell .dsh-settings-page .dsh-language [role="group"] button:hover:not(:disabled) {
+  color: var(--sn-dialog-text);
+}
+.skillnet-shell .dsh-settings-page .dsh-language [role="group"] button[aria-pressed="true"] {
+  background: var(--sn-positive-bg);
+  color: var(--sn-positive);
+  border-color: color-mix(in srgb, var(--sn-positive) 32%, transparent);
+  font-weight: 600;
+}
+@container skillnet-panel (max-width: 640px) {
+  .skillnet-shell .dsh-language [role="group"] { width: 100%; }
+}
+@container skillnet-panel (max-width: 320px) {
+  .skillnet-shell .dsh-language [role="group"] { grid-template-columns: 1fr; }
+}
+.skillnet-shell .dsh-language [role="alert"] { flex-basis: 100%; }
 .skillnet-shell .dsh-settings-primary {
   display: grid;
   width: 100%;
@@ -15764,13 +18303,13 @@ body[data-ds-dark-theme] .skillnet-shell button.dsh-graph-action .dsh-graph-acti
   color: var(--sn-danger);
 }
 
-.skillnet-shell .dsh-plugin-update-card {
+.skillnet-shell .dsh-settings-page .dsh-plugin-update-card {
   display: grid;
   gap: 6px;
-  margin-top: 16px;
+  margin-top: 14px;
   padding: 16px 20px;
 }
-.skillnet-shell .dsh-plugin-update-card > header {
+.skillnet-shell .dsh-settings-page .dsh-plugin-update-card > header {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -15796,7 +18335,8 @@ body[data-ds-dark-theme] .skillnet-shell button.dsh-graph-action .dsh-graph-acti
   flex-wrap: wrap;
   flex: none;
 }
-.skillnet-shell .dsh-plugin-update-card-actions button {
+.skillnet-shell .dsh-settings-page .dsh-plugin-update-card-actions button {
+  font-size: 13px;
   display: inline-flex;
   align-items: center;
   gap: 6px;
@@ -16076,7 +18616,7 @@ function Panel({ onUseSkill, onRouteDraft, pickDirectory }) {
     setVisitedSettings(true);
     setTab("settings");
   } }, "设置")));
-  return /* @__PURE__ */ skillnetElement("div", { "data-skillnet-build": "0.7.4", "data-workbench-polish": workbenchPolish || void 0, className: `skillnet-shell ${tab !== "workbench" ? "dsh-other-page" : ""}` }, /* @__PURE__ */ skillnetElement("style", null, skillnet_styles_default), /* @__PURE__ */ skillnetElement(RuntimeGate, null, /* @__PURE__ */ skillnetElement(PanelBoundary, { fallback: (retry) => /* @__PURE__ */ skillnetElement(React.Fragment, null, /* @__PURE__ */ skillnetElement("header", { className: "site-header" }, /* @__PURE__ */ skillnetElement("div", { className: "site-header-inner" }, /* @__PURE__ */ skillnetElement("div", { className: "header-spacer" }), navigation)), tab === "workbench" && /* @__PURE__ */ skillnetElement(PanelFailure, { retry })) }, /* @__PURE__ */ skillnetElement(
+  return /* @__PURE__ */ skillnetElement("div", { "data-skillnet-build": "0.8.0", "data-workbench-polish": workbenchPolish || void 0, className: `skillnet-shell ${tab !== "workbench" ? "dsh-other-page" : ""}` }, /* @__PURE__ */ skillnetElement("style", null, skillnet_styles_default), /* @__PURE__ */ skillnetElement(RuntimeGate, null, /* @__PURE__ */ skillnetElement(PanelBoundary, { fallback: (retry) => /* @__PURE__ */ skillnetElement(React.Fragment, null, /* @__PURE__ */ skillnetElement("header", { className: "site-header" }, /* @__PURE__ */ skillnetElement("div", { className: "site-header-inner" }, /* @__PURE__ */ skillnetElement("div", { className: "header-spacer" }), navigation)), tab === "workbench" && /* @__PURE__ */ skillnetElement(PanelFailure, { retry })) }, /* @__PURE__ */ skillnetElement(
     LibraryWorkbench,
     {
       pickDirectory,
@@ -16101,16 +18641,37 @@ function apply(ctx) {
   ctx.effect(() => {
     let stopped = false;
     let timer;
+    let pending = false;
+    let sent = "";
+    let current = "";
     const report = async () => {
+      if (stopped || pending || current === sent) return;
+      pending = true;
+      const locale = current;
       try {
-        await api("client-ready", { revision: "0.7.4" }, AbortSignal.timeout(5e3));
+        const result = await api("client-ready", { revision: "0.8.0", locale }, AbortSignal.timeout(5e3));
+        if (!stopped && FEATURES.i18nFollowHost) restoreLanguagePreference(result?.language);
+        sent = locale;
       } catch {
         if (!stopped) timer = setTimeout(report, 1500);
+      } finally {
+        pending = false;
+        if (current !== locale) void report();
       }
     };
-    void report();
+    const sync = () => {
+      current = FEATURES.i18nFollowHost && /^en(?:[-_]|$)/i.test(ctx.locale?.getSnapshot?.().active || "") ? "en-US" : "zh-CN";
+      void report();
+    };
+    const unsubscribe = ctx.locale?.subscribe?.(sync);
+    sync();
+    void loadFeatures().then(() => {
+      if (!stopped) sync();
+    }).catch(() => {
+    });
     return () => {
       stopped = true;
+      unsubscribe?.();
       clearTimeout(timer);
     };
   });
@@ -16174,6 +18735,7 @@ lucide-react/dist/esm/icons/git-branch.js:
 lucide-react/dist/esm/icons/github.js:
 lucide-react/dist/esm/icons/history.js:
 lucide-react/dist/esm/icons/info.js:
+lucide-react/dist/esm/icons/languages.js:
 lucide-react/dist/esm/icons/layers.js:
 lucide-react/dist/esm/icons/link-2.js:
 lucide-react/dist/esm/icons/list-checks.js:

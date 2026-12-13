@@ -9,12 +9,14 @@
 
   <h1>SkillNet for DeepSeek Harness</h1>
 
+  <p><b>English</b>　·　<a href="./README_zh.md" lang="zh-CN">简体中文</a></p>
+
   <p>
-    <b>Bring SkillNet into DeepSeek Harness to discover, organize, map, route, author, and evaluate reusable AI agent skills in the desktop app.</b>
+    <b>Find skills, see how they fit together, and use them in DeepSeek Harness. Turn your own workflows into skills you can reuse.</b>
   </p>
 
   <p>
-    <a href="https://www.npmjs.com/package/skillnet-dsh/v/0.7.4"><img src="https://img.shields.io/badge/npm-0.7.4-078b6b?logo=npm&logoColor=white" alt="skillnet-dsh 0.7.4 on npm"></a>
+    <a href="https://www.npmjs.com/package/skillnet-dsh/v/0.8.0"><img src="https://img.shields.io/badge/npm-0.8.0-078b6b?logo=npm&logoColor=white" alt="skillnet-dsh 0.8.0 on npm"></a>
     <a href="https://github.com/deepseek-ai/deepseek-harness"><img src="https://img.shields.io/badge/DSH-0.2.2--rc.5-1d7660" alt="DeepSeek Harness 0.2.2-rc.5"></a>
     <a href="https://pypi.org/project/skillnet-ai/"><img src="https://img.shields.io/badge/skillnet--ai-0.1.5-223744?logo=pypi&logoColor=white" alt="skillnet-ai 0.1.5"></a>
     <a href="https://arxiv.org/abs/2603.04448"><img src="https://img.shields.io/badge/arXiv-2603.04448-b31b1b?logo=arxiv&logoColor=white" alt="arXiv 2603.04448"></a>
@@ -32,20 +34,20 @@
     <a href="#workspace">Skill Workspace</a> ·
     <a href="http://skillnet.openkg.cn/">Website</a> ·
     <a href="https://www.npmjs.com/package/skillnet-dsh">npm</a> ·
-    <a href="https://arxiv.org/abs/2603.04448">Paper</a> ·
-    <a href="./README_zh.md">简体中文</a>
+    <a href="https://arxiv.org/abs/2603.04448">Paper</a>
   </p>
 
   <p>
     <b>SkillNet for DeepSeek Harness</b> (<code>skillnet-dsh</code>) is the DeepSeek Harness desktop plugin in the ZJUNLP <a href="https://github.com/zjunlp/SkillNet"><b>SkillNet</b></a> project family, built on <a href="https://pypi.org/project/skillnet-ai/"><code>skillnet-ai</code></a> and the <a href="https://arxiv.org/abs/2603.04448">SkillNet</a> framework.
   </p>
+  <p><a href="https://github.com/zjunlp/SkillNet-dsh/releases/download/v0.8.0/skillnet-dsh-demo-en.mp4"><b>▶ Watch demo</b></a></p>
 </div>
 
 <div align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="./docs/screenshots/v07/library-dark.png">
-    <source media="(prefers-color-scheme: light)" srcset="./docs/screenshots/v07/library-light.png">
-    <img src="./docs/screenshots/v07/library-light.png" width="100%" alt="SkillNet My Library and interactive skill relationship graph">
+    <source media="(prefers-color-scheme: dark)" srcset="./docs/screenshots/v07/en/library-dark.png">
+    <source media="(prefers-color-scheme: light)" srcset="./docs/screenshots/v07/en/library-light.png">
+    <img src="./docs/screenshots/v07/en/library-light.png" width="100%" alt="SkillNet My Library and interactive skill relationship graph">
   </picture>
 </div>
 
@@ -82,15 +84,15 @@
 
 ## 🎯 Why SkillNet for DSH
 
-A small folder of `SKILL.md` files is easy to manage by hand. Once a collection grows to dozens or hundreds of skills across projects, it becomes hard to track what is installed, understand how skills compose, choose the right one during chat, or turn working documents and conversations into reusable skills.
+With a handful of `SKILL.md` files, you probably know what each one does. With hundreds spread across projects, even a simple request raises questions. Which skills are already installed? Which ones work well together? Can you save what worked in this chat and use it again next week?
 
-- 🗂️ **Multi-library organization** — connects automatically to your DSH personal skills folder (**My Library**), supports standalone or linked folders by domain, and lets you reconnect moved directories without losing metadata.
-- 🕸️ **Skill relationship graphs with source trace** — builds directed `compose_with` and undirected `similar_to` graphs in the background with 1-hop / 2-hop views, resumable build history, and line-level jumps (`L5`, `L7`) into `SKILL.md`.
-- 🧭 **Graph-assisted chat routing & quick picker** — automatically matches single-library or cross-library skills during conversations, or attaches skills directly to your chat draft from any library without copying files.
-- 🔎 **Public catalog discovery** — browse the official SkillNet catalog by stars or search by keyword and semantic intent, inspect `SKILL.md` and bundled files before installing, and restore removed packages anytime.
-- ✍️ **Multi-source authoring & 5-dimension evaluation** — turn prompts, DSH conversations, task logs, Office/PDF/Markdown documents, or GitHub repositories into editable `SKILL.md` drafts and evaluate them across *Safety*, *Completeness*, *Executability*, *Cost Awareness*, and *Maintainability*.
-- 🔌 **Host model reuse by default** — uses your DSH default model or a selected conversation's model without a separate API key, while still supporting custom OpenAI-compatible or DeepSeek Messages endpoints per task.
-- 🎨 **Native DSH integration** — adapts automatically to host light/dark themes and Simplified Chinese / English locales, with secrets stored only in the DSH credential service.
+- 🗂️ **Organize your libraries.** SkillNet opens your personal DSH skills folder as **My library**. Create separate libraries for different projects, link existing folders, or reconnect a folder after moving it.
+- 🕸️ **See how skills connect.** Follow an arrow to a skill you can use next (`compose_with`), or a line to one that does similar work (`similar_to`). Select a link to see the exact lines in `SKILL.md` that explain it.
+- 🧭 **Choose skills in chat.** Describe the task and let SkillNet find a match in one or more libraries. Already know which skill you want? Add it to your draft with the quick picker.
+- 🔎 **Find public skills.** Browse the official catalog by stars, search by keyword, or describe what you need. Read `SKILL.md`, scripts, and ratings before you install. You can restore removed skills later.
+- ✍️ **Turn a workflow into a skill.** Start with a prompt, chat, task log, document, or GitHub repository. Edit the draft and check its safety, completeness, executability, cost awareness, and maintainability.
+- 🔌 **Use your DSH model.** Choose the default model or the model from an existing chat without adding another chat API key. You can also configure OpenAI-compatible or DeepSeek Messages endpoints by task.
+- 🎨 **Work in English or Simplified Chinese.** SkillNet follows the DSH theme and language by default. You can choose a different language for the plugin in **Settings**. DSH stores your keys in its credential service.
 
 <h5 align="center">⭐ If SkillNet for DeepSeek Harness helps your workflow, a star helps more developers find it.</h5>
 
@@ -117,18 +119,22 @@ A small folder of `SKILL.md` files is easy to manage by hand. Once a collection 
 2. Enable the plugin and open **SkillNet** from the sidebar.
 3. On first launch, SkillNet detects Python and tries to load the SDK and its required components. If the wizard offers **Start setup**, choose a package index and select that button. If it reports that Python is missing, install Python 3.10 or later and select **Check again**.
 
+**Switch the plugin language.** Open **SkillNet → Settings → Plugin language**. Choose **English** or **Chinese** to set the plugin language independently, or **Follow DSH** (the default) to match the desktop app. With a Chinese interface, choose **设置 → 插件语言 → 英文** to switch to English. The change takes effect immediately and persists after restart.
+
+New tasks use the language selected when they start. Existing tasks, saved results, skill files, and drafts keep their original language. To generate graph descriptions in the new language, select **Update graph**.
+
 **Updating an installed plugin.** If you installed by package name, open **Settings → Plugin version** in SkillNet and select **Check for updates**. When a compatible release is available, select **Update now**, then quit and reopen DSH after the update finishes. For a local directory installation, update the plugin files in that directory and restart DSH.
 
 <div align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="./docs/screenshots/v07/setup-dark.png">
-    <source media="(prefers-color-scheme: light)" srcset="./docs/screenshots/v07/setup-light.png">
-    <img src="./docs/screenshots/v07/setup-light.png" width="460" alt="First-run SkillNet runtime setup wizard">
+    <source media="(prefers-color-scheme: dark)" srcset="./docs/screenshots/v07/en/setup-dark.png">
+    <source media="(prefers-color-scheme: light)" srcset="./docs/screenshots/v07/en/setup-light.png">
+    <img src="./docs/screenshots/v07/en/setup-light.png" width="460" alt="First-run SkillNet runtime setup wizard">
   </picture>
 </div>
 
 > [!TIP]
-> If dependency installation is slow on your network, switch to **China Mirror** in the setup wizard, inspect **Installation log** for proxy details, or point `DSH_SKILLNET_PYTHON` to an existing environment.
+> If dependency installation is slow on your network, switch to **China mirror** in the setup wizard, inspect **Installation log** for proxy details, or point `DSH_SKILLNET_PYTHON` to an existing environment.
 
 <span id="build-from-source"></span>
 
@@ -161,24 +167,24 @@ SkillNet integrates directly into the DSH sidebar with four main views plus nati
 
 | Surface | What it does |
 | :--- | :--- |
-| **My Library** | Manage personal, standalone, and linked skill folders; inspect `SKILL.md`; build and explore relationship graphs; run single or batch evaluations; check 30-day usage. |
+| **My library** | Manage personal, standalone, and linked skill folders; inspect `SKILL.md`; build and explore relationship graphs; run single or batch evaluations; check 30-day usage. |
 | **Discover** | Browse the official SkillNet catalog by stars or search by keyword / semantic intent; preview package contents and catalog ratings; install to any library or restore removed skills. |
 | **Create** | Generate editable `SKILL.md` drafts from prompts, DSH conversations, task logs, documents, or GitHub repos; reopen saved records to refine, evaluate, or install. |
-| **Settings** | Configure embedding endpoints, network/quota diagnostics, GitHub mirrors/tokens, and optional per-task custom model endpoints. |
+| **Settings** | Choose the plugin language and configure embedding endpoints, network/quota diagnostics, GitHub mirrors/tokens, and optional per-task custom model endpoints. |
 | **Chat Integration** | Automatic single-library and cross-library routing (`skillnet_route`) with interactive result cards, plus a cross-library quick skill picker beside the chat composer. |
 
 ### 1. Organize Local Skills & Relationship Graphs
 
-On first launch, SkillNet connects to your DSH personal skill folder (**My Library**). Under **Manage**, you can create standalone libraries by domain or link existing local folders. If a folder is renamed or moved, click the link icon next to the directory notice to reconnect it (for managed libraries, keep the parent folder's library manifest intact).
+On first launch, SkillNet connects to your DSH personal skill folder (**My library**). Under **Manage**, you can create standalone libraries by domain or link existing local folders. If a folder is renamed or moved, click the link icon next to the directory notice to reconnect it (for managed libraries, keep the parent folder's library manifest intact).
 
-- **Graph inspection & source trace**: Click **Build / Update graph** to analyze directed *compose* and undirected *similar* relationships in 1-hop / 2-hop graph or table views (on first use, SkillNet prompts for an OpenAI Embeddings-compatible base URL and model name, validates the connection, saves the settings, and continues the build). Select any edge to inspect usage scenarios and click line chips (`L5`, `L7`) to jump directly to the corresponding lines in `SKILL.md`.
-- **Live progress & resumable builds**: Graph construction runs as a background job with a 4-stage progress monitor and adaptive pacing; progress is persisted continuously so cancelled runs can resume directly from **Build history**.
+- **Explore the graph.** Select **Build graph** or **Update graph**. On the first run, enter the base URL and model name for an OpenAI Embeddings-compatible service. SkillNet tests the connection, saves your settings, and continues the build. View skills one or two hops away, or switch to the table. Select a link to see how the skills work together, then click a line number such as `L5` or `L7` to open the source in `SKILL.md`.
+- **Track and resume builds.** The graph builds in the background. You can follow all four stages and see how many requests run at once. If you cancel a build, reopen it in **Build history** to resume from the last saved step.
 
 <div align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="./docs/screenshots/v07/relation-dark.png">
-    <source media="(prefers-color-scheme: light)" srcset="./docs/screenshots/v07/relation-light.png">
-    <img src="./docs/screenshots/v07/relation-light.png" width="100%" alt="Relationship inspector with scenario evidence and SKILL.md line links">
+    <source media="(prefers-color-scheme: dark)" srcset="./docs/screenshots/v07/en/relation-dark.png">
+    <source media="(prefers-color-scheme: light)" srcset="./docs/screenshots/v07/en/relation-light.png">
+    <img src="./docs/screenshots/v07/en/relation-light.png" width="100%" alt="Relationship inspector with scenario evidence and SKILL.md line links">
   </picture>
 </div>
 
@@ -188,17 +194,17 @@ On first launch, SkillNet connects to your DSH personal skill folder (**My Libra
   <tr>
     <td width="50%" align="center" valign="top">
       <picture>
-        <source media="(prefers-color-scheme: dark)" srcset="./docs/screenshots/v07/build-monitor-dark.png">
-        <source media="(prefers-color-scheme: light)" srcset="./docs/screenshots/v07/build-monitor-light.png">
-        <img src="./docs/screenshots/v07/build-monitor-light.png" width="100%" alt="Live graph build progress monitor">
+        <source media="(prefers-color-scheme: dark)" srcset="./docs/screenshots/v07/en/build-monitor-dark.png">
+        <source media="(prefers-color-scheme: light)" srcset="./docs/screenshots/v07/en/build-monitor-light.png">
+        <img src="./docs/screenshots/v07/en/build-monitor-light.png" width="100%" alt="Live graph build progress monitor">
       </picture>
       <br><b>Build progress</b><br>Live stage status, cache reuse, and adaptive concurrency
     </td>
     <td width="50%" align="center" valign="top">
       <picture>
-        <source media="(prefers-color-scheme: dark)" srcset="./docs/screenshots/v07/build-history-dark.png">
-        <source media="(prefers-color-scheme: light)" srcset="./docs/screenshots/v07/build-history-light.png">
-        <img src="./docs/screenshots/v07/build-history-light.png" width="100%" alt="Resumable graph build history">
+        <source media="(prefers-color-scheme: dark)" srcset="./docs/screenshots/v07/en/build-history-dark.png">
+        <source media="(prefers-color-scheme: light)" srcset="./docs/screenshots/v07/en/build-history-light.png">
+        <img src="./docs/screenshots/v07/en/build-history-light.png" width="100%" alt="Resumable graph build history">
       </picture>
       <br><b>Build history</b><br>Per-run timings and resume from saved progress after cancellation
     </td>
@@ -207,24 +213,24 @@ On first launch, SkillNet connects to your DSH personal skill folder (**My Libra
 
 ### 2. Auto-Routing & Quick Selection in Chat
 
-- **Automatic routing** is enabled by default (toggleable anytime from the top bar). When routing within a library with a built graph, SkillNet retrieves relevant skills for your task and expands along graph edges to add similar or complementary candidates before the model chooses. You can name a specific library or let SkillNet choose one automatically. When you explicitly ask to combine skills across multiple libraries, the model selects directly from each library's current skill descriptions rather than single-library graph retrieval. Results render as a compact card in the conversation showing source libraries, reasons, and load status.
-- **Quick picker**: When you already know what you need, open the quick picker beside the chat composer to search across all connected libraries and attach skills directly to your draft without copying them into your personal folder.
+- **Automatic routing** is on by default. You can turn it off in the top bar. Name a library in chat or let SkillNet choose one. If the library has a graph, SkillNet follows links to find similar or complementary skills before the model makes its selection. Ask for skills from multiple libraries and the model reads the current descriptions in each one. A chat card shows which skills it picked, where they came from, why they fit, and whether they loaded.
+- **Quick picker.** Use the picker beside the chat input to search all connected libraries and attach a skill to your draft. The files stay in their original folder.
 
 <table align="center">
   <tr>
     <td width="58%" align="center" valign="top">
       <picture>
-        <source media="(prefers-color-scheme: dark)" srcset="./docs/screenshots/v07/route-dark.png">
-        <source media="(prefers-color-scheme: light)" srcset="./docs/screenshots/v07/route-light.png">
-        <img src="./docs/screenshots/v07/route-light.png" width="100%" alt="In-chat SkillNet routing result card">
+        <source media="(prefers-color-scheme: dark)" srcset="./docs/screenshots/v07/en/route-dark.png">
+        <source media="(prefers-color-scheme: light)" srcset="./docs/screenshots/v07/en/route-light.png">
+        <img src="./docs/screenshots/v07/en/route-light.png" width="100%" alt="In-chat SkillNet routing result card">
       </picture>
       <br><b>In-chat routing card</b><br>Matched skills, source libraries, rationales, and load states
     </td>
     <td width="42%" align="center" valign="top">
       <picture>
-        <source media="(prefers-color-scheme: dark)" srcset="./docs/screenshots/v07/quick-picker-dark.png">
-        <source media="(prefers-color-scheme: light)" srcset="./docs/screenshots/v07/quick-picker-light.png">
-        <img src="./docs/screenshots/v07/quick-picker-light.png" width="100%" alt="Cross-library quick skill picker in chat composer">
+        <source media="(prefers-color-scheme: dark)" srcset="./docs/screenshots/v07/en/quick-picker-dark.png">
+        <source media="(prefers-color-scheme: light)" srcset="./docs/screenshots/v07/en/quick-picker-light.png">
+        <img src="./docs/screenshots/v07/en/quick-picker-light.png" width="100%" alt="Cross-library quick skill picker in chat composer">
       </picture>
       <br><b>Quick skill picker</b><br>Filter across libraries and attach directly to your draft
     </td>
@@ -233,48 +239,48 @@ On first launch, SkillNet connects to your DSH personal skill folder (**My Libra
 
 ### 3. Discover, Preview & Restore Public Skills
 
-**Discover** connects to the official SkillNet catalog and browses by repository stars by default:
+Open **Discover** to browse the official SkillNet catalog. By default, repositories with the most stars appear first.
 
-- **Keyword search**: enter a skill name or term; sorts by relevance by default, or switch to stars or recent updates.
-- **Semantic search**: describe your task in natural language; retrieves up to 100 matches above a default similarity threshold of `0.70` and pages through them locally at 18 items per page (browse and keyword modes also display 18 items per page).
-- **Preview, install & restore**: click **View** to read formatted instructions, raw `SKILL.md`, bundled scripts, and existing catalog evaluations. Click **Install**, choose a target library, and select **Confirm installation**. Ordinary preview caches expire automatically after 7 days of inactivity. Uninstalled skills can be restored from **Manage → Removed skills**.
+- **Keyword search.** Enter a skill name or a search term. Results are sorted by relevance. You can also sort by stars or most recent update.
+- **Semantic search.** Describe your task to find up to 100 matches. The default similarity threshold is `0.70`. SkillNet shows 18 results per page in all three views.
+- **Preview, install, and restore.** Click **View** to read formatted instructions, raw `SKILL.md`, bundled scripts, and existing catalog evaluations. Click **Install**, choose a target library, and select **Confirm installation**. Ordinary preview caches expire automatically after 7 days of inactivity. Uninstalled skills can be restored from **Manage → Removed skills**.
 
 <div align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="./docs/screenshots/v07/discover-dark.png">
-    <source media="(prefers-color-scheme: light)" srcset="./docs/screenshots/v07/discover-light.png">
-    <img src="./docs/screenshots/v07/discover-light.png" width="100%" alt="Discover public skills from the official SkillNet catalog">
+    <source media="(prefers-color-scheme: dark)" srcset="./docs/screenshots/v07/en/discover-dark.png">
+    <source media="(prefers-color-scheme: light)" srcset="./docs/screenshots/v07/en/discover-light.png">
+    <img src="./docs/screenshots/v07/en/discover-light.png" width="100%" alt="Discover public skills from the official SkillNet catalog">
   </picture>
 </div>
 
 <div align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="./docs/screenshots/v07/package-dark.png">
-    <source media="(prefers-color-scheme: light)" srcset="./docs/screenshots/v07/package-light.png">
-    <img src="./docs/screenshots/v07/package-light.png" width="75%" alt="Preview skill instructions, bundled files, and evaluation before installation">
+    <source media="(prefers-color-scheme: dark)" srcset="./docs/screenshots/v07/en/package-dark.png">
+    <source media="(prefers-color-scheme: light)" srcset="./docs/screenshots/v07/en/package-light.png">
+    <img src="./docs/screenshots/v07/en/package-light.png" width="75%" alt="Preview skill instructions, bundled files, and evaluation before installation">
   </picture>
 </div>
 
 ### 4. Author New Skills & Quality Evaluation
 
-- **Create from real work**: open **Create** to generate structured `SKILL.md` drafts from a **Task description**, **DSH conversation**, **task log**, **document** (`Markdown` / `TXT` / `DOCX` / `PPTX` / `PDF`), or **GitHub repository**. Edit the draft directly inside the modal and reopen the same creation record later to keep refining, evaluating, or installing it. If another window has saved changes, copy your edits, reopen the draft, and merge them.
-- **Five-dimension quality evaluation**: click **Evaluate draft** (or evaluate an installed skill) or run **Batch evaluation** across an entire library. Reports grade *Safety*, *Completeness*, *Executability*, *Cost Awareness*, and *Maintainability*. During evaluation, the SDK scans for prompt injection and includes any findings in the report.
+- **Create a draft.** Open **Create** to generate structured `SKILL.md` drafts from a **Task description**, **DSH conversation**, **task log**, **document** (`Markdown` / `TXT` / `DOCX` / `PPTX` / `PDF`), or **GitHub repository**. Edit the draft directly inside the modal and reopen the same creation record later to keep refining, evaluating, or installing it. If another window has saved changes, copy your edits, reopen the draft, and merge them.
+- **Check quality.** Select **Evaluate draft**, evaluate an installed skill, or run **Batch evaluation** for an entire library. Reports grade *Safety*, *Completeness*, *Executability*, *Cost Awareness*, and *Maintainability*. During evaluation, the SDK scans for prompt injection and includes any findings in the report.
 
 <table align="center">
   <tr>
     <td width="50%" align="center" valign="top">
       <picture>
-        <source media="(prefers-color-scheme: dark)" srcset="./docs/screenshots/v07/create-dark.png">
-        <source media="(prefers-color-scheme: light)" srcset="./docs/screenshots/v07/create-light.png">
-        <img src="./docs/screenshots/v07/create-light.png" width="100%" alt="Create editable skill drafts from conversations, documents, or GitHub repos">
+        <source media="(prefers-color-scheme: dark)" srcset="./docs/screenshots/v07/en/create-dark.png">
+        <source media="(prefers-color-scheme: light)" srcset="./docs/screenshots/v07/en/create-light.png">
+        <img src="./docs/screenshots/v07/en/create-light.png" width="100%" alt="Create editable skill drafts from conversations, documents, or GitHub repos">
       </picture>
       <br><b>Create skills</b><br>Generate and edit drafts from prompts, chats, docs, or repos
     </td>
     <td width="50%" align="center" valign="top">
       <picture>
-        <source media="(prefers-color-scheme: dark)" srcset="./docs/screenshots/v07/evaluation-dark.png">
-        <source media="(prefers-color-scheme: light)" srcset="./docs/screenshots/v07/evaluation-light.png">
-        <img src="./docs/screenshots/v07/evaluation-light.png" width="100%" alt="Five-dimension quality evaluation and safety scan report">
+        <source media="(prefers-color-scheme: dark)" srcset="./docs/screenshots/v07/en/evaluation-dark.png">
+        <source media="(prefers-color-scheme: light)" srcset="./docs/screenshots/v07/en/evaluation-light.png">
+        <img src="./docs/screenshots/v07/en/evaluation-light.png" width="100%" alt="Five-dimension quality evaluation and safety scan report">
       </picture>
       <br><b>Quality &amp; safety evaluation</b><br>Five-dimension ratings with safety findings and batch mode
     </td>
@@ -283,24 +289,24 @@ On first launch, SkillNet connects to your DSH personal skill folder (**My Libra
 
 ### 5. Usage & Settings
 
-- **Usage**: inspect skill activity over the last 30 days (recommendations, loads, and chat draft additions), per-skill activity counts, graph and evaluation coverage, and inactive skills.
-- **Settings**: configure any OpenAI Embeddings-compatible service (with optional blank API key for anonymous endpoints) and test the connection inline; run network/quota checks at the top; configure GitHub tokens/mirrors and per-task custom model endpoints under **Advanced settings**. Each settings group can be saved or cancelled independently.
+- **Usage** shows how often each skill was recommended, loaded, or added to a chat draft in the last 30 days. It also shows inactive skills and which ones have been mapped or evaluated.
+- **Settings** lets you choose a language for SkillNet, connect to an OpenAI Embeddings-compatible service, and test the connection. Leave the key blank if the service allows anonymous access. Check connectivity and quota at the top. Open **Advanced settings** to configure GitHub tokens, mirrors, and custom models by task. Save or cancel changes to each group separately.
 
 <table align="center">
   <tr>
     <td width="50%" align="center" valign="top">
       <picture>
-        <source media="(prefers-color-scheme: dark)" srcset="./docs/screenshots/v07/usage-dark.png">
-        <source media="(prefers-color-scheme: light)" srcset="./docs/screenshots/v07/usage-light.png">
-        <img src="./docs/screenshots/v07/usage-light.png" width="100%" alt="30-day skill usage and coverage overview">
+        <source media="(prefers-color-scheme: dark)" srcset="./docs/screenshots/v07/en/usage-dark.png">
+        <source media="(prefers-color-scheme: light)" srcset="./docs/screenshots/v07/en/usage-light.png">
+        <img src="./docs/screenshots/v07/en/usage-light.png" width="100%" alt="30-day skill usage and coverage overview">
       </picture>
       <br><b>Usage</b><br>30-day activity, graph coverage, and inactive skill list
     </td>
     <td width="50%" align="center" valign="top">
       <picture>
-        <source media="(prefers-color-scheme: dark)" srcset="./docs/screenshots/v07/settings-dark.png">
-        <source media="(prefers-color-scheme: light)" srcset="./docs/screenshots/v07/settings-light.png">
-        <img src="./docs/screenshots/v07/settings-light.png" width="100%" alt="Embedding model, diagnostics, and advanced model endpoint settings">
+        <source media="(prefers-color-scheme: dark)" srcset="./docs/screenshots/v07/en/settings-dark.png">
+        <source media="(prefers-color-scheme: light)" srcset="./docs/screenshots/v07/en/settings-light.png">
+        <img src="./docs/screenshots/v07/en/settings-light.png" width="100%" alt="Embedding model, diagnostics, and advanced model endpoint settings">
       </picture>
       <br><b>Settings</b><br>Embedding setup, diagnostics, mirrors, and per-task endpoints
     </td>
@@ -315,10 +321,10 @@ On first launch, SkillNet connects to your DSH personal skill folder (**My Libra
 
 | Scenario | What you do or ask in DSH | Powered by |
 | :--- | :--- | :--- |
-| **Route within a library** | *"Use my reporting library to check anomalies in this CSV."* | Graph retrieval + `skillnet_route` |
+| **Route within a library** | *"Use my reporting library to check this CSV for anomalies."* | Graph retrieval + `skillnet_route` |
 | **Combine across libraries** | *"Pick skills from the reporting and charting libraries to validate data and generate plots."* | Cross-library routing (`libraryScope=combine`) |
 | **Attach a specific skill** | Click the skill picker beside the chat input and select any library skill | Cross-library quick picker |
-| **Turn a chat into a skill** | Open **Create → DSH Conversation** or ask the agent to extract a skill draft | `skillnet_create` + editable draft history |
+| **Turn a chat into a skill** | Open **Create → DSH conversation** or ask the agent to extract a skill draft | `skillnet_create` + editable draft history |
 | **Evaluate a library or review usage** | Click **Batch evaluation** or open **Usage** to find unmapped or inactive skills | `skillnet_evaluate` + 30-day usage store |
 | **Search and inspect public skills** | Switch to **Discover → Semantic**, inspect `SKILL.md` and scripts, then install | `skillnet_search` + `skillnet_inspect` |
 
@@ -379,7 +385,7 @@ The plugin runs inside the DSH host without starting a separate web server. DSH 
 | [`locale/`](locale/) | English (`en.json`) and Simplified Chinese (`zh.json`) UI and error localizations |
 | [`scripts/`](scripts/) | Client bundle builder (`build.mjs`), syntax checker (`check.mjs`), theme utilities, and showcase screenshot capture |
 | [`test/`](test/) | Node (`*.test.js`) and Python (`*_test.py`) test suites |
-| [`docs/`](docs/) | Dual-theme logos (`assets/`) and v0.7 light/dark UI screenshots (`screenshots/v07/`) |
+| [`docs/`](docs/) | Logos and light/dark screenshots in [English](docs/screenshots/v07/en/) and [Chinese](docs/screenshots/v07/) |
 
 ### Local Development & Verification
 
@@ -395,6 +401,8 @@ npm test
 python -m unittest discover -s test -p "*_test.py"
 ```
 
+On Windows, run `npm run capture:showcase` to refresh the README screenshots. The [capture script](scripts/capture-showcase.mjs) uses a local DSH desktop installation, Playwright and Chromium to capture 13 views in both languages and themes at 2× resolution. Each run uses a temporary profile with sample skills and scripted model responses.
+
 ---
 
 <span id="faq"></span>
@@ -404,7 +412,7 @@ python -m unittest discover -s test -p "*_test.py"
 - **SkillNet does not appear in the sidebar.**
   Make sure the plugin is enabled in DSH **Plugins**, then reload or restart DSH.
 - **Initial dependency setup is slow or fails.**
-  Switch to **China Mirror** in the setup wizard, check **Installation log** for proxy errors, or set `DSH_SKILLNET_PYTHON` to an existing Python environment containing `skillnet-ai[ui,graph,dsh]==0.1.5`.
+  Switch to **China mirror** in the setup wizard, check **Installation log** for proxy errors, or set `DSH_SKILLNET_PYTHON` to an existing Python environment containing `skillnet-ai[ui,graph,dsh]==0.1.5`.
 - **Discover times out or hits GitHub rate limits.**
   Click **Refresh**, try keyword search, or configure a GitHub token / download mirror under **Settings → Advanced settings**.
 - **Can I use automatic routing before building a graph?**

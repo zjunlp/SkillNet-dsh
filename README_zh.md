@@ -9,12 +9,14 @@
 
   <h1>SkillNet for DeepSeek Harness</h1>
 
+  <p><a href="./README.md" lang="en">English</a>　·　<b>简体中文</b></p>
+
   <p>
-    <b>将 SkillNet 引入 DeepSeek Harness，在桌面端完成本地技能的发现、组织、关系分析、对话调用与持续沉淀。</b>
+    <b>在 DeepSeek Harness 里找到合适的技能，看清它们如何搭配，直接在对话中使用。把这次奏效的工作流程变成下次还能用的技能。</b>
   </p>
 
   <p>
-    <a href="https://www.npmjs.com/package/skillnet-dsh/v/0.7.4"><img src="https://img.shields.io/badge/npm-0.7.4-078b6b?logo=npm&logoColor=white" alt="skillnet-dsh 0.7.4 on npm"></a>
+    <a href="https://www.npmjs.com/package/skillnet-dsh/v/0.8.0"><img src="https://img.shields.io/badge/npm-0.8.0-078b6b?logo=npm&logoColor=white" alt="skillnet-dsh 0.8.0 on npm"></a>
     <a href="https://github.com/deepseek-ai/deepseek-harness"><img src="https://img.shields.io/badge/DSH-0.2.2--rc.5-1d7660" alt="DeepSeek Harness 0.2.2-rc.5"></a>
     <a href="https://pypi.org/project/skillnet-ai/"><img src="https://img.shields.io/badge/skillnet--ai-0.1.5-223744?logo=pypi&logoColor=white" alt="skillnet-ai 0.1.5"></a>
     <a href="https://arxiv.org/abs/2603.04448"><img src="https://img.shields.io/badge/arXiv-2603.04448-b31b1b?logo=arxiv&logoColor=white" alt="arXiv 2603.04448"></a>
@@ -32,13 +34,13 @@
     <a href="#workspace">技能工作台</a> ·
     <a href="http://skillnet.openkg.cn/">SkillNet 官网</a> ·
     <a href="https://www.npmjs.com/package/skillnet-dsh">npm</a> ·
-    <a href="https://arxiv.org/abs/2603.04448">论文</a> ·
-    <a href="./README.md">English</a>
+    <a href="https://arxiv.org/abs/2603.04448">论文</a>
   </p>
 
   <p>
     <b>SkillNet for DeepSeek Harness</b>（<code>skillnet-dsh</code>）是 ZJUNLP <a href="https://github.com/zjunlp/SkillNet"><b>SkillNet</b></a> 项目家族面向 DeepSeek Harness 的桌面插件，基于 <a href="https://pypi.org/project/skillnet-ai/"><code>skillnet-ai</code></a> 与 <a href="https://arxiv.org/abs/2603.04448">SkillNet 框架</a> 构建。
   </p>
+  <p><a href="https://github.com/zjunlp/SkillNet-dsh/releases/download/v0.8.0/skillnet-dsh-demo-zh.mp4"><b>▶ 观看演示</b></a></p>
 </div>
 
 <div align="center">
@@ -82,7 +84,7 @@
 
 ## 🎯 为什么选择 SkillNet for DSH
 
-当本地只有几个 `SKILL.md` 时，直接用文件夹管理就足够清晰。随着场景增多，技能积累到几十甚至上百个以后，哪些技能已安装、彼此如何搭配、对话时该选哪一个、以及如何把文档和对话沉淀为新技能，都很难再单靠记忆维护。
+只有几个 `SKILL.md` 时，你大概还记得每个技能能做什么。等到几十上百个技能散落在不同项目里，一件简单的事也得先想一想。哪些技能已经装过？哪几个搭配起来最合适？这次对话里跑通的流程，下周能不能直接复用？
 
 - 🗂️ **多技能库管理** —— 首次进入自动连接 DSH 个人技能目录（**我的技能库**），支持按项目或领域新建独立库、关联已有文件夹，目录移动后可重新连接。
 - 🕸️ **关系图谱与源码溯源** —— 后台构建技能间的有向「可组合（`compose_with`）」与无向「相似（`similar_to`）」图谱，支持一跳/两跳视图、断点续建与行号直达 `SKILL.md` 原文（如 `L5`、`L7`）。
@@ -90,7 +92,7 @@
 - 🔎 **发现官方公开技能** —— 直连 SkillNet 官方目录，支持按星标浏览、关键词与语义检索，安装前可完整预览说明、源码、脚本和评估，卸载后亦可随时恢复。
 - ✍️ **多源技能创作与五维评估** —— 从需求描述、DSH 对话、任务记录、文档（Markdown / TXT / DOCX / PPTX / PDF）或 GitHub 仓库生成可编辑草稿，并从安全性、完整性、可执行性、成本意识与可维护性五个维度给出评级。
 - 🔌 **默认复用 DSH 模型，无需额外主模型密钥** —— 直接使用 DSH 默认模型或指定对话的模型，同时也支持按任务配置自定义 OpenAI 兼容或 DeepSeek Messages 接口。
-- 🎨 **原生桌面体验** —— 自动跟随 DSH 浅色/深色主题及中英文界面，所有凭据均安全保存在 DSH 凭据服务中。
+- 🎨 **原生桌面体验** —— 默认跟随 DSH 的主题和语言，也可在 **设置** 中单独选择插件语言。凭据由 DSH 凭据服务保管。
 
 <h5 align="center">⭐ 如果 SkillNet for DeepSeek Harness 对你有帮助，欢迎点一颗 Star 支持我们。</h5>
 
@@ -116,6 +118,10 @@
 1. 在 DeepSeek Harness 中打开 **插件 → 添加插件**，输入 `skillnet-dsh`（或本地构建后目录的绝对路径）。
 2. 点击 **立即启用**，随后从左侧栏进入 **SkillNet**。
 3. 首次打开时，SkillNet 会检测 Python 并尝试加载 SDK 及所需组件。初始化向导显示 **开始安装** 时，选择下载源并点击该按钮。若提示缺少 Python，请安装 Python 3.10 或更高版本，再点击 **重新检测**。
+
+**切换插件语言。** 打开 **SkillNet → 设置 → 插件语言**，可选 **跟随 DSH**（默认）、**中文** 或 **英文**。例如，想保留中文 DSH、只让插件显示英文，点 **英文** 即可。切回中文时，点 **Settings → Plugin language → Chinese**。选择立即生效，重启后保留。
+
+新任务使用启动时的语言。正在运行的任务不受影响，已有结果、技能文件和草稿保留原文。如需用新语言生成图谱说明，请点击 **更新图谱**。
 
 **更新已安装的插件。** 通过包名安装的用户，可在 SkillNet 的 **设置 → 插件版本** 中点击 **检查更新**。出现兼容版本后点击 **立即更新**，完成后退出并重新打开 DSH。通过本地目录安装的用户，请更新该目录中的插件文件，再重启 DSH。
 
@@ -164,7 +170,7 @@ npm pack
 | **我的技能库** | 管理个人库、独立库与外部关联目录；查看 `SKILL.md`；构建与浏览技能关系图；执行单条或批量质量评估；查看近 30 天使用情况。 |
 | **发现** | 从 SkillNet 官方目录按星标浏览，或通过关键词/语义检索公开技能；安装前预览说明、源码与评估；将技能安装到任意库或恢复已移除技能。 |
 | **创建** | 从需求描述、DSH 对话、任务记录、文档或 GitHub 仓库生成可编辑的 `SKILL.md` 草稿，并在同一条创建记录中持续编辑、评估与安装。 |
-| **设置** | 配置向量模型并测试连接、检查网络与配额、配置 GitHub 镜像/令牌，以及按任务分组配置自定义模型接口。 |
+| **设置** | 选择插件语言、配置向量模型并测试连接、检查网络与配额、配置 GitHub 镜像/令牌，以及按任务分组配置自定义模型接口。 |
 | **对话集成** | 对话中自动触发单库/跨库技能路由（`skillnet_route`）并展示折叠卡片；在输入框旁跨库快捷选技并附加到草稿。 |
 
 ### 1. 组织本地技能与构建关系图
@@ -379,7 +385,7 @@ DeepSeek Harness 宿主（Cordis 运行时）
 | [`locale/`](locale/) | 英文（`en.json`）与简体中文（`zh.json`）界面及错误文案 |
 | [`scripts/`](scripts/) | 前端构建脚本（`build.mjs`）、语法检查（`check.mjs`）、主题脚本与展示截图脚本 |
 | [`test/`](test/) | Node（`*.test.js`）与 Python（`*_test.py`）自动化测试 |
-| [`docs/`](docs/) | 深浅主题 Logo（`assets/`）与 v0.7 深浅双主题界面截图（`screenshots/v07/`） |
+| [`docs/`](docs/) | 项目标志与[中文](docs/screenshots/v07/)、[英文](docs/screenshots/v07/en/)深浅主题截图 |
 
 ### 本地开发与验证
 
@@ -394,6 +400,8 @@ npm run check
 npm test
 python -m unittest discover -s test -p "*_test.py"
 ```
+
+在 Windows 上运行 `npm run capture:showcase` 可更新 README 配图。[截图脚本](scripts/capture-showcase.mjs) 通过本机 DSH 桌面端、Playwright 和 Chromium，以 2 倍分辨率拍摄 13 个场景的中英文界面与深浅主题。脚本使用独立的临时环境、示例技能与预设的模型回复。
 
 ---
 

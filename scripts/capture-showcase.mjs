@@ -7,54 +7,33 @@ import { homedir } from 'node:os';
 import { basename, dirname, join, resolve } from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { captureReadme, publishReadme, switchLanguage } from './showcase-scenes.mjs';
 import { createTaskStore } from '../src/task-store.js';
 
 const script = fileURLToPath(import.meta.url);
 const root = resolve(dirname(script), '..');
 const review = join(root, '.dev/v07-review');
 if (process.argv.includes('--showcase')) {
-  const archive = join(review, 'showcase');
-  for (const args of [['--wave=1'], ['--wave=2'], ['--wave=3'], ['--wave=4', '--runtime-missing']]) {
+  await publishReadme(root, async args => {
     await new Promise((done, reject) => {
-      const child = spawn(process.execPath, [script, '--archive', ...args], { cwd: root, stdio: 'inherit', windowsHide: true });
+      const child = spawn(process.execPath, [script, ...args], { cwd: root, stdio: 'inherit', windowsHide: true });
       child.once('error', reject);
-      child.once('exit', code => code === 0 ? done() : reject(new Error(`Showcase run (${args.join(' ')}) failed (${code}).`)));
+      child.once('exit', code => code === 0 ? done() : reject(new Error('Showcase run ' + args.join(' ') + ' failed: ' + code)));
     });
-  }
-  const publicFiles = join(root, 'docs/screenshots/v07');
-  await rm(publicFiles, { recursive: true, force: true });
-  await mkdir(publicFiles, { recursive: true });
-  const views = [
-    [2, 'm5-graph', 'library', ['light', 'dark']],
-    [2, 'm5-relation', 'relation', ['light', 'dark']],
-    [2, 'v07-build-monitor', 'build-monitor', ['light', 'dark']],
-    [2, 'v07-build-history', 'build-history', ['light', 'dark']],
-    [2, 'm7-discover', 'discover', ['light', 'dark']],
-    [2, 'm7-markdown', 'package', ['light', 'dark']],
-    [3, 'm8-loaded', 'route', ['light', 'dark']],
-    [3, 'm10-local', 'quick-picker', ['light', 'dark']],
-    [3, 'm11-usage', 'usage', ['light', 'dark']],
-    [1, 'm3-create', 'create', ['light', 'dark']],
-    [1, 'm3-evaluation', 'evaluation', ['light', 'dark']],
-    [1, 'm4-settings', 'settings', ['light', 'dark']],
-    [4, 'm13-setup', 'setup', ['light', 'dark']],
-  ];
-  let saved = 0;
-  for (const [wave, view, name, selectedVariants] of views) {
-    for (const variant of selectedVariants) {
-      await copyFile(join(archive, `wave-${wave}`, `${view}-${variant}.png`), join(publicFiles, `${name}-${variant}.png`));
-      saved++;
-    }
-  }
-  console.log(`Saved ${saved} high-DPI showcase screenshots.`);
+  });
   process.exit(0);
 }
-const wave = Number(process.argv.find(arg => arg.startsWith('--wave='))?.split('=')[1] || 1);
+// --readme=en or --readme=zh stages one set for inspection without changing docs/.
+const language = process.argv.find(arg => arg.startsWith('--readme='))?.split('=')[1];
+assert.ok(!language || ['en', 'zh'].includes(language));
+const sample = (zh, en) => language === 'en' ? en : zh;
+const wave = Number(process.argv.find(arg => arg.startsWith('--wave='))?.split('=')[1] || (language ? 3 : 1));
 assert.ok([1, 2, 3, 4].includes(wave));
 const runtimeMissing = wave === 4 && process.argv.includes('--runtime-missing');
+if (language) assert.ok(wave === 3 || runtimeMissing, 'Use the default sample library or --wave=4 --runtime-missing.');
 const embeddingReview = process.argv.includes('--embedding-setup');
 const legacyGraph = embeddingReview && process.argv.includes('--legacy-graph');
-const output = embeddingReview ? join(root, '.dev/embedding-review', legacyGraph ? 'legacy' : 'fresh')
+const output = language ? join(review, 'showcase', language) : embeddingReview ? join(root, '.dev/embedding-review', legacyGraph ? 'legacy' : 'fresh')
   : join(review, ...(process.argv.includes('--archive') ? ['showcase'] : []), `wave-${wave}`);
 const profileRoot = join(review, 'profiles');
 await mkdir(profileRoot, { recursive: true });
@@ -74,7 +53,7 @@ const singleFlag = process.argv.find(arg => arg.startsWith('--disable='))?.split
 assert.ok(!singleFlag || moduleFlags.includes(singleFlag), `Feature does not belong to Wave ${wave}`);
 const disabledFlags = singleFlag ? [singleFlag] : process.argv.includes('--disabled') ? moduleFlags : [];
 const off = flag => disabledFlags.includes(flag);
-const reportName = singleFlag ? `${singleFlag}-off` : disabledFlags.length ? 'disabled' : 'enabled';
+const reportName = language ? 'capture' : singleFlag ? `${singleFlag}-off` : disabledFlags.length ? 'disabled' : 'enabled';
 const captures = [];
 const failures = [];
 const failedResponses = [];
@@ -83,9 +62,12 @@ const hostNotes = [];
 const originURL = 'https://github.com/example/reports/tree/main/weekly-notes';
 const installed = { id: 'fixture-installed', name: 'weekly-notes', scope: 'user', state: 'installed', exists: true, url: originURL,
   path: 'D:/example/skills/weekly-notes', installedAt: '2026-11-15T00:00:00Z' };
-const oldSource = '---\nname: weekly-notes\ndescription: 整理每周记录。\n---\n# 周报汇总\n\n1. 核对输入和日期。\n2. 将日报逐条合并。\n3. 输出周报初稿。';
+const oldSource = sample(
+  '---\nname: weekly-notes\ndescription: 整理每周记录。\n---\n# 周报汇总\n\n1. 核对输入和日期。\n2. 将日报逐条合并。\n3. 输出周报初稿。',
+  '---\nname: weekly-notes\ndescription: Organize weekly updates.\n---\n# Weekly summary\n\n1. Check the source files and dates.\n2. Group daily updates by team.\n3. Draft the weekly report.',
+);
 
-const draftSkillName = wave >= 3 ? 'weekly-draft' : 'weekly-notes';
+const draftSkillName = wave >= 3 && !language ? 'weekly-draft' : 'weekly-notes';
 const routeFixture = { id: 'fixture-matching', status: 'completed', action: 'route', query: '检查并整理周报。', result: {
   skills: [{ skill_id: 'report-check', name: 'report-check', reason: '检查报表字段。' }, { skill_id: 'weekly-notes', name: 'weekly-notes', reason: '整理周报。' }],
 } };
@@ -98,13 +80,22 @@ const setupDownload = 'Downloading deepseek_harness_runtime_bin-0.2.3a3-py3-none
 let setupStatus;
 let setupPolls = 0;
 let setupAttempts = 0;
-const discovered = Array.from({ length: 7 }, (_, index) => {
+const descriptions = [
+  sample('按部门整理周报，列出需要复核的记录。', 'Summarize weekly updates by team and flag items for review.'),
+  sample('合并每周记录，生成月度报告。', 'Combine weekly updates into a monthly report.'),
+  sample('检查季度报表中的缺失值和异常波动。', 'Check quarterly reports for missing values and unusual changes.'),
+  sample('按日期和部门建立报表索引。', 'Index reports by date and department.'),
+  sample('将分析图表导出为 SVG 文件。', 'Export charts as SVG files.'),
+  sample('核对 CSV 文件的表头、日期和行数。', 'Check CSV headers, dates and row counts.'),
+  sample('根据研究笔记起草论文提纲。', 'Turn research notes into a paper outline.'),
+];
+const discovered = Array.from({ length: language ? 6 : 7 }, (_, index) => {
   const repos = ['reports', 'reports', 'reports', 'reports', 'figures', 'analysis', 'documents'];
   const names = ['weekly-notes', 'monthly-notes', 'quarterly-notes', 'report-index', 'vector-figures', 'csv-review', 'paper-outline'];
   const url = `https://github.com/example/${repos[index]}/tree/main/${names[index]}`;
   return { skill_url: url, skill_name: names[index], repo_name: `example/${repos[index]}`, category: index > 3 ? 'Research' : 'Productivity',
-    stars: index > 3 ? 1200 : 372974, skill_description: ['整理周报与待复核记录。', '汇总月度数据。', '检查季度报表。'][index % 3],
-    evaluation: { safety: { level: 'Good', reason: '步骤和输入清晰。' }, completeness: { level: 'Average', reason: '缺少示例。' }, maintainability: { level: 'Poor', reason: '依赖约束未记录。' } } };
+    stars: index > 3 ? 1200 : 372974, skill_description: descriptions[index],
+    evaluation: { safety: { level: 'Good', reason: sample('步骤和输入清晰。', 'The steps and inputs are clear.') }, completeness: { level: 'Average', reason: sample('缺少示例。', 'Examples are missing.') }, maintainability: { level: 'Poor', reason: sample('依赖约束未记录。', 'Dependency versions are missing.') } } };
 });
 
 async function save(file, value) {
@@ -161,7 +152,7 @@ async function seed() {
   await save(join(profile, 'cordis.patch.yml'), `- id: agent-default-model
   config:
     provider: skillnet-review
-    model: 示例模型
+    model: ${sample('示例模型', 'Demo model')}
 - insert:
     - id: skillnet-review-model
       name: ${JSON.stringify(seedPath.replaceAll('\\', '/'))}
@@ -170,53 +161,57 @@ async function seed() {
   if (disabledFlags.length) await save(join(home, 'skillnet/settings.json'), JSON.stringify({ features: Object.fromEntries(disabledFlags.map(flag => [flag, false])) }));
   const name = 'report-check';
   const description = wave === 1 ? '检查报表字段、行数和异常值。'.repeat(44)
-    : '检查原始报表的字段、行数和日期范围，将异常记录保留在单独的复核清单中。适合在生成周报或汇总分部门数据前使用。';
-  const source = `---\nname: ${name}\ndescription: ${description}\n---\n# 核对报表\n\n先准备原始报表。\n\n输出需要复核的记录。\n` + (wave === 1 ? '复核输入和产出。\n'.repeat(510) : '');
+    : sample('检查原始报表的字段、行数和日期范围，将异常记录保留在单独的复核清单中。适合在生成周报或汇总分部门数据前使用。', 'Check columns, row counts and dates before compiling a weekly report. Flag unusual entries for review.');
+  const source = ['---', 'name: ' + name, 'description: ' + description, '---',
+    sample('# 核对报表', '# Check the source report'), '', sample('先准备原始报表。', 'Start with the raw report.'), '',
+    sample('输出需要复核的记录。', 'List the rows that need review.'), ''].join('\n') + (wave === 1 ? '复核输入和产出。\n'.repeat(510) : '');
   const local = join(home, 'skills', name, 'SKILL.md');
   await save(local, source);
   const snapshot = join(home, 'skills/.skillnet/snapshot-demo');
   const field = (text, line) => ({ text, evidence: [{ line }] });
-  const profileFields = { capability: field('核对报表字段和异常值。', 5), when_to_use: [], inputs: [], outputs: [], tools: [], constraints: [],
-    scenarios: [{ name: '归档周报', before: [field('已准备原始报表', 7)], after: [field('待复核记录', 9)] }] };
+  const profileFields = { capability: field(sample('核对报表字段和异常值。', 'Find missing fields and outliers.'), 5), when_to_use: [], inputs: [], outputs: [], tools: [], constraints: [],
+    scenarios: [{ name: sample('归档周报', 'Prepare a weekly report'), before: [field(sample('已准备原始报表', 'Raw report'), 7)], after: [field(sample('待复核记录', 'Flagged rows'), 9)] }] };
   const skills = [
     { skill_id: name, name, source, path: local, content_hash: 'fixture', profile: profileFields },
   ];
   const relations = [];
   if (wave >= 2) {
     for (const [id, display, description] of [
-      ['weekly-notes', 'weekly-notes', '按主题整理各部门周报并生成分析摘要。'],
-      ['summary-tables', 'summary-tables', '汇总多表指标并输出结构化对比明细。'],
-      ['source-review', 'source-review', '交叉核对原始数据与复核记录。'],
-      ['chart-export', 'chart-export', '将核对后的报表数据绘制为矢量图表。'],
-      ['csv-cleaner', 'csv-cleaner', '清洗缺失值、编码和日期格式，准备规范 CSV。'],
-      ['anomaly-audit', 'anomaly-audit', '检查字段异常波动并输出审计条目。'],
-      ['pdf-brief', 'pdf-brief', '将分析摘要与图表排版为 PDF 简报。'],
-      ['slide-deck', 'slide-deck', '把阶段性汇总整理为汇报幻灯片。'],
-      ['paper-outline', 'paper-outline', '准备文章纲要。'],
+      ['weekly-notes', 'weekly-notes', sample('按主题整理各部门周报并生成分析摘要。', 'Summarize weekly updates by team.')],
+      ['summary-tables', 'summary-tables', sample('汇总多表指标并输出结构化对比明细。', 'Compare metrics across spreadsheets.')],
+      ['source-review', 'source-review', sample('交叉核对原始数据与复核记录。', 'Check flagged rows against the source.')],
+      ['chart-export', 'chart-export', sample('将核对后的报表数据绘制为矢量图表。', 'Plot verified data as vector charts.')],
+      ['csv-cleaner', 'csv-cleaner', sample('清洗缺失值、编码和日期格式，准备规范 CSV。', 'Clean up missing values, date formats and CSV encoding.')],
+      ['anomaly-audit', 'anomaly-audit', sample('检查字段异常波动并输出审计条目。', 'Identify anomalies and log the findings.')],
+      ['pdf-brief', 'pdf-brief', sample('将分析摘要与图表排版为 PDF 简报。', 'Export a summary and charts to PDF.')],
+      ['slide-deck', 'slide-deck', sample('把阶段性汇总整理为汇报幻灯片。', 'Turn a project summary into slides.')],
+      ['paper-outline', 'paper-outline', sample('准备文章纲要。', 'Outline a paper.')],
     ]) {
-      const text = `---\nname: ${id}\ndescription: ${description}\n---\n# ${description}\n\n检查输入格式与必要字段。\n\n输出标准化的中间结果供下游复用。\n`;
+      const text = ['---', 'name: ' + id, 'description: ' + description, '---', '# ' + description, '',
+        sample('检查输入格式与必要字段。', 'Check required columns and input formats.'), '',
+        sample('输出标准化的中间结果供下游复用。', 'Save the results in a consistent format.'), ''].join('\n');
       const file = join(home, 'skills', id, 'SKILL.md');
       await save(file, text);
       skills.push({ skill_id: id, name: display, source: text, path: file, content_hash: 'fixture',
         profile: { ...profileFields, scenarios: [], capability: field(description, 5) } });
     }
-    const edge = (source, target, type, scenario, explanation = '按相同输入格式串联检查与整理。', conditions = []) => ({ source, target, type,
+    const edge = (source, target, type, scenario, explanation = sample('按相同输入格式串联检查与整理。', 'Use the same column names for validation and reporting.'), conditions = []) => ({ source, target, type,
       contexts: [{ scenario, explanation, conditions, source_evidence: [{ line: 5 }, { line: 7 }], target_evidence: [{ line: 5 }, { line: 7 }] }] });
     relations.push(
-      edge('report-check', 'weekly-notes', 'compose_with', '整理周报与复核摘要',
-        '先由 report-check 校对原始报表字段与异常值，再交由 weekly-notes 按部门合并成周报摘要与待复核清单。',
-        ['原始报表需包含日期与部门字段', '异常记录以独立清单传递给下游汇总']),
-      edge('report-check', 'summary-tables', 'compose_with', '输出分部门汇总表'),
-      edge('summary-tables', 'report-check', 'compose_with', '回溯核对汇总异常'),
-      edge('report-check', 'source-review', 'similar_to', '数据字段与口径复核'),
-      edge('report-check', 'chart-export', 'compose_with', '核对后绘制矢量图表'),
-      edge('csv-cleaner', 'report-check', 'compose_with', '清洗后进入报表校验'),
-      edge('report-check', 'anomaly-audit', 'similar_to', '异常字段与波动审计'),
-      edge('report-check', 'anomaly-audit', 'compose_with', '移交异常清单复审'),
-      edge('report-check', 'pdf-brief', 'compose_with', '生成定期 PDF 简报'),
-      edge('report-check', 'slide-deck', 'compose_with', '整理周会汇报幻灯片'),
-      edge('weekly-notes', 'source-review', 'similar_to', '复核周报'),
-      edge('summary-tables', 'chart-export', 'compose_with', '汇总表转图表'),
+      edge('report-check', 'weekly-notes', 'compose_with', sample('整理周报与复核摘要', 'Prepare the weekly summary'),
+        sample('先由 report-check 校对原始报表字段与异常值，再交由 weekly-notes 按部门合并成周报摘要与待复核清单。', 'Use report-check to flag missing fields and outliers. Pass the results to weekly-notes to summarize progress by team and list issues for review.'),
+        [sample('原始报表需包含日期与部门字段', 'Include a date and team in each row.'), sample('异常记录以独立清单传递给下游汇总', 'Keep flagged rows in a separate list.')]),
+      edge('report-check', 'summary-tables', 'compose_with', sample('输出分部门汇总表', 'Summarize by team')),
+      edge('summary-tables', 'report-check', 'compose_with', sample('回溯核对汇总异常', 'Review discrepancies')),
+      edge('report-check', 'source-review', 'similar_to', sample('数据字段与口径复核', 'Verify fields and units')),
+      edge('report-check', 'chart-export', 'compose_with', sample('核对后绘制矢量图表', 'Plot verified data')),
+      edge('csv-cleaner', 'report-check', 'compose_with', sample('清洗后进入报表校验', 'Validate clean data')),
+      edge('report-check', 'anomaly-audit', 'similar_to', sample('异常字段与波动审计', 'Check for outliers')),
+      edge('report-check', 'anomaly-audit', 'compose_with', sample('移交异常清单复审', 'Review flagged records')),
+      edge('report-check', 'pdf-brief', 'compose_with', sample('生成定期 PDF 简报', 'Generate a PDF brief')),
+      edge('report-check', 'slide-deck', 'compose_with', sample('整理周会汇报幻灯片', 'Prepare weekly slides')),
+      edge('weekly-notes', 'source-review', 'similar_to', sample('复核周报', 'Review weekly reports')),
+      edge('summary-tables', 'chart-export', 'compose_with', sample('汇总表转图表', 'Plot summary tables')),
     );
   }
   if (!embeddingReview || legacyGraph) {
@@ -227,17 +222,23 @@ async function seed() {
     sourcePath: join(home, 'skills'), status: 'failed', startedAt: '2026-11-29T09:00:00Z', error: '向量模型认证失败 (401)。' });
   if (wave >= 3) {
     const sourcePath = join(home, 'independent-skills');
-    await save(join(sourcePath, 'monthly-notes/SKILL.md'), '---\nname: monthly-notes\ndescription: 按主题汇总月报。\n---\n# 月报\n\n逐个核对每周报告。\n');
+    await save(join(sourcePath, 'monthly-notes/SKILL.md'), sample(
+      '---\nname: monthly-notes\ndescription: 按主题汇总月报。\n---\n# 月报\n\n逐个核对每周报告。\n',
+      '---\nname: monthly-notes\ndescription: Summarize monthly reports.\n---\n# Monthly report\n\nCheck each weekly report.\n',
+    ));
     const personal = { id: '00000000-0000-4000-8000-000000000001', name: '我的技能库', sourcePath: join(home, 'skills'), indexPath: join(home, 'skills/.skillnet') };
-    const independent = { id: '00000000-0000-4000-8000-000000000002', name: '工作流示例', sourcePath, indexPath: join(sourcePath, '.skillnet') };
+    const independent = { id: '00000000-0000-4000-8000-000000000002', name: sample('工作流示例', 'Workflows'), sourcePath, indexPath: join(sourcePath, '.skillnet') };
     await save(join(home, 'skillnet/workspace.json'), JSON.stringify({ libraries: [personal, independent], lastPath: personal.sourcePath }));
   }
   const draft = join(home, 'skillnet/artifacts/skillnet-create-0000000000000001/drafts', draftSkillName);
-  const draftSource = `---\nname: ${draftSkillName}\ndescription: 将每周记录整理成报告。\n---\n# 周报\n\n汇总本周记录。\u200b\n\n- 核对报表\n- 保留复核项\n`;
+  const draftDescription = sample('将每周记录整理成报告。', 'Turn weekly notes into a report.');
+  const draftSource = ['---', 'name: ' + draftSkillName, 'description: ' + draftDescription, '---',
+    sample('# 周报', '# Weekly report'), '', sample('汇总本周记录。', 'Summarize the weekly updates.') + '\u200b', '',
+    sample('- 核对报表', '- Check each report'), sample('- 保留复核项', '- Flag issues for review'), ''].join('\n');
   await save(join(draft, 'SKILL.md'), draftSource);
   await save(join(draft, 'scripts/check.py'), '# Static scanner fixture. This file is never run.\nimport os\nos.getenv("API_KEY")\n');
   await createTaskStore(join(home, 'skillnet')).write({ id: 'skillnet-create-0000000000000001', action: 'create', status: 'completed',
-    startedAt: '2026-11-29T09:00:00Z', result: { drafts: [{ name: draftSkillName, path: draft, metadata: { description: '将每周记录整理成报告。' }, validation: { valid: true }, source: draftSource }] } });
+    startedAt: '2026-11-29T09:00:00Z', result: { drafts: [{ name: draftSkillName, path: draft, metadata: { description: draftDescription }, validation: { valid: true }, source: draftSource }] } });
   if (wave === 3) {
     const ts = new Date().toISOString();
     const records = ['report-check', 'report-check', 'report-check', 'report-check', 'report-check', 'weekly-notes', 'weekly-notes', 'weekly-notes', 'chart-export', 'chart-export', 'csv-cleaner'].map(skillId =>
@@ -248,7 +249,7 @@ async function seed() {
 async function startHost() {
   child = spawn(join(installation, 'DeepSeek Harness.exe'), ['--expose-internals',
     join(runtime, 'node_modules/@deepseek-ai/dsh-desktop-host/lib/index.js'), runtime, profile, join(installation, 'resources/runtime/primary-runtime')], {
-    cwd: root, env: { ...env, ELECTRON_RUN_AS_NODE: '1', DSH_HOME: home, SKILLNET_CONFIG: join(home, 'skillnet-sdk-settings.json') }, windowsHide: true, stdio: ['ignore', 'pipe', 'pipe', 'ipc'],
+    cwd: root, env: { ...env, SKILLNET_SHOWCASE_LANGUAGE: language, ELECTRON_RUN_AS_NODE: '1', DSH_HOME: home, SKILLNET_CONFIG: join(home, 'skillnet-sdk-settings.json') }, windowsHide: true, stdio: ['ignore', 'pipe', 'pipe', 'ipc'],
   });
   child.stdout.resume();
   child.stderr.on('data', chunk => {
@@ -367,7 +368,12 @@ try {
       name: 'weekly-notes', source: oldSource, files: ['SKILL.md'],
       validation: { valid: true, errors: [], warnings: [] }, url: originURL,
     } } });
-    if (wave === 2 && action === 'library') return route.fulfill({ json: { ok: true, data: { installed: [installed], catalog: [], complete: true, warnings: [] } } });
+    if (language && action === 'inspect') return route.fulfill({ json: { ok: true, data: {
+      name: installed.name, source: oldSource, files: ['SKILL.md', 'scripts/review.py'],
+      validation: { valid: true, errors: [], warnings: [] }, previewId: 'readme-preview', catalog: discovered[0], url: originURL,
+    } } });
+    if (language && action === 'preview-touch') return route.fulfill({ json: { ok: true, data: {} } });
+    if ((wave === 2 || language) && action === 'library') return route.fulfill({ json: { ok: true, data: { installed: language ? [] : [installed], catalog: [], complete: true, warnings: [] } } });
     if (wave === 2 && action === 'installed') return route.fulfill({ json: { ok: true, data: {
       name: installed.name, source: oldSource, files: ['SKILL.md', 'scripts/review.py'], validation: { valid: true, errors: [], warnings: [] },
       catalog: discovered[0], installationId: installed.id, record: installed, url: originURL,
@@ -394,7 +400,7 @@ try {
     if ((wave === 3 || embeddingReview) && action === 'task' && route.request().postDataJSON().id === routeFixture.id) {
       return route.fulfill({ json: { ok: true, data: routeFixture } });
     }
-    if (wave === 2 && showcaseBuildMode && action === 'tasks' && route.request().postDataJSON()?.action === 'analyze') {
+    if ((wave === 2 || language) && showcaseBuildMode && action === 'tasks' && route.request().postDataJSON()?.action === 'analyze') {
       const historyItems = [
         {
           id: 'showcase-build-cancelled',
@@ -469,7 +475,7 @@ try {
       };
       return route.fulfill({ json: { ok: true, data: { items: showcaseBuildMode === 'running' ? [runningItem, ...historyItems] : historyItems } } });
     }
-    if (wave === 2 && showcaseBuildMode && action === 'task') {
+    if ((wave === 2 || language) && showcaseBuildMode && action === 'task') {
       const id = route.request().postDataJSON()?.id;
       if (id === 'showcase-build-cancelled') {
         return route.fulfill({ json: { ok: true, data: {
@@ -495,11 +501,14 @@ try {
     }
     if (action === 'task' && route.request().postDataJSON().id === 'fixture-assessment') return route.fulfill({ json: { ok: true, data: {
       id: 'fixture-assessment', status: 'completed', result: {
-        ...Object.fromEntries(['safety', 'completeness', 'executability', 'cost_awareness', 'maintainability']
-          .map(key => [key, { level: 'Good', reason: '示例评估结果。' }])),
+        safety: { level: 'Average', reason: sample('检查脚本会读取环境变量。', 'The script reads an environment variable.') },
+        completeness: { level: 'Good', reason: sample('已说明输入和预期产出。', 'Inputs and outputs are clear.') },
+        executability: { level: 'Good', reason: sample('包含可执行的核对步骤。', 'The review steps are actionable.') },
+        cost_awareness: { level: 'Good', reason: sample('可在本地处理报表。', 'The report is processed locally.') },
+        maintainability: { level: 'Average', reason: sample('建议补充示例报表。', 'Include a sample report.') },
         prompt_injection_scan: { count: 2, findings: [
-          { file: 'SKILL.md', line: 7, rule_id: 'SN-INJ-010', message_zh: '包含不可见控制字符' },
-          { file: 'scripts/check.py', line: 3, rule_id: 'SN-INJ-007', message_zh: '脚本读取可能含凭据的内容' },
+          { file: 'SKILL.md', line: 7, rule_id: 'SN-INJ-010', message: 'Invisible control character', message_zh: '包含不可见控制字符' },
+          { file: 'scripts/check.py', line: 3, rule_id: 'SN-INJ-007', message: 'The script may read credentials.', message_zh: '脚本读取可能含凭据的内容' },
         ] },
       },
     } } });
@@ -541,7 +550,13 @@ try {
     await page.setViewportSize({ width: 1536, height: 1050 });
   }
   const inspect = panel.locator('.inspector-content');
-  if (embeddingReview) {
+  if (language) {
+    if (!runtimeMissing) await panel.locator('.skill-row').first().waitFor();
+    await switchLanguage(page, language);
+    await captureReadme({ page, panel, nav, language, runtimeMissing, output, captures,
+      setBuildMode: mode => { showcaseBuildMode = mode; }, setStage: name => { stage = name; } });
+    assert.deepEqual(failures, []);
+  } else if (embeddingReview) {
     stage = 'first open';
     await panel.locator('.skill-row').filter({ hasText: 'report-check' }).click();
     const setup = panel.locator('.dsh-embedding-dialog');

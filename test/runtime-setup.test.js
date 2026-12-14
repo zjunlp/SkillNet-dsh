@@ -92,7 +92,7 @@ test('Python 3.9 requires a new interpreter unless uv can provide it', async t =
   }
 });
 
-test('M13 returns useful status without the SDK and installs, verifies and reopens the local runtime', async t => {
+test('returns useful status without the SDK and installs, verifies and reopens the local runtime', async t => {
   const f = await fixture(t, { uv: true });
   const initial = await f.setup.status();
   assert.equal(initial.ready, false);
@@ -115,7 +115,7 @@ test('M13 returns useful status without the SDK and installs, verifies and reope
   });
 });
 
-test('M13 cancellation stops pip, cleans a newly created environment and permits retry', async t => {
+test('cancellation stops pip, cleans a newly created environment and permits retry', async t => {
   const f = await fixture(t);
   await mkdir(join(f.dshHome, 'skillnet'), { recursive: true });
   await writeFile(join(f.dshHome, 'skillnet', 'library-marker'), 'user data');
@@ -187,7 +187,7 @@ test('a healthy legacy runtime stays usable, then migrates its installed librari
   assert.equal(await createRuntimeSetup(subprocess, config, { root: join(root, 'new-version') }).resolvePython(), persistent);
 });
 
-test('M13 falls back across mirrors when the primary index fails and surfaces sanitized errors', async t => {
+test('falls back across mirrors when the primary index fails and surfaces sanitized errors', async t => {
   const root = await mkdtemp(join(tmpdir(), 'skillnet-setup-fallback-'));
   t.after(() => rm(root, { recursive: true, force: true }));
   const seenUrls = [];

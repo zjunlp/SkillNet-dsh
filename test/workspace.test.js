@@ -131,7 +131,7 @@ test('moving a library leaves other skills available and reconnects the original
   }
 });
 
-test('M2 validates a registered package only when enabled without reading model settings', async t => {
+test('validates a registered package only when enabled without reading model settings', async t => {
   const f = await evaluationFixture(t, undefined, ['fixture']);
   const args = { libraryId: f.item.id, skillId: 'fixture' };
   f.requests.length = 0;
@@ -186,7 +186,7 @@ test('creation history reopens the saved draft for editing, evaluation and insta
   assert.equal(await readFile(join(path, 'SKILL.md'), 'utf8'), a.source);
 });
 
-test('M3 evaluates staging without a library and validates the GitHub file limit', async t => {
+test('evaluates staging without a library and validates the GitHub file limit', async t => {
   const f = await evaluationFixture(t, undefined, ['fixture']);
   const library = createLibrary(async request => {
     assert.equal(request.action, 'check');
@@ -230,7 +230,7 @@ test('M3 evaluates staging without a library and validates the GitHub file limit
   assert.equal(inputs.at(-1).max_files, undefined);
 });
 
-test('M4 diagnostics default to free checks and resolve only credentials required for explicitly requested checks', async t => {
+test('diagnostics default to free checks and resolve only credentials required for explicitly requested checks', async t => {
   const f = await fixture(t);
   const seen = [];
   f.ctx.credentials.resolve = name => { seen.push(name); return undefined; };
@@ -247,7 +247,7 @@ test('M4 diagnostics default to free checks and resolve only credentials require
   assert.equal(f.requests.length, 2);
 });
 
-test('M8 stages only a resolved skill in a connected independent library and respects the flag', async t => {
+test('stages only a resolved skill in a connected independent library and respects the flag', async t => {
   const f = await fixture(t, undefined, []);
   const source = join(f.home, 'independent');
   const path = join(source, 'fixture', 'SKILL.md');
@@ -263,7 +263,7 @@ test('M8 stages only a resolved skill in a connected independent library and res
   assert.equal(await workspace.previewLocal(args), null);
 });
 
-test('M9 preserves order across native and direct skills and blocks a user-disabled source', async t => {
+test('preserves order across native and direct skills and blocks a user-disabled source', async t => {
   const f = await evaluationFixture(t, { agentFor: async id => ({ id }) }, ['first', 'second']);
   f.ctx.workingDirectory = { ensure: async () => f.home };
   const args = { libraryId: f.item.id, skillIds: ['second', 'first'], sessionId: 'session', scenario: '按顺序核对' };
@@ -288,7 +288,7 @@ test('M9 preserves order across native and direct skills and blocks a user-disab
   assert.equal(await f.workspace.composeDraft(args), null);
 });
 
-test('M10 quick skills expose only summary fields and matching requires confirmation', async t => {
+test('quick skills expose only summary fields and matching requires confirmation', async t => {
   const f = await evaluationFixture(t, undefined, ['fixture']);
   const signal = new AbortController().signal;
   const [candidate] = await f.workspace.quickSkills({}, signal);
@@ -300,7 +300,7 @@ test('M10 quick skills expose only summary fields and matching requires confirma
   assert.equal(await f.workspace.quickMatch({ query: 'fixture', confirmed: true }, signal), null);
 });
 
-test('M11 shows linked skill usage and neither writes nor loads usage data when disabled', async t => {
+test('shows linked skill usage and neither writes nor loads usage data when disabled', async t => {
   const f = await evaluationFixture(t, undefined, ['fixture']);
   assert.equal((await f.workspace.usageSummary({ libraryId: f.item.id })).recorded, false);
   await f.workspace.recordDraft({ skills: [{ libraryId: f.item.id, skillId: 'fixture' }] });
@@ -313,7 +313,7 @@ test('M11 shows linked skill usage and neither writes nor loads usage data when 
   assert.equal((await readFile(join(f.home, 'skillnet', 'usage.jsonl'), 'utf8')).trim().split('\n').length, 1);
 });
 
-test('M12 rejects editing via a disabled feature before touching any staging data', async t => {
+test('rejects editing via a disabled feature before touching any staging data', async t => {
   const f = await fixture(t);
   await writeFile(join(f.home, 'skillnet', 'settings.json'), JSON.stringify({ features: { m12: false } }));
   assert.equal(await f.workspace.editDraft({ previewId: 'missing', source: 'anything' }), null);

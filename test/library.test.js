@@ -91,7 +91,7 @@ test('complete package installs, persists and preserves local edits through remo
   assert.equal(await readFile(join(record.path, 'scripts/helper.txt'), 'utf8'), 'user edit');
 });
 
-test('M12 keeps draft editing in staging and only installs a valid updated draft', async t => {
+test('keeps draft editing in staging and only installs a valid updated draft', async t => {
   const f = await fixture(t);
   const ordinary = await f.library.prepareLocal(f.source);
   await assert.rejects(f.library.editDraft({ previewId: ordinary.previewId, source: '' }), /只能编辑/);

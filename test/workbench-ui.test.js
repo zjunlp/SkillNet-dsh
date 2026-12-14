@@ -52,7 +52,7 @@ test('embedding setup saves only after successful validation and keeps aborted d
   assert.deepEqual(calls, ['diagnose', 'saving', 'settings']);
 });
 
-test('M1 stays quiet on clean scans and exposes escaped finding locations and focused lines', async () => {
+test('stays quiet on clean scans and exposes escaped finding locations and focused lines', async () => {
   const { InjectionDetails, PackageSource } = await component('InjectionDetails.tsx');
   const render = props => renderToStaticMarkup(createElement(InjectionDetails, props));
   assert.equal(render({ scan: { clean: true, count: 0, complete: true } }), '');
@@ -66,7 +66,7 @@ test('M1 stays quiet on clean scans and exposes escaped finding locations and fo
   assert.match(source, /is-highlighted[^>]*><span[^>]*>2<\/span>second/);
 });
 
-test('M2 renders profile evidence and warnings and hides both additions for clean or disabled state', async t => {
+test('renders profile evidence and warnings and hides both additions for clean or disabled state', async t => {
   const { ValidationDetails } = await component('ProfileDetails.tsx');
   const warning = renderToStaticMarkup(createElement(ValidationDetails, { value: { valid: true, errors: [], warnings: ['描述超过 500 字符'] } }));
   assert.match(warning, /结构校验（1）/);
@@ -83,7 +83,7 @@ test('M2 renders profile evidence and warnings and hides both additions for clea
   assert.doesNotMatch(view(), /归档报告|结构校验/);
 });
 
-test('M3 waits for confirmation before starting a staged model assessment', async () => {
+test('waits for confirmation before starting a staged model assessment', async () => {
   const { PreviewEvaluation } = await component('PreviewEvaluation.tsx');
   const props = { previewId: 'fixture', target: {}, draft: true, renderReport: () => null };
   const idle = renderToStaticMarkup(createElement(PreviewEvaluation, props));
@@ -93,7 +93,7 @@ test('M3 waits for confirmation before starting a staged model assessment', asyn
   assert.match(confirm, /本次质量评估将使用所选模型[\s\S]*开始评估[\s\S]*返回/);
 });
 
-test('M4 displays only available results and removes diagnostic controls when disabled', async t => {
+test('displays only available results and removes diagnostic controls when disabled', async t => {
   const { DiagnosticResults } = await component('SettingsDiagnostics.tsx');
   assert.equal(renderToStaticMarkup(createElement(DiagnosticResults, { results: {} })), '');
   assert.match(renderToStaticMarkup(createElement(DiagnosticResults, { results: {
@@ -107,7 +107,7 @@ test('M4 displays only available results and removes diagnostic controls when di
   assert.doesNotMatch(html(), /检查网络与配额|测试连接/);
 });
 
-test('M5 wraps CJK labels, bounds zoom and groups up to 60 skills with isolated skills last', async () => {
+test('wraps CJK labels, bounds zoom and groups up to 60 skills with isolated skills last', async () => {
   const { graphLabel, zoomGraph, initialViewport, allGraphLayout } = await component('graphLayout.ts');
   const label = graphLabel({ name: '用于自动整理各部门季度报告并生成分析摘要的技能' });
   assert.equal(label.length, 2);
@@ -121,7 +121,7 @@ test('M5 wraps CJK labels, bounds zoom and groups up to 60 skills with isolated 
   assert.ok(result.positions.get('2').y > result.isolationLabelY);
 });
 
-test('M5 describes an empty relation graph and restores the original view when disabled', async t => {
+test('describes an empty relation graph and restores the original view when disabled', async t => {
   const { GraphView, loadFeatures } = await component('upstream/src/GraphView.tsx');
   const skills = [{ id: 'main', name: 'main' }, { id: 'other', name: 'other' }];
   const view = () => renderToStaticMarkup(createElement(GraphView, { dataset: { skills, relations: [] }, depth: 1, selectedSkillId: 'main' }));
@@ -133,7 +133,7 @@ test('M5 describes an empty relation graph and restores the original view when d
   assert.match(view(), /查看技能：other/);
 });
 
-test('M6 adds the full path tooltip and semantic text styling only when enabled', async t => {
+test('adds the full path tooltip and semantic text styling only when enabled', async t => {
   const { SkillPath, EvaluationLevel, loadFeatures } = await component('WorkbenchPolish.tsx');
   const path = () => renderToStaticMarkup(createElement(SkillPath, { path: '/example/skills/fixture/SKILL.md' }));
   const level = () => renderToStaticMarkup(createElement(EvaluationLevel, { value: { level: 'Poor' } }));
@@ -145,7 +145,7 @@ test('M6 adds the full path tooltip and semantic text styling only when enabled'
   assert.equal(level(), '<span>较弱</span>');
 });
 
-test('M7 renders text markdown while escaping raw HTML and unsafe URL schemes', async () => {
+test('renders text markdown while escaping raw HTML and unsafe URL schemes', async () => {
   const { MarkdownPreview } = await component('MarkdownPreview.tsx');
   const html = renderToStaticMarkup(createElement(MarkdownPreview, { source: [
     '---', 'name: fixture', '---', '# Report', '', '- **Review**', '',
@@ -158,7 +158,7 @@ test('M7 renders text markdown while escaping raw HTML and unsafe URL schemes', 
   assert.doesNotMatch(html, /<script|<img|href="javascript:|name: fixture/);
 });
 
-test('M7 bounds repository repetition and formats star counts', async () => {
+test('bounds repository repetition and formats star counts', async () => {
   const { starLabel, foldRepositories } = await component('catalogPresentation.ts');
   const skills = ['a/x/one', 'a/x/two', 'a/X/three', 'b/y/other'].map(path => ({ skill_url: 'https://github.com/' + path }));
   assert.deepEqual(foldRepositories(skills, new Set()).visible, [skills[0], skills[1], skills[3]]);
@@ -199,7 +199,7 @@ test('semantic pagination splits one ranked response into 18-item pages using th
   }
 });
 
-test('M8 accepts the native settled tool block, displays route states, and falls back on malformed output', async () => {
+test('accepts the native settled tool block, displays route states, and falls back on malformed output', async () => {
   const { ChatToolView, readToolView } = await component('chat/ToolView.tsx');
   const props = { tool: 'skillnet_route', context: {}, css: '', sessionId: 'session-fixture' };
   const block = result => ({ kind: 'tool-call', content: [{ type: 'text', text: JSON.stringify(result) }] });
@@ -227,7 +227,7 @@ test('M8 accepts the native settled tool block, displays route states, and falls
   assert.match(invalid, /查看原始数据/);
 });
 
-test('M9 keeps the selected order, bounds multi-select, and only highlights supplied graph nodes', async () => {
+test('keeps the selected order, bounds multi-select, and only highlights supplied graph nodes', async () => {
   const { pickGraphSkill } = await component('GraphCompose.tsx');
   const original = ['a', 'b', 'c', 'd', 'e'];
   assert.deepEqual(pickGraphSkill(original, 'f'), original);
@@ -240,7 +240,7 @@ test('M9 keeps the selected order, bounds multi-select, and only highlights supp
   assert.doesNotMatch(html, /查看技能：c/);
 });
 
-test('M10 filters local skill names and descriptions without a model', async () => {
+test('filters local skill names and descriptions without a model', async () => {
   const { filterQuickSkills } = await component('chat/QuickSkills.tsx');
   const a = { name: 'report-check', description: '核对报表' };
   const b = { name: 'paper-outline', description: '准备论文结构' };
@@ -249,7 +249,7 @@ test('M10 filters local skill names and descriptions without a model', async () 
   assert.deepEqual(filterQuickSkills([a, b], 'missing'), []);
 });
 
-test('M11 usage overview shows a plain empty state and links to recorded skills', async () => {
+test('usage overview shows a plain empty state and links to recorded skills', async () => {
   const { UsageOverview } = await component('UsageDialog.tsx');
   const result = { total: 2, graphed: 1, evaluated: 0, recorded: false, frequent: [], unused: [], pairs: [] };
   const render = current => renderToStaticMarkup(createElement(UsageOverview, { result: current }));
@@ -261,14 +261,14 @@ test('M11 usage overview shows a plain empty state and links to recorded skills'
   assert.doesNotMatch(html, /暂无技能活动记录/);
 });
 
-test('M12 editor presents the current source and waits for changed text', async () => {
+test('editor presents the current source and waits for changed text', async () => {
   const { DraftEditor } = await component('DraftEditor.tsx');
   const html = renderToStaticMarkup(createElement(DraftEditor, { source: '# Local edit\n', busy: false }));
   assert.match(html, /<textarea[^>]*># Local edit/);
   assert.match(html, /<button[^>]*disabled=""[^>]*>保存修改/);
 });
 
-test('M13 wizard describes missing dependencies and its gate skips the status request when disabled', async t => {
+test('wizard describes missing dependencies and its gate skips the status request when disabled', async t => {
   const { SetupWizard, runtimeReport } = await component('SetupWizard.tsx');
   const render = changes => renderToStaticMarkup(createElement(SetupWizard, { report: {
     ready: false, canInstall: false, ...changes,
@@ -297,7 +297,7 @@ test('M13 wizard describes missing dependencies and its gate skips the status re
   assert.deepEqual(calls, ['api/skillnet/features']);
 });
 
-test('M14 follows DSH locale changes and leaves editor values and source lines intact', async t => {
+test('follows DSH locale changes and leaves editor values and source lines intact', async t => {
   const { followHostLocale, translateUI, skillnetElement, loadFeatures } = await component('i18n.ts');
   let language = 'zh';
   let listener;

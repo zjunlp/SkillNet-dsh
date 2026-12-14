@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { createUsageStore, unusedSince } from '../src/usage-store.js';
 
-test('M11 serializes concurrent writes and counts only valid usage metadata', async t => {
+test('serializes concurrent writes and counts only valid usage metadata', async t => {
   const root = await mkdtemp(join(tmpdir(), 'skillnet-usage-'));
   t.after(() => rm(root, { recursive: true, force: true }));
   let now = Date.parse('2026-11-29T00:00:00Z');
@@ -23,7 +23,7 @@ test('M11 serializes concurrent writes and counts only valid usage metadata', as
   assert.equal(unusedSince(null, Date.parse('2026-11-29T00:00:00Z'), now), true);
 });
 
-test('M11 quietly skips an unwritable usage file', async t => {
+test('quietly skips an unwritable usage file', async t => {
   const root = await mkdtemp(join(tmpdir(), 'skillnet-usage-readonly-'));
   t.after(() => rm(root, { recursive: true, force: true }));
   await mkdir(join(root, 'usage.jsonl'));

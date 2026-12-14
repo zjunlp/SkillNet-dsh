@@ -1,39 +1,48 @@
 // Screenshot the real plugin in an isolated, locally seeded DeepSeek Harness desktop.
 import assert from 'node:assert/strict';
-import { copyFile, mkdir, readFile } from 'node:fs/promises';
-import { join } from 'node:path';
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
+import { dirname, join } from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
 import en from '../locale/en.json' with { type: 'json' };
 
-const views = ['library', 'relation', 'build-monitor', 'build-history', 'discover', 'package', 'route',
-  'quick-picker', 'usage', 'create', 'evaluation', 'settings', 'setup'];
+const readmeViews = [
+  { capture: 'relation', asset: 'skill-graph' },
+  { capture: 'route', asset: 'chat-routing' },
+];
 const themes = ['light', 'dark'];
-const languages = ['en', 'zh'];
+const editions = [
+  { language: 'en', directory: 'en', readme: 'README.md' },
+  { language: 'zh', directory: 'zh-CN', readme: 'README_zh.md' },
+];
 
-// Keep the existing Chinese image URLs for users of the previous README.
-// Finish and validate both complete sets before replacing any published files.
+// Validate both editions before replacing the published screenshots.
 export async function publishReadme(root, run) {
   const files = [];
-  for (const language of languages) {
-    const opt = '--readme=' + language;
-    const archive = join(root, '.dev/v07-review/showcase', language);
-    const dir = join(root, 'docs/screenshots/v07', language === 'zh' ? '' : language);
-    const saved = [];
-    for (const args of [[opt], [opt, '--wave=4', '--runtime-missing']]) {
-      await run(args);
-      const report = JSON.parse(await readFile(join(archive, args.length === 1 ? 'capture.json' : 'capture-missing.json')));
-      assert.deepEqual(report.failures, []);
-      saved.push(...report.captures);
+  for (const { language, directory, readme } of editions) {
+    const dir = 'docs/screenshots/' + directory;
+    const markdown = await readFile(join(root, readme), 'utf8');
+    const references = new Set(Array.from(
+      markdown.matchAll(/(?:src|srcset)="\.\/(docs\/screenshots\/[^"]+)"/g), match => match[1],
+    ));
+    const screenshots = readmeViews.flatMap(({ capture, asset }) => themes.map(theme => ({
+      source: `${capture}-${theme}.png`,
+      target: `${dir}/${asset}-${theme}.png`,
+    })));
+    assert.deepEqual(references, new Set(screenshots.map(({ target }) => target)), readme + ' screenshot references');
+
+    await run(['--readme=' + language]);
+    const archive = join(root, '.dev/showcase', language);
+    const report = JSON.parse(await readFile(join(archive, 'capture.json'), 'utf8'));
+    assert.deepEqual(report.failures, []);
+    for (const { source, target } of screenshots) {
+      assert.ok(report.captures.includes(source), 'Missing ' + language + ' screenshot: ' + source);
+      files.push({ target, png: await readFile(join(archive, source)) });
     }
-    assert.deepEqual(saved.sort(), views.flatMap(name => themes.map(theme => name + '-' + theme + '.png')).sort());
-    const readme = await readFile(join(root, language === 'zh' ? 'README_zh.md' : 'README.md'), 'utf8');
-    const referenced = [...new Set([...readme.matchAll(/(?:src|srcset)="(\.\/docs\/screenshots\/v07\/[^"]+\.png)"/g)].map(match => join(root, match[1])))];
-    assert.deepEqual(referenced.sort(), saved.map(file => join(dir, file)).sort(), 'README images must use their own language.');
-    for (const file of saved) files.push({ src: join(archive, file), dir, file });
   }
-  for (const { src, dir, file } of files) {
-    await mkdir(dir, { recursive: true });
-    await copyFile(src, join(dir, file));
+  for (const { target, png } of files) {
+    const path = join(root, target);
+    await mkdir(dirname(path), { recursive: true });
+    await writeFile(path, png);
   }
   console.log('Saved ' + files.length + ' localized 2× screenshots.');
 }
@@ -63,7 +72,7 @@ export async function captureReadme({ page, panel, nav, language, runtimeMissing
   await page.setViewportSize({ width: 1760, height: 1050 });
   page.setDefaultTimeout(25_000);
 
-  async function capture(name, locator) {
+  async function capture(name, locator, leftEdge = locator) {
     setStage(name);
     await locator.waitFor();
     await page.mouse.move(1, 1);
@@ -72,9 +81,24 @@ export async function captureReadme({ page, panel, nav, language, runtimeMissing
       await page.evaluate(dark => document.body.toggleAttribute('data-ds-dark-theme', dark), theme === 'dark');
       await delay(350);
       const file = name + '-' + theme + '.png';
-      const png = await locator.screenshot({ path: join(output, file), animations: 'disabled', scale: 'device' });
       const box = await locator.boundingBox();
-      assert.ok(box && Math.abs(png.readUInt32BE(16) - box.width * 2) <= 4 &&
+      assert.ok(box, 'Screenshot area is missing: ' + name);
+      const path = join(output, file);
+      let width = box.width;
+      let png;
+      if (leftEdge === locator) {
+        png = await locator.screenshot({ path, animations: 'disabled', scale: 'device' });
+      } else {
+        const left = await leftEdge.boundingBox();
+        assert.ok(left && left.x >= box.x, 'Screenshot crop is missing: ' + name);
+        width -= left.x - box.x;
+        const scroll = await page.evaluate(() => ({ x: window.scrollX, y: window.scrollY }));
+        png = await page.screenshot({
+          path, animations: 'disabled', scale: 'device',
+          clip: { x: left.x + scroll.x, y: box.y + scroll.y, width, height: box.height },
+        });
+      }
+      assert.ok(Math.abs(png.readUInt32BE(16) - width * 2) <= 4 &&
         Math.abs(png.readUInt32BE(20) - box.height * 2) <= 4, 'Expected a native 2× screenshot: ' + file);
       captures.push(file);
     }
@@ -158,7 +182,7 @@ export async function captureReadme({ page, panel, nav, language, runtimeMissing
     await edge.focus();
     await page.keyboard.press('Enter');
     await panel.locator('.relation-inspector').waitFor();
-    await capture('relation', panel);
+    await capture('relation', panel.locator('.workspace'), panel.locator('.graph-panel'));
     await button(panel, '使用情况').click();
     const usage = panel.locator('.dsh-usage-dialog');
     await usage.locator('.dsh-usage-bars').waitFor();

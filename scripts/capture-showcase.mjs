@@ -12,7 +12,7 @@ import { createTaskStore } from '../src/task-store.js';
 
 const script = fileURLToPath(import.meta.url);
 const root = resolve(dirname(script), '..');
-const review = join(root, '.dev/v07-review');
+const review = join(root, '.dev');
 if (process.argv.includes('--showcase')) {
   await publishReadme(root, async args => {
     await new Promise((done, reject) => {
@@ -33,11 +33,12 @@ const runtimeMissing = wave === 4 && process.argv.includes('--runtime-missing');
 if (language) assert.ok(wave === 3 || runtimeMissing, 'Use the default sample library or --wave=4 --runtime-missing.');
 const embeddingReview = process.argv.includes('--embedding-setup');
 const legacyGraph = embeddingReview && process.argv.includes('--legacy-graph');
-const output = language ? join(review, 'showcase', language) : embeddingReview ? join(root, '.dev/embedding-review', legacyGraph ? 'legacy' : 'fresh')
-  : join(review, ...(process.argv.includes('--archive') ? ['showcase'] : []), `wave-${wave}`);
+const reviewScenarios = ['skill-actions', 'graph-and-discovery', 'chat-and-drafts', 'setup-and-language'];
+const output = language ? join(review, 'showcase', language) : embeddingReview ? join(review, 'embedding-review', legacyGraph ? 'legacy' : 'fresh')
+  : join(review, process.argv.includes('--archive') ? 'showcase' : 'review', reviewScenarios[wave - 1]);
 const profileRoot = join(review, 'profiles');
 await mkdir(profileRoot, { recursive: true });
-const home = await mkdtemp(join(profileRoot, `skillnet-v07-wave${wave}-`));
+const home = await mkdtemp(join(profileRoot, `skillnet-${reviewScenarios[wave - 1]}-`));
 const profile = join(home, 'profiles/desktop');
 const plugin = runtimeMissing ? join(home, 'plugin') : root;
 const installation = process.env.SKILLNET_DSH_INSTALLATION || join(homedir(), 'AppData/Local/Programs/DeepSeek Harness');
@@ -649,7 +650,7 @@ try {
       assert.equal(status.venvExists, false);
       assert.equal(status.ready, false);
       assert.ok(!requests.includes('bootstrap-runtime'));
-      await variants('m13-setup', wizard.locator('.dsh-setup-card'));
+      await variants('setup', wizard.locator('.dsh-setup-card'));
       await wizard.getByRole('button', { name: '开始安装', exact: true }).click();
       await wizard.getByRole('button', { name: '取消', exact: true }).waitFor();
       await wizard.locator('.dsh-setup-progress-log').filter({ hasText: setupDownload }).waitFor();
@@ -671,7 +672,7 @@ try {
       await wizard.getByText('安装日志', { exact: true }).click();
       await wizard.locator('pre').filter({ hasText: setupDownload }).waitFor();
       assert.ok(await progressFits(), 'Download progress overflows the card with the installation log expanded.');
-      await variants('m13-progress', wizard);
+      await variants('progress', wizard);
       await wizard.getByRole('button', { name: '取消', exact: true }).click();
       await wizard.getByRole('button', { name: '重新安装', exact: true }).click();
       await wizard.waitFor({ state: 'hidden' });
@@ -696,25 +697,25 @@ try {
       await page.keyboard.press('Escape');
       if (!off('m14')) {
         await nav.getByRole('button', { name: 'My library', exact: true }).waitFor();
-        await variants('m14-library-en', panel);
+        await variants('library-en', panel);
         await nav.getByRole('button', { name: 'Settings', exact: true }).click();
         await panel.getByRole('heading', { name: 'Settings', exact: true }).waitFor();
         await panel.getByRole('button', { name: 'Check network and quota', exact: true }).waitFor();
-        await variants('m14-settings-en', panel);
+        await variants('settings-en', panel);
         await nav.getByRole('button', { name: 'Discover', exact: true }).click();
         await panel.getByRole('heading', { name: 'Browse skills', exact: true }).waitFor();
-        await variants('m14-discover-en', panel);
+        await variants('discover-en', panel);
         await panel.locator('.dsh-catalog article').filter({ hasText: 'weekly-notes' }).getByRole('button', { name: 'View', exact: true }).click();
         const modal = panel.getByRole('dialog', { name: 'weekly-notes', exact: true });
         await modal.getByRole('button', { name: 'Instructions', exact: true }).waitFor();
-        await variants('m14-package-en', modal);
+        await variants('package-en', modal);
         await page.keyboard.press('Escape');
         await nav.getByRole('button', { name: 'Create', exact: true }).click();
         await panel.getByRole('button', { name: 'Generate skill draft', exact: true }).waitFor();
-        await variants('m14-create-en', panel);
+        await variants('create-en', panel);
       } else {
         await nav.getByRole('button', { name: '我的技能库', exact: true }).waitFor();
-        await variants('m14-library-off', panel);
+        await variants('library-off', panel);
       }
       stage = 'choosing Chinese again';
       await openSettings.click();
@@ -763,12 +764,12 @@ try {
       const summary = view.locator('summary').first().filter({ hasText: label });
       await summary.waitFor();
       if (!await summary.evaluate(element => element.parentElement.open)) await summary.click();
-      await variants('m8-' + status, view);
+      await variants('routing-' + status, view);
       if (status === 'blocked') {
         await view.getByRole('button', { name: '安装到个人技能库', exact: true }).click();
         const modal = page.getByRole('dialog', { name: 'monthly-notes', exact: true });
         await modal.getByRole('button', { name: '确认安装', exact: true }).waitFor();
-        await variants('m8-install', modal);
+        await variants('routing-install', modal);
         await modal.getByRole('button', { name: '确认安装', exact: true }).click();
         await view.getByRole('button', { name: '添加到对话草稿', exact: true }).click();
         await page.locator('[contenteditable="true"]').last().getByText(/请继续使用上次选中的技能/).waitFor();
@@ -784,7 +785,7 @@ try {
       const picker = page.getByRole('region', { name: '选择 SkillNet 技能', exact: true });
       await picker.getByRole('textbox', { name: '筛选本地技能', exact: true }).fill('report');
       await picker.getByRole('button', { name: /report-check/ }).waitFor();
-      await variants('m10-local', picker);
+      await variants('quick-picker', picker);
       await picker.getByRole('button', { name: /report-check/ }).click();
       await picker.waitFor({ state: 'hidden' });
       await currentEditor.getByText(/已有输入/).waitFor();
@@ -808,7 +809,7 @@ try {
       await modal.getByText(workbenchOnly || off('m8') ? /共 10 个技能/ : /共 11 个技能/).waitFor();
       await modal.getByRole('button', { name: /report-check.*[56] 次/ }).waitFor();
       await delay(750);
-      await variants('m11-usage', modal);
+      await variants('usage', modal);
       await modal.getByRole('button', { name: /report-check/ }).click();
     } else assert.equal(await usage.count(), 0);
     stage = 'draft edit';
@@ -821,11 +822,11 @@ try {
       const editor = draft.getByRole('textbox', { name: '编辑 SKILL.md', exact: true });
       const original = await editor.inputValue();
       await editor.fill(original.replace('name: ' + draftSkillName, 'name: Illegal!'));
-      await variants('m12-edit', draft);
+      await variants('draft-edit', draft);
       await draft.getByRole('button', { name: '保存修改', exact: true }).click();
       await draft.getByText(/技能名称应为/).waitFor();
       assert.equal(await draft.getByRole('button', { name: '确认安装', exact: true }).isEnabled(), false);
-      await variants('m12-invalid', draft);
+      await variants('draft-invalid', draft);
       await draft.getByRole('button', { name: '编辑', exact: true }).click();
       await editor.fill(original + '\n确认输入后再生成周报。\n');
       await draft.getByRole('button', { name: '保存修改', exact: true }).click();
@@ -842,17 +843,17 @@ try {
     const workbench = panel.locator('.workspace');
     if (!off('m5')) {
       assert.equal(await graph.locator('.graph-node.is-active .node-label').count(), 0);
-      await variants('m5-graph', panel);
+      await variants('graph', panel);
       const edge = graph.locator('.graph-edge').first();
       await edge.focus();
       await panel.locator('.graph-viewport-caption').getByText(/可组合/).waitFor();
-      await variants('m5-graph-detail', panel.locator('.graph-panel'));
+      await variants('graph-detail', panel.locator('.graph-panel'));
       await page.keyboard.press('Enter');
       await panel.locator('.detail-panel').getByText('关系详情', { exact: true }).waitFor();
-      await variants('m5-relation', panel);
+      await variants('relation', panel);
       await panel.locator('.skill-row').filter({ hasText: 'paper-outline' }).click();
       await panel.getByText('暂无关联技能', { exact: true }).waitFor();
-      await variants('m5-isolated', workbench);
+      await variants('isolated', workbench);
     } else {
       assert.equal(await graph.locator('.graph-node.is-active .node-label').count(), 0);
       await panel.locator('.skill-row').filter({ hasText: 'paper-outline' }).click();
@@ -862,7 +863,7 @@ try {
       await workbench.getByRole('button', { name: '已复制路径', exact: true }).waitFor();
       assert.match(await page.evaluate(() => navigator.clipboard.readText()), /paper-outline[/\\]SKILL\.md$/);
       assert.equal(await panel.locator('.site-header .header-link').count(), 0);
-      await variants('m6-workbench', panel);
+      await variants('workbench', panel);
     } else {
       assert.equal(await panel.getByRole('button', { name: '复制路径', exact: true }).count(), 0);
       assert.equal(await panel.locator('.site-header .header-link').count(), 1);
@@ -875,7 +876,7 @@ try {
       assert.equal(await cards.count(), 7);
       await cards.first().getByText('质量评估', { exact: true }).click();
       await cards.first().getByText('373k', { exact: true }).waitFor();
-      await variants('m7-discover', panel);
+      await variants('discover', panel);
     } else {
       assert.equal(await cards.count(), 7);
       await cards.first().getByText('372974', { exact: true }).waitFor();
@@ -888,7 +889,7 @@ try {
       await modal.getByRole('button', { name: '文件 (2)', exact: true }).click();
       await modal.getByRole('button', { name: 'scripts/review.py', exact: true }).waitFor();
       await modal.getByRole('button', { name: '说明', exact: true }).click();
-      await variants('m7-markdown', modal);
+      await variants('markdown', modal);
     } else {
       assert.equal(await modal.getByRole('button', { name: '说明', exact: true }).count(), 0);
       await modal.locator('pre').getByText(/name: weekly-notes/).waitFor();
@@ -900,7 +901,7 @@ try {
       await panel.getByRole('button', { name: '建图记录', exact: true }).click();
       const historyDialog = panel.getByRole('dialog', { name: '建图记录' });
       await historyDialog.getByRole('button', { name: '继续建图', exact: true }).waitFor();
-      await variants('v07-build-history', historyDialog);
+      await variants('build-history', historyDialog);
       await page.keyboard.press('Escape');
       await nav.getByRole('button', { name: '发现', exact: true }).click();
       showcaseBuildMode = 'running';
@@ -910,7 +911,7 @@ try {
       await buildingBtn.click();
       const monitorDialog = panel.getByRole('dialog', { name: '建图进度' });
       await monitorDialog.getByText('16/24', { exact: true }).waitFor();
-      await variants('v07-build-monitor', monitorDialog);
+      await variants('build-monitor', monitorDialog);
       await page.keyboard.press('Escape');
       showcaseBuildMode = null;
     }
@@ -921,7 +922,7 @@ try {
   await inspect.waitFor();
   if (!off('m2')) {
     await inspect.getByText('归档周报', { exact: true }).waitFor();
-    await variants('m2-profile', inspect);
+    await variants('profile', inspect);
     await inspect.getByRole('button', { name: 'L7', exact: true }).click();
     await panel.locator('.source-dialog .is-highlighted').getByText('先准备原始报表。', { exact: true }).waitFor();
     await page.keyboard.press('Escape');
@@ -934,7 +935,7 @@ try {
   await panel.getByText('GitHub 仓库', { exact: true }).click();
   if (!off('m3')) {
     await panel.getByLabel('最多分析的文件数').inputValue().then(value => assert.equal(value, '50'));
-    await variants('m3-create', panel.locator('.dsh-create-page'));
+    await variants('create', panel.locator('.dsh-create-page'));
   } else assert.equal(await panel.getByLabel('最多分析的文件数').count(), 0);
   stage = 'draft preview';
   await panel.getByRole('button', { name: '查看草稿', exact: true }).click();
@@ -947,14 +948,14 @@ try {
     await dialog.getByRole('button', { name: '开始评估', exact: true }).click();
     const report = dialog.getByLabel('技能评估结果');
     await report.waitFor();
-    await variants('m3-evaluation', dialog);
+    await variants('evaluation', dialog);
     if (!off('m1')) {
       await report.getByText(/疑似提示注入（2 处）/).click();
       await report.getByRole('button', { name: 'SKILL.md:7', exact: true }).click();
       await dialog.locator('[aria-label="SKILL.md"] .is-highlighted').waitFor();
       await report.getByRole('button', { name: 'scripts/check.py:3', exact: true }).click();
       await dialog.locator('[aria-label="scripts/check.py"] .is-highlighted').waitFor();
-      await variants('m1-injection', dialog);
+      await variants('injection', dialog);
     } else assert.equal(await report.locator('.dsh-injection-details').count(), 0);
   } else assert.equal(await dialog.getByRole('button', { name: '评估草稿', exact: true }).count(), 0);
   await page.keyboard.press('Escape');
@@ -968,7 +969,7 @@ try {
   if (!off('m4')) {
     await settings.getByRole('button', { name: '检查网络与配额', exact: true }).click();
     await settings.getByText(/GitHub 匿名请求剩余配额 43/).waitFor();
-    await variants('m4-settings', settings);
+    await variants('settings', settings);
   } else assert.equal(await settings.getByRole('button', { name: '检查网络与配额', exact: true }).count(), 0);
   stage = 'save one settings group';
   await settings.locator('.dsh-settings-advanced > summary').click();

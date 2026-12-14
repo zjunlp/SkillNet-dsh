@@ -5,7 +5,7 @@ import { execFileSync, execSync } from 'node:child_process';
 import manifest from '../package.json' with { type: 'json' };
 import lock from '../package-lock.json' with { type: 'json' };
 
-test('M15 keeps the release manifest, lockfile and bilingual README aligned', async () => {
+test('keeps the release manifest, lockfile and bilingual README aligned', async () => {
   assert.equal(manifest.version, lock.version);
   assert.deepEqual(manifest.engines, lock.packages[''].engines);
   assert.equal(manifest.engines.dsh, '>=0.2.2-rc.1 <0.3.0');
@@ -21,10 +21,10 @@ test('M15 keeps the release manifest, lockfile and bilingual README aligned', as
   assert.ok(![...packed].some(file => /^(\.dev|\.venv|\.local|node_modules)\//.test(file)));
   const readme = await readFile(new URL('../README.md', import.meta.url), 'utf8');
   const readmeZh = await readFile(new URL('../README_zh.md', import.meta.url), 'utf8');
-  assert.match(readme, /id="top"/);
+  assert.match(readme, /name="top"/);
   assert.match(readme, /href="#top"/);
   assert.match(readme, /href="\.\/README_zh\.md"/);
-  assert.match(readmeZh, /id="top"/);
+  assert.match(readmeZh, /name="top"/);
   assert.match(readmeZh, /href="#top"/);
   assert.match(readmeZh, /href="\.\/README\.md"/);
   const bundle = await readFile(new URL('../src/panel.js', import.meta.url), 'utf8');

@@ -1,5 +1,4 @@
 <div align="center">
-  <a name="top"></a>
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="./docs/assets/skillnet-header-dark.png">
     <source media="(prefers-color-scheme: light)" srcset="./docs/assets/skillnet-header-light.png">
@@ -169,4 +168,4 @@ Part of the ZJUNLP SkillNet project. [SkillNet](https://github.com/zjunlp/SkillN
 
 <a name="license"></a>
 
-[MIT License](./LICENSE) · [Third-party notices](./NOTICE) · <a href="#top">Back to top</a>
+[MIT License](./LICENSE) · [Third-party notices](./NOTICE)

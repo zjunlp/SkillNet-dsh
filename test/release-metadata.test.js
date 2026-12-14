@@ -21,11 +21,7 @@ test('keeps the release manifest, lockfile and bilingual README aligned', async 
   assert.ok(![...packed].some(file => /^(\.dev|\.venv|\.local|node_modules)\//.test(file)));
   const readme = await readFile(new URL('../README.md', import.meta.url), 'utf8');
   const readmeZh = await readFile(new URL('../README_zh.md', import.meta.url), 'utf8');
-  assert.match(readme, /name="top"/);
-  assert.match(readme, /href="#top"/);
   assert.match(readme, /href="\.\/README_zh\.md"/);
-  assert.match(readmeZh, /name="top"/);
-  assert.match(readmeZh, /href="#top"/);
   assert.match(readmeZh, /href="\.\/README\.md"/);
   const bundle = await readFile(new URL('../src/panel.js', import.meta.url), 'utf8');
   assert.match(bundle, /skillnetElement\("button"[^\n]*我的技能库/);

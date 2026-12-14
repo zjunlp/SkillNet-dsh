@@ -1,5 +1,4 @@
 <div align="center">
-  <a name="top"></a>
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="./docs/assets/skillnet-header-dark.png">
     <source media="(prefers-color-scheme: light)" srcset="./docs/assets/skillnet-header-light.png">
@@ -169,4 +168,4 @@ React 工作台和对话扩展从 [client/entry.tsx](./client/entry.tsx) 进入�
 
 <a name="license"></a>
 
-[MIT 许可证](./LICENSE) · [第三方声明](./NOTICE) · <a href="#top">返回顶部</a>
+[MIT 许可证](./LICENSE) · [第三方声明](./NOTICE)

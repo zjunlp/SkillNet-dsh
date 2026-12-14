@@ -18616,7 +18616,7 @@ function Panel({ onUseSkill, onRouteDraft, pickDirectory }) {
     setVisitedSettings(true);
     setTab("settings");
   } }, "设置")));
-  return /* @__PURE__ */ skillnetElement("div", { "data-skillnet-build": "0.8.0", "data-workbench-polish": workbenchPolish || void 0, className: `skillnet-shell ${tab !== "workbench" ? "dsh-other-page" : ""}` }, /* @__PURE__ */ skillnetElement("style", null, skillnet_styles_default), /* @__PURE__ */ skillnetElement(RuntimeGate, null, /* @__PURE__ */ skillnetElement(PanelBoundary, { fallback: (retry) => /* @__PURE__ */ skillnetElement(React.Fragment, null, /* @__PURE__ */ skillnetElement("header", { className: "site-header" }, /* @__PURE__ */ skillnetElement("div", { className: "site-header-inner" }, /* @__PURE__ */ skillnetElement("div", { className: "header-spacer" }), navigation)), tab === "workbench" && /* @__PURE__ */ skillnetElement(PanelFailure, { retry })) }, /* @__PURE__ */ skillnetElement(
+  return /* @__PURE__ */ skillnetElement("div", { "data-skillnet-build": "1.0.0", "data-workbench-polish": workbenchPolish || void 0, className: `skillnet-shell ${tab !== "workbench" ? "dsh-other-page" : ""}` }, /* @__PURE__ */ skillnetElement("style", null, skillnet_styles_default), /* @__PURE__ */ skillnetElement(RuntimeGate, null, /* @__PURE__ */ skillnetElement(PanelBoundary, { fallback: (retry) => /* @__PURE__ */ skillnetElement(React.Fragment, null, /* @__PURE__ */ skillnetElement("header", { className: "site-header" }, /* @__PURE__ */ skillnetElement("div", { className: "site-header-inner" }, /* @__PURE__ */ skillnetElement("div", { className: "header-spacer" }), navigation)), tab === "workbench" && /* @__PURE__ */ skillnetElement(PanelFailure, { retry })) }, /* @__PURE__ */ skillnetElement(
     LibraryWorkbench,
     {
       pickDirectory,
@@ -18649,7 +18649,7 @@ function apply(ctx) {
       pending = true;
       const locale = current;
       try {
-        const result = await api("client-ready", { revision: "0.8.0", locale }, AbortSignal.timeout(5e3));
+        const result = await api("client-ready", { revision: "1.0.0", locale }, AbortSignal.timeout(5e3));
         if (!stopped && FEATURES.i18nFollowHost) restoreLanguagePreference(result?.language);
         sent = locale;
       } catch {

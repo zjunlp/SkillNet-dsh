@@ -44,7 +44,7 @@
 
 https://github.com/user-attachments/assets/8ba856ac-4188-4956-82f4-5a69d81e5ad0
 
-[下载演示原片](https://github.com/zjunlp/SkillNet-dsh/releases/download/v0.8.0/skillnet-dsh-demo-zh.mp4)
+[下载演示原片](https://github.com/zjunlp/SkillNet-dsh/releases/download/v1.0.0/skillnet-dsh-demo-zh.mp4)
 
 <a name="workspace"></a>
 <a name="workflows"></a>

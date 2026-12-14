@@ -44,7 +44,7 @@
 
 https://github.com/user-attachments/assets/c2f7f80f-fb9a-4fd9-a36d-08e159155e82
 
-[Download the original video](https://github.com/zjunlp/SkillNet-dsh/releases/download/v0.8.0/skillnet-dsh-demo-en.mp4)
+[Download the original video](https://github.com/zjunlp/SkillNet-dsh/releases/download/v1.0.0/skillnet-dsh-demo-en.mp4)
 
 <a name="workspace"></a>
 <a name="workflows"></a>
